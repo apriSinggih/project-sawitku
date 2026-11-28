@@ -1,0 +1,4414 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+mixin _$BlokLahanDaoMixin on DatabaseAccessor<AppDatabase> {
+  $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
+  BlokLahanDaoManager get managers => BlokLahanDaoManager(this);
+}
+
+class BlokLahanDaoManager {
+  final _$BlokLahanDaoMixin _db;
+  BlokLahanDaoManager(this._db);
+  $$BlokLahanTableTableManager get blokLahan =>
+      $$BlokLahanTableTableManager(_db.attachedDatabase, _db.blokLahan);
+}
+
+mixin _$PerawatanDaoMixin on DatabaseAccessor<AppDatabase> {
+  $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
+  $AktivitasPerawatanTable get aktivitasPerawatan =>
+      attachedDatabase.aktivitasPerawatan;
+  $DetailMaterialTable get detailMaterial => attachedDatabase.detailMaterial;
+  $JadwalRotasiTable get jadwalRotasi => attachedDatabase.jadwalRotasi;
+  PerawatanDaoManager get managers => PerawatanDaoManager(this);
+}
+
+class PerawatanDaoManager {
+  final _$PerawatanDaoMixin _db;
+  PerawatanDaoManager(this._db);
+  $$BlokLahanTableTableManager get blokLahan =>
+      $$BlokLahanTableTableManager(_db.attachedDatabase, _db.blokLahan);
+  $$AktivitasPerawatanTableTableManager get aktivitasPerawatan =>
+      $$AktivitasPerawatanTableTableManager(
+        _db.attachedDatabase,
+        _db.aktivitasPerawatan,
+      );
+  $$DetailMaterialTableTableManager get detailMaterial =>
+      $$DetailMaterialTableTableManager(
+        _db.attachedDatabase,
+        _db.detailMaterial,
+      );
+  $$JadwalRotasiTableTableManager get jadwalRotasi =>
+      $$JadwalRotasiTableTableManager(_db.attachedDatabase, _db.jadwalRotasi);
+}
+
+mixin _$PanenDaoMixin on DatabaseAccessor<AppDatabase> {
+  $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
+  $LogPanenTable get logPanen => attachedDatabase.logPanen;
+  PanenDaoManager get managers => PanenDaoManager(this);
+}
+
+class PanenDaoManager {
+  final _$PanenDaoMixin _db;
+  PanenDaoManager(this._db);
+  $$BlokLahanTableTableManager get blokLahan =>
+      $$BlokLahanTableTableManager(_db.attachedDatabase, _db.blokLahan);
+  $$LogPanenTableTableManager get logPanen =>
+      $$LogPanenTableTableManager(_db.attachedDatabase, _db.logPanen);
+}
+
+class $BlokLahanTable extends BlokLahan
+    with TableInfo<$BlokLahanTable, BlokLahanData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BlokLahanTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _namaBlokMeta = const VerificationMeta(
+    'namaBlok',
+  );
+  @override
+  late final GeneratedColumn<String> namaBlok = GeneratedColumn<String>(
+    'nama_blok',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _luasHektarMeta = const VerificationMeta(
+    'luasHektar',
+  );
+  @override
+  late final GeneratedColumn<double> luasHektar = GeneratedColumn<double>(
+    'luas_hektar',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jumlahPokokMeta = const VerificationMeta(
+    'jumlahPokok',
+  );
+  @override
+  late final GeneratedColumn<int> jumlahPokok = GeneratedColumn<int>(
+    'jumlah_pokok',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tahunTanamMeta = const VerificationMeta(
+    'tahunTanam',
+  );
+  @override
+  late final GeneratedColumn<int> tahunTanam = GeneratedColumn<int>(
+    'tahun_tanam',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    namaBlok,
+    luasHektar,
+    jumlahPokok,
+    tahunTanam,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'blok_lahan';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BlokLahanData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('nama_blok')) {
+      context.handle(
+        _namaBlokMeta,
+        namaBlok.isAcceptableOrUnknown(data['nama_blok']!, _namaBlokMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_namaBlokMeta);
+    }
+    if (data.containsKey('luas_hektar')) {
+      context.handle(
+        _luasHektarMeta,
+        luasHektar.isAcceptableOrUnknown(data['luas_hektar']!, _luasHektarMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_luasHektarMeta);
+    }
+    if (data.containsKey('jumlah_pokok')) {
+      context.handle(
+        _jumlahPokokMeta,
+        jumlahPokok.isAcceptableOrUnknown(
+          data['jumlah_pokok']!,
+          _jumlahPokokMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_jumlahPokokMeta);
+    }
+    if (data.containsKey('tahun_tanam')) {
+      context.handle(
+        _tahunTanamMeta,
+        tahunTanam.isAcceptableOrUnknown(data['tahun_tanam']!, _tahunTanamMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tahunTanamMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BlokLahanData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BlokLahanData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      namaBlok: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nama_blok'],
+      )!,
+      luasHektar: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}luas_hektar'],
+      )!,
+      jumlahPokok: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}jumlah_pokok'],
+      )!,
+      tahunTanam: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tahun_tanam'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BlokLahanTable createAlias(String alias) {
+    return $BlokLahanTable(attachedDatabase, alias);
+  }
+}
+
+class BlokLahanData extends DataClass implements Insertable<BlokLahanData> {
+  final int id;
+  final String namaBlok;
+  final double luasHektar;
+  final int jumlahPokok;
+  final int tahunTanam;
+  final DateTime createdAt;
+  const BlokLahanData({
+    required this.id,
+    required this.namaBlok,
+    required this.luasHektar,
+    required this.jumlahPokok,
+    required this.tahunTanam,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['nama_blok'] = Variable<String>(namaBlok);
+    map['luas_hektar'] = Variable<double>(luasHektar);
+    map['jumlah_pokok'] = Variable<int>(jumlahPokok);
+    map['tahun_tanam'] = Variable<int>(tahunTanam);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  BlokLahanCompanion toCompanion(bool nullToAbsent) {
+    return BlokLahanCompanion(
+      id: Value(id),
+      namaBlok: Value(namaBlok),
+      luasHektar: Value(luasHektar),
+      jumlahPokok: Value(jumlahPokok),
+      tahunTanam: Value(tahunTanam),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BlokLahanData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BlokLahanData(
+      id: serializer.fromJson<int>(json['id']),
+      namaBlok: serializer.fromJson<String>(json['namaBlok']),
+      luasHektar: serializer.fromJson<double>(json['luasHektar']),
+      jumlahPokok: serializer.fromJson<int>(json['jumlahPokok']),
+      tahunTanam: serializer.fromJson<int>(json['tahunTanam']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'namaBlok': serializer.toJson<String>(namaBlok),
+      'luasHektar': serializer.toJson<double>(luasHektar),
+      'jumlahPokok': serializer.toJson<int>(jumlahPokok),
+      'tahunTanam': serializer.toJson<int>(tahunTanam),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  BlokLahanData copyWith({
+    int? id,
+    String? namaBlok,
+    double? luasHektar,
+    int? jumlahPokok,
+    int? tahunTanam,
+    DateTime? createdAt,
+  }) => BlokLahanData(
+    id: id ?? this.id,
+    namaBlok: namaBlok ?? this.namaBlok,
+    luasHektar: luasHektar ?? this.luasHektar,
+    jumlahPokok: jumlahPokok ?? this.jumlahPokok,
+    tahunTanam: tahunTanam ?? this.tahunTanam,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  BlokLahanData copyWithCompanion(BlokLahanCompanion data) {
+    return BlokLahanData(
+      id: data.id.present ? data.id.value : this.id,
+      namaBlok: data.namaBlok.present ? data.namaBlok.value : this.namaBlok,
+      luasHektar: data.luasHektar.present
+          ? data.luasHektar.value
+          : this.luasHektar,
+      jumlahPokok: data.jumlahPokok.present
+          ? data.jumlahPokok.value
+          : this.jumlahPokok,
+      tahunTanam: data.tahunTanam.present
+          ? data.tahunTanam.value
+          : this.tahunTanam,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BlokLahanData(')
+          ..write('id: $id, ')
+          ..write('namaBlok: $namaBlok, ')
+          ..write('luasHektar: $luasHektar, ')
+          ..write('jumlahPokok: $jumlahPokok, ')
+          ..write('tahunTanam: $tahunTanam, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, namaBlok, luasHektar, jumlahPokok, tahunTanam, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BlokLahanData &&
+          other.id == this.id &&
+          other.namaBlok == this.namaBlok &&
+          other.luasHektar == this.luasHektar &&
+          other.jumlahPokok == this.jumlahPokok &&
+          other.tahunTanam == this.tahunTanam &&
+          other.createdAt == this.createdAt);
+}
+
+class BlokLahanCompanion extends UpdateCompanion<BlokLahanData> {
+  final Value<int> id;
+  final Value<String> namaBlok;
+  final Value<double> luasHektar;
+  final Value<int> jumlahPokok;
+  final Value<int> tahunTanam;
+  final Value<DateTime> createdAt;
+  const BlokLahanCompanion({
+    this.id = const Value.absent(),
+    this.namaBlok = const Value.absent(),
+    this.luasHektar = const Value.absent(),
+    this.jumlahPokok = const Value.absent(),
+    this.tahunTanam = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  BlokLahanCompanion.insert({
+    this.id = const Value.absent(),
+    required String namaBlok,
+    required double luasHektar,
+    required int jumlahPokok,
+    required int tahunTanam,
+    this.createdAt = const Value.absent(),
+  }) : namaBlok = Value(namaBlok),
+       luasHektar = Value(luasHektar),
+       jumlahPokok = Value(jumlahPokok),
+       tahunTanam = Value(tahunTanam);
+  static Insertable<BlokLahanData> custom({
+    Expression<int>? id,
+    Expression<String>? namaBlok,
+    Expression<double>? luasHektar,
+    Expression<int>? jumlahPokok,
+    Expression<int>? tahunTanam,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (namaBlok != null) 'nama_blok': namaBlok,
+      if (luasHektar != null) 'luas_hektar': luasHektar,
+      if (jumlahPokok != null) 'jumlah_pokok': jumlahPokok,
+      if (tahunTanam != null) 'tahun_tanam': tahunTanam,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  BlokLahanCompanion copyWith({
+    Value<int>? id,
+    Value<String>? namaBlok,
+    Value<double>? luasHektar,
+    Value<int>? jumlahPokok,
+    Value<int>? tahunTanam,
+    Value<DateTime>? createdAt,
+  }) {
+    return BlokLahanCompanion(
+      id: id ?? this.id,
+      namaBlok: namaBlok ?? this.namaBlok,
+      luasHektar: luasHektar ?? this.luasHektar,
+      jumlahPokok: jumlahPokok ?? this.jumlahPokok,
+      tahunTanam: tahunTanam ?? this.tahunTanam,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (namaBlok.present) {
+      map['nama_blok'] = Variable<String>(namaBlok.value);
+    }
+    if (luasHektar.present) {
+      map['luas_hektar'] = Variable<double>(luasHektar.value);
+    }
+    if (jumlahPokok.present) {
+      map['jumlah_pokok'] = Variable<int>(jumlahPokok.value);
+    }
+    if (tahunTanam.present) {
+      map['tahun_tanam'] = Variable<int>(tahunTanam.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BlokLahanCompanion(')
+          ..write('id: $id, ')
+          ..write('namaBlok: $namaBlok, ')
+          ..write('luasHektar: $luasHektar, ')
+          ..write('jumlahPokok: $jumlahPokok, ')
+          ..write('tahunTanam: $tahunTanam, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AktivitasPerawatanTable extends AktivitasPerawatan
+    with TableInfo<$AktivitasPerawatanTable, AktivitasPerawatanData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AktivitasPerawatanTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _blokIdMeta = const VerificationMeta('blokId');
+  @override
+  late final GeneratedColumn<int> blokId = GeneratedColumn<int>(
+    'blok_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES blok_lahan (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _kategoriMeta = const VerificationMeta(
+    'kategori',
+  );
+  @override
+  late final GeneratedColumn<String> kategori = GeneratedColumn<String>(
+    'kategori',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tanggalMeta = const VerificationMeta(
+    'tanggal',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tanggal = GeneratedColumn<DateTime>(
+    'tanggal',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _biayaTenagaKerjaMeta = const VerificationMeta(
+    'biayaTenagaKerja',
+  );
+  @override
+  late final GeneratedColumn<double> biayaTenagaKerja = GeneratedColumn<double>(
+    'biaya_tenaga_kerja',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalBiayaMaterialMeta =
+      const VerificationMeta('totalBiayaMaterial');
+  @override
+  late final GeneratedColumn<double> totalBiayaMaterial =
+      GeneratedColumn<double>(
+        'total_biaya_material',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _catatanMeta = const VerificationMeta(
+    'catatan',
+  );
+  @override
+  late final GeneratedColumn<String> catatan = GeneratedColumn<String>(
+    'catatan',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    blokId,
+    kategori,
+    tanggal,
+    biayaTenagaKerja,
+    totalBiayaMaterial,
+    catatan,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'aktivitas_perawatan';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AktivitasPerawatanData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('blok_id')) {
+      context.handle(
+        _blokIdMeta,
+        blokId.isAcceptableOrUnknown(data['blok_id']!, _blokIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_blokIdMeta);
+    }
+    if (data.containsKey('kategori')) {
+      context.handle(
+        _kategoriMeta,
+        kategori.isAcceptableOrUnknown(data['kategori']!, _kategoriMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kategoriMeta);
+    }
+    if (data.containsKey('tanggal')) {
+      context.handle(
+        _tanggalMeta,
+        tanggal.isAcceptableOrUnknown(data['tanggal']!, _tanggalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tanggalMeta);
+    }
+    if (data.containsKey('biaya_tenaga_kerja')) {
+      context.handle(
+        _biayaTenagaKerjaMeta,
+        biayaTenagaKerja.isAcceptableOrUnknown(
+          data['biaya_tenaga_kerja']!,
+          _biayaTenagaKerjaMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_biayaTenagaKerjaMeta);
+    }
+    if (data.containsKey('total_biaya_material')) {
+      context.handle(
+        _totalBiayaMaterialMeta,
+        totalBiayaMaterial.isAcceptableOrUnknown(
+          data['total_biaya_material']!,
+          _totalBiayaMaterialMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalBiayaMaterialMeta);
+    }
+    if (data.containsKey('catatan')) {
+      context.handle(
+        _catatanMeta,
+        catatan.isAcceptableOrUnknown(data['catatan']!, _catatanMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AktivitasPerawatanData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AktivitasPerawatanData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      blokId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}blok_id'],
+      )!,
+      kategori: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kategori'],
+      )!,
+      tanggal: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tanggal'],
+      )!,
+      biayaTenagaKerja: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}biaya_tenaga_kerja'],
+      )!,
+      totalBiayaMaterial: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_biaya_material'],
+      )!,
+      catatan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catatan'],
+      ),
+    );
+  }
+
+  @override
+  $AktivitasPerawatanTable createAlias(String alias) {
+    return $AktivitasPerawatanTable(attachedDatabase, alias);
+  }
+}
+
+class AktivitasPerawatanData extends DataClass
+    implements Insertable<AktivitasPerawatanData> {
+  final int id;
+  final int blokId;
+  final String kategori;
+  final DateTime tanggal;
+  final double biayaTenagaKerja;
+  final double totalBiayaMaterial;
+  final String? catatan;
+  const AktivitasPerawatanData({
+    required this.id,
+    required this.blokId,
+    required this.kategori,
+    required this.tanggal,
+    required this.biayaTenagaKerja,
+    required this.totalBiayaMaterial,
+    this.catatan,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['blok_id'] = Variable<int>(blokId);
+    map['kategori'] = Variable<String>(kategori);
+    map['tanggal'] = Variable<DateTime>(tanggal);
+    map['biaya_tenaga_kerja'] = Variable<double>(biayaTenagaKerja);
+    map['total_biaya_material'] = Variable<double>(totalBiayaMaterial);
+    if (!nullToAbsent || catatan != null) {
+      map['catatan'] = Variable<String>(catatan);
+    }
+    return map;
+  }
+
+  AktivitasPerawatanCompanion toCompanion(bool nullToAbsent) {
+    return AktivitasPerawatanCompanion(
+      id: Value(id),
+      blokId: Value(blokId),
+      kategori: Value(kategori),
+      tanggal: Value(tanggal),
+      biayaTenagaKerja: Value(biayaTenagaKerja),
+      totalBiayaMaterial: Value(totalBiayaMaterial),
+      catatan: catatan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catatan),
+    );
+  }
+
+  factory AktivitasPerawatanData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AktivitasPerawatanData(
+      id: serializer.fromJson<int>(json['id']),
+      blokId: serializer.fromJson<int>(json['blokId']),
+      kategori: serializer.fromJson<String>(json['kategori']),
+      tanggal: serializer.fromJson<DateTime>(json['tanggal']),
+      biayaTenagaKerja: serializer.fromJson<double>(json['biayaTenagaKerja']),
+      totalBiayaMaterial: serializer.fromJson<double>(
+        json['totalBiayaMaterial'],
+      ),
+      catatan: serializer.fromJson<String?>(json['catatan']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'blokId': serializer.toJson<int>(blokId),
+      'kategori': serializer.toJson<String>(kategori),
+      'tanggal': serializer.toJson<DateTime>(tanggal),
+      'biayaTenagaKerja': serializer.toJson<double>(biayaTenagaKerja),
+      'totalBiayaMaterial': serializer.toJson<double>(totalBiayaMaterial),
+      'catatan': serializer.toJson<String?>(catatan),
+    };
+  }
+
+  AktivitasPerawatanData copyWith({
+    int? id,
+    int? blokId,
+    String? kategori,
+    DateTime? tanggal,
+    double? biayaTenagaKerja,
+    double? totalBiayaMaterial,
+    Value<String?> catatan = const Value.absent(),
+  }) => AktivitasPerawatanData(
+    id: id ?? this.id,
+    blokId: blokId ?? this.blokId,
+    kategori: kategori ?? this.kategori,
+    tanggal: tanggal ?? this.tanggal,
+    biayaTenagaKerja: biayaTenagaKerja ?? this.biayaTenagaKerja,
+    totalBiayaMaterial: totalBiayaMaterial ?? this.totalBiayaMaterial,
+    catatan: catatan.present ? catatan.value : this.catatan,
+  );
+  AktivitasPerawatanData copyWithCompanion(AktivitasPerawatanCompanion data) {
+    return AktivitasPerawatanData(
+      id: data.id.present ? data.id.value : this.id,
+      blokId: data.blokId.present ? data.blokId.value : this.blokId,
+      kategori: data.kategori.present ? data.kategori.value : this.kategori,
+      tanggal: data.tanggal.present ? data.tanggal.value : this.tanggal,
+      biayaTenagaKerja: data.biayaTenagaKerja.present
+          ? data.biayaTenagaKerja.value
+          : this.biayaTenagaKerja,
+      totalBiayaMaterial: data.totalBiayaMaterial.present
+          ? data.totalBiayaMaterial.value
+          : this.totalBiayaMaterial,
+      catatan: data.catatan.present ? data.catatan.value : this.catatan,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AktivitasPerawatanData(')
+          ..write('id: $id, ')
+          ..write('blokId: $blokId, ')
+          ..write('kategori: $kategori, ')
+          ..write('tanggal: $tanggal, ')
+          ..write('biayaTenagaKerja: $biayaTenagaKerja, ')
+          ..write('totalBiayaMaterial: $totalBiayaMaterial, ')
+          ..write('catatan: $catatan')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    blokId,
+    kategori,
+    tanggal,
+    biayaTenagaKerja,
+    totalBiayaMaterial,
+    catatan,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AktivitasPerawatanData &&
+          other.id == this.id &&
+          other.blokId == this.blokId &&
+          other.kategori == this.kategori &&
+          other.tanggal == this.tanggal &&
+          other.biayaTenagaKerja == this.biayaTenagaKerja &&
+          other.totalBiayaMaterial == this.totalBiayaMaterial &&
+          other.catatan == this.catatan);
+}
+
+class AktivitasPerawatanCompanion
+    extends UpdateCompanion<AktivitasPerawatanData> {
+  final Value<int> id;
+  final Value<int> blokId;
+  final Value<String> kategori;
+  final Value<DateTime> tanggal;
+  final Value<double> biayaTenagaKerja;
+  final Value<double> totalBiayaMaterial;
+  final Value<String?> catatan;
+  const AktivitasPerawatanCompanion({
+    this.id = const Value.absent(),
+    this.blokId = const Value.absent(),
+    this.kategori = const Value.absent(),
+    this.tanggal = const Value.absent(),
+    this.biayaTenagaKerja = const Value.absent(),
+    this.totalBiayaMaterial = const Value.absent(),
+    this.catatan = const Value.absent(),
+  });
+  AktivitasPerawatanCompanion.insert({
+    this.id = const Value.absent(),
+    required int blokId,
+    required String kategori,
+    required DateTime tanggal,
+    required double biayaTenagaKerja,
+    required double totalBiayaMaterial,
+    this.catatan = const Value.absent(),
+  }) : blokId = Value(blokId),
+       kategori = Value(kategori),
+       tanggal = Value(tanggal),
+       biayaTenagaKerja = Value(biayaTenagaKerja),
+       totalBiayaMaterial = Value(totalBiayaMaterial);
+  static Insertable<AktivitasPerawatanData> custom({
+    Expression<int>? id,
+    Expression<int>? blokId,
+    Expression<String>? kategori,
+    Expression<DateTime>? tanggal,
+    Expression<double>? biayaTenagaKerja,
+    Expression<double>? totalBiayaMaterial,
+    Expression<String>? catatan,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (blokId != null) 'blok_id': blokId,
+      if (kategori != null) 'kategori': kategori,
+      if (tanggal != null) 'tanggal': tanggal,
+      if (biayaTenagaKerja != null) 'biaya_tenaga_kerja': biayaTenagaKerja,
+      if (totalBiayaMaterial != null)
+        'total_biaya_material': totalBiayaMaterial,
+      if (catatan != null) 'catatan': catatan,
+    });
+  }
+
+  AktivitasPerawatanCompanion copyWith({
+    Value<int>? id,
+    Value<int>? blokId,
+    Value<String>? kategori,
+    Value<DateTime>? tanggal,
+    Value<double>? biayaTenagaKerja,
+    Value<double>? totalBiayaMaterial,
+    Value<String?>? catatan,
+  }) {
+    return AktivitasPerawatanCompanion(
+      id: id ?? this.id,
+      blokId: blokId ?? this.blokId,
+      kategori: kategori ?? this.kategori,
+      tanggal: tanggal ?? this.tanggal,
+      biayaTenagaKerja: biayaTenagaKerja ?? this.biayaTenagaKerja,
+      totalBiayaMaterial: totalBiayaMaterial ?? this.totalBiayaMaterial,
+      catatan: catatan ?? this.catatan,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (blokId.present) {
+      map['blok_id'] = Variable<int>(blokId.value);
+    }
+    if (kategori.present) {
+      map['kategori'] = Variable<String>(kategori.value);
+    }
+    if (tanggal.present) {
+      map['tanggal'] = Variable<DateTime>(tanggal.value);
+    }
+    if (biayaTenagaKerja.present) {
+      map['biaya_tenaga_kerja'] = Variable<double>(biayaTenagaKerja.value);
+    }
+    if (totalBiayaMaterial.present) {
+      map['total_biaya_material'] = Variable<double>(totalBiayaMaterial.value);
+    }
+    if (catatan.present) {
+      map['catatan'] = Variable<String>(catatan.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AktivitasPerawatanCompanion(')
+          ..write('id: $id, ')
+          ..write('blokId: $blokId, ')
+          ..write('kategori: $kategori, ')
+          ..write('tanggal: $tanggal, ')
+          ..write('biayaTenagaKerja: $biayaTenagaKerja, ')
+          ..write('totalBiayaMaterial: $totalBiayaMaterial, ')
+          ..write('catatan: $catatan')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DetailMaterialTable extends DetailMaterial
+    with TableInfo<$DetailMaterialTable, DetailMaterialData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DetailMaterialTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _aktivitasIdMeta = const VerificationMeta(
+    'aktivitasId',
+  );
+  @override
+  late final GeneratedColumn<int> aktivitasId = GeneratedColumn<int>(
+    'aktivitas_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES aktivitas_perawatan (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _namaBahanMeta = const VerificationMeta(
+    'namaBahan',
+  );
+  @override
+  late final GeneratedColumn<String> namaBahan = GeneratedColumn<String>(
+    'nama_bahan',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dosisPerPokokMeta = const VerificationMeta(
+    'dosisPerPokok',
+  );
+  @override
+  late final GeneratedColumn<double> dosisPerPokok = GeneratedColumn<double>(
+    'dosis_per_pokok',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _jumlahTotalMeta = const VerificationMeta(
+    'jumlahTotal',
+  );
+  @override
+  late final GeneratedColumn<double> jumlahTotal = GeneratedColumn<double>(
+    'jumlah_total',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _satuanMeta = const VerificationMeta('satuan');
+  @override
+  late final GeneratedColumn<String> satuan = GeneratedColumn<String>(
+    'satuan',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hargaSatuanMeta = const VerificationMeta(
+    'hargaSatuan',
+  );
+  @override
+  late final GeneratedColumn<double> hargaSatuan = GeneratedColumn<double>(
+    'harga_satuan',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    aktivitasId,
+    namaBahan,
+    dosisPerPokok,
+    jumlahTotal,
+    satuan,
+    hargaSatuan,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'detail_material';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DetailMaterialData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('aktivitas_id')) {
+      context.handle(
+        _aktivitasIdMeta,
+        aktivitasId.isAcceptableOrUnknown(
+          data['aktivitas_id']!,
+          _aktivitasIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_aktivitasIdMeta);
+    }
+    if (data.containsKey('nama_bahan')) {
+      context.handle(
+        _namaBahanMeta,
+        namaBahan.isAcceptableOrUnknown(data['nama_bahan']!, _namaBahanMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_namaBahanMeta);
+    }
+    if (data.containsKey('dosis_per_pokok')) {
+      context.handle(
+        _dosisPerPokokMeta,
+        dosisPerPokok.isAcceptableOrUnknown(
+          data['dosis_per_pokok']!,
+          _dosisPerPokokMeta,
+        ),
+      );
+    }
+    if (data.containsKey('jumlah_total')) {
+      context.handle(
+        _jumlahTotalMeta,
+        jumlahTotal.isAcceptableOrUnknown(
+          data['jumlah_total']!,
+          _jumlahTotalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_jumlahTotalMeta);
+    }
+    if (data.containsKey('satuan')) {
+      context.handle(
+        _satuanMeta,
+        satuan.isAcceptableOrUnknown(data['satuan']!, _satuanMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_satuanMeta);
+    }
+    if (data.containsKey('harga_satuan')) {
+      context.handle(
+        _hargaSatuanMeta,
+        hargaSatuan.isAcceptableOrUnknown(
+          data['harga_satuan']!,
+          _hargaSatuanMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_hargaSatuanMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DetailMaterialData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DetailMaterialData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      aktivitasId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}aktivitas_id'],
+      )!,
+      namaBahan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nama_bahan'],
+      )!,
+      dosisPerPokok: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}dosis_per_pokok'],
+      ),
+      jumlahTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}jumlah_total'],
+      )!,
+      satuan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}satuan'],
+      )!,
+      hargaSatuan: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}harga_satuan'],
+      )!,
+    );
+  }
+
+  @override
+  $DetailMaterialTable createAlias(String alias) {
+    return $DetailMaterialTable(attachedDatabase, alias);
+  }
+}
+
+class DetailMaterialData extends DataClass
+    implements Insertable<DetailMaterialData> {
+  final int id;
+  final int aktivitasId;
+  final String namaBahan;
+  final double? dosisPerPokok;
+  final double jumlahTotal;
+  final String satuan;
+  final double hargaSatuan;
+  const DetailMaterialData({
+    required this.id,
+    required this.aktivitasId,
+    required this.namaBahan,
+    this.dosisPerPokok,
+    required this.jumlahTotal,
+    required this.satuan,
+    required this.hargaSatuan,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['aktivitas_id'] = Variable<int>(aktivitasId);
+    map['nama_bahan'] = Variable<String>(namaBahan);
+    if (!nullToAbsent || dosisPerPokok != null) {
+      map['dosis_per_pokok'] = Variable<double>(dosisPerPokok);
+    }
+    map['jumlah_total'] = Variable<double>(jumlahTotal);
+    map['satuan'] = Variable<String>(satuan);
+    map['harga_satuan'] = Variable<double>(hargaSatuan);
+    return map;
+  }
+
+  DetailMaterialCompanion toCompanion(bool nullToAbsent) {
+    return DetailMaterialCompanion(
+      id: Value(id),
+      aktivitasId: Value(aktivitasId),
+      namaBahan: Value(namaBahan),
+      dosisPerPokok: dosisPerPokok == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dosisPerPokok),
+      jumlahTotal: Value(jumlahTotal),
+      satuan: Value(satuan),
+      hargaSatuan: Value(hargaSatuan),
+    );
+  }
+
+  factory DetailMaterialData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DetailMaterialData(
+      id: serializer.fromJson<int>(json['id']),
+      aktivitasId: serializer.fromJson<int>(json['aktivitasId']),
+      namaBahan: serializer.fromJson<String>(json['namaBahan']),
+      dosisPerPokok: serializer.fromJson<double?>(json['dosisPerPokok']),
+      jumlahTotal: serializer.fromJson<double>(json['jumlahTotal']),
+      satuan: serializer.fromJson<String>(json['satuan']),
+      hargaSatuan: serializer.fromJson<double>(json['hargaSatuan']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'aktivitasId': serializer.toJson<int>(aktivitasId),
+      'namaBahan': serializer.toJson<String>(namaBahan),
+      'dosisPerPokok': serializer.toJson<double?>(dosisPerPokok),
+      'jumlahTotal': serializer.toJson<double>(jumlahTotal),
+      'satuan': serializer.toJson<String>(satuan),
+      'hargaSatuan': serializer.toJson<double>(hargaSatuan),
+    };
+  }
+
+  DetailMaterialData copyWith({
+    int? id,
+    int? aktivitasId,
+    String? namaBahan,
+    Value<double?> dosisPerPokok = const Value.absent(),
+    double? jumlahTotal,
+    String? satuan,
+    double? hargaSatuan,
+  }) => DetailMaterialData(
+    id: id ?? this.id,
+    aktivitasId: aktivitasId ?? this.aktivitasId,
+    namaBahan: namaBahan ?? this.namaBahan,
+    dosisPerPokok: dosisPerPokok.present
+        ? dosisPerPokok.value
+        : this.dosisPerPokok,
+    jumlahTotal: jumlahTotal ?? this.jumlahTotal,
+    satuan: satuan ?? this.satuan,
+    hargaSatuan: hargaSatuan ?? this.hargaSatuan,
+  );
+  DetailMaterialData copyWithCompanion(DetailMaterialCompanion data) {
+    return DetailMaterialData(
+      id: data.id.present ? data.id.value : this.id,
+      aktivitasId: data.aktivitasId.present
+          ? data.aktivitasId.value
+          : this.aktivitasId,
+      namaBahan: data.namaBahan.present ? data.namaBahan.value : this.namaBahan,
+      dosisPerPokok: data.dosisPerPokok.present
+          ? data.dosisPerPokok.value
+          : this.dosisPerPokok,
+      jumlahTotal: data.jumlahTotal.present
+          ? data.jumlahTotal.value
+          : this.jumlahTotal,
+      satuan: data.satuan.present ? data.satuan.value : this.satuan,
+      hargaSatuan: data.hargaSatuan.present
+          ? data.hargaSatuan.value
+          : this.hargaSatuan,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DetailMaterialData(')
+          ..write('id: $id, ')
+          ..write('aktivitasId: $aktivitasId, ')
+          ..write('namaBahan: $namaBahan, ')
+          ..write('dosisPerPokok: $dosisPerPokok, ')
+          ..write('jumlahTotal: $jumlahTotal, ')
+          ..write('satuan: $satuan, ')
+          ..write('hargaSatuan: $hargaSatuan')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    aktivitasId,
+    namaBahan,
+    dosisPerPokok,
+    jumlahTotal,
+    satuan,
+    hargaSatuan,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DetailMaterialData &&
+          other.id == this.id &&
+          other.aktivitasId == this.aktivitasId &&
+          other.namaBahan == this.namaBahan &&
+          other.dosisPerPokok == this.dosisPerPokok &&
+          other.jumlahTotal == this.jumlahTotal &&
+          other.satuan == this.satuan &&
+          other.hargaSatuan == this.hargaSatuan);
+}
+
+class DetailMaterialCompanion extends UpdateCompanion<DetailMaterialData> {
+  final Value<int> id;
+  final Value<int> aktivitasId;
+  final Value<String> namaBahan;
+  final Value<double?> dosisPerPokok;
+  final Value<double> jumlahTotal;
+  final Value<String> satuan;
+  final Value<double> hargaSatuan;
+  const DetailMaterialCompanion({
+    this.id = const Value.absent(),
+    this.aktivitasId = const Value.absent(),
+    this.namaBahan = const Value.absent(),
+    this.dosisPerPokok = const Value.absent(),
+    this.jumlahTotal = const Value.absent(),
+    this.satuan = const Value.absent(),
+    this.hargaSatuan = const Value.absent(),
+  });
+  DetailMaterialCompanion.insert({
+    this.id = const Value.absent(),
+    required int aktivitasId,
+    required String namaBahan,
+    this.dosisPerPokok = const Value.absent(),
+    required double jumlahTotal,
+    required String satuan,
+    required double hargaSatuan,
+  }) : aktivitasId = Value(aktivitasId),
+       namaBahan = Value(namaBahan),
+       jumlahTotal = Value(jumlahTotal),
+       satuan = Value(satuan),
+       hargaSatuan = Value(hargaSatuan);
+  static Insertable<DetailMaterialData> custom({
+    Expression<int>? id,
+    Expression<int>? aktivitasId,
+    Expression<String>? namaBahan,
+    Expression<double>? dosisPerPokok,
+    Expression<double>? jumlahTotal,
+    Expression<String>? satuan,
+    Expression<double>? hargaSatuan,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (aktivitasId != null) 'aktivitas_id': aktivitasId,
+      if (namaBahan != null) 'nama_bahan': namaBahan,
+      if (dosisPerPokok != null) 'dosis_per_pokok': dosisPerPokok,
+      if (jumlahTotal != null) 'jumlah_total': jumlahTotal,
+      if (satuan != null) 'satuan': satuan,
+      if (hargaSatuan != null) 'harga_satuan': hargaSatuan,
+    });
+  }
+
+  DetailMaterialCompanion copyWith({
+    Value<int>? id,
+    Value<int>? aktivitasId,
+    Value<String>? namaBahan,
+    Value<double?>? dosisPerPokok,
+    Value<double>? jumlahTotal,
+    Value<String>? satuan,
+    Value<double>? hargaSatuan,
+  }) {
+    return DetailMaterialCompanion(
+      id: id ?? this.id,
+      aktivitasId: aktivitasId ?? this.aktivitasId,
+      namaBahan: namaBahan ?? this.namaBahan,
+      dosisPerPokok: dosisPerPokok ?? this.dosisPerPokok,
+      jumlahTotal: jumlahTotal ?? this.jumlahTotal,
+      satuan: satuan ?? this.satuan,
+      hargaSatuan: hargaSatuan ?? this.hargaSatuan,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (aktivitasId.present) {
+      map['aktivitas_id'] = Variable<int>(aktivitasId.value);
+    }
+    if (namaBahan.present) {
+      map['nama_bahan'] = Variable<String>(namaBahan.value);
+    }
+    if (dosisPerPokok.present) {
+      map['dosis_per_pokok'] = Variable<double>(dosisPerPokok.value);
+    }
+    if (jumlahTotal.present) {
+      map['jumlah_total'] = Variable<double>(jumlahTotal.value);
+    }
+    if (satuan.present) {
+      map['satuan'] = Variable<String>(satuan.value);
+    }
+    if (hargaSatuan.present) {
+      map['harga_satuan'] = Variable<double>(hargaSatuan.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DetailMaterialCompanion(')
+          ..write('id: $id, ')
+          ..write('aktivitasId: $aktivitasId, ')
+          ..write('namaBahan: $namaBahan, ')
+          ..write('dosisPerPokok: $dosisPerPokok, ')
+          ..write('jumlahTotal: $jumlahTotal, ')
+          ..write('satuan: $satuan, ')
+          ..write('hargaSatuan: $hargaSatuan')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $JadwalRotasiTable extends JadwalRotasi
+    with TableInfo<$JadwalRotasiTable, JadwalRotasiData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $JadwalRotasiTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _blokIdMeta = const VerificationMeta('blokId');
+  @override
+  late final GeneratedColumn<int> blokId = GeneratedColumn<int>(
+    'blok_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES blok_lahan (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _kategoriMeta = const VerificationMeta(
+    'kategori',
+  );
+  @override
+  late final GeneratedColumn<String> kategori = GeneratedColumn<String>(
+    'kategori',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _intervalHariMeta = const VerificationMeta(
+    'intervalHari',
+  );
+  @override
+  late final GeneratedColumn<int> intervalHari = GeneratedColumn<int>(
+    'interval_hari',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tanggalTerakhirMeta = const VerificationMeta(
+    'tanggalTerakhir',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tanggalTerakhir =
+      GeneratedColumn<DateTime>(
+        'tanggal_terakhir',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _tanggalBerikutnyaMeta = const VerificationMeta(
+    'tanggalBerikutnya',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tanggalBerikutnya =
+      GeneratedColumn<DateTime>(
+        'tanggal_berikutnya',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    blokId,
+    kategori,
+    intervalHari,
+    tanggalTerakhir,
+    tanggalBerikutnya,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'jadwal_rotasi';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<JadwalRotasiData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('blok_id')) {
+      context.handle(
+        _blokIdMeta,
+        blokId.isAcceptableOrUnknown(data['blok_id']!, _blokIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_blokIdMeta);
+    }
+    if (data.containsKey('kategori')) {
+      context.handle(
+        _kategoriMeta,
+        kategori.isAcceptableOrUnknown(data['kategori']!, _kategoriMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kategoriMeta);
+    }
+    if (data.containsKey('interval_hari')) {
+      context.handle(
+        _intervalHariMeta,
+        intervalHari.isAcceptableOrUnknown(
+          data['interval_hari']!,
+          _intervalHariMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_intervalHariMeta);
+    }
+    if (data.containsKey('tanggal_terakhir')) {
+      context.handle(
+        _tanggalTerakhirMeta,
+        tanggalTerakhir.isAcceptableOrUnknown(
+          data['tanggal_terakhir']!,
+          _tanggalTerakhirMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_tanggalTerakhirMeta);
+    }
+    if (data.containsKey('tanggal_berikutnya')) {
+      context.handle(
+        _tanggalBerikutnyaMeta,
+        tanggalBerikutnya.isAcceptableOrUnknown(
+          data['tanggal_berikutnya']!,
+          _tanggalBerikutnyaMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_tanggalBerikutnyaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  JadwalRotasiData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return JadwalRotasiData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      blokId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}blok_id'],
+      )!,
+      kategori: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kategori'],
+      )!,
+      intervalHari: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_hari'],
+      )!,
+      tanggalTerakhir: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tanggal_terakhir'],
+      )!,
+      tanggalBerikutnya: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tanggal_berikutnya'],
+      )!,
+    );
+  }
+
+  @override
+  $JadwalRotasiTable createAlias(String alias) {
+    return $JadwalRotasiTable(attachedDatabase, alias);
+  }
+}
+
+class JadwalRotasiData extends DataClass
+    implements Insertable<JadwalRotasiData> {
+  final int id;
+  final int blokId;
+  final String kategori;
+  final int intervalHari;
+  final DateTime tanggalTerakhir;
+  final DateTime tanggalBerikutnya;
+  const JadwalRotasiData({
+    required this.id,
+    required this.blokId,
+    required this.kategori,
+    required this.intervalHari,
+    required this.tanggalTerakhir,
+    required this.tanggalBerikutnya,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['blok_id'] = Variable<int>(blokId);
+    map['kategori'] = Variable<String>(kategori);
+    map['interval_hari'] = Variable<int>(intervalHari);
+    map['tanggal_terakhir'] = Variable<DateTime>(tanggalTerakhir);
+    map['tanggal_berikutnya'] = Variable<DateTime>(tanggalBerikutnya);
+    return map;
+  }
+
+  JadwalRotasiCompanion toCompanion(bool nullToAbsent) {
+    return JadwalRotasiCompanion(
+      id: Value(id),
+      blokId: Value(blokId),
+      kategori: Value(kategori),
+      intervalHari: Value(intervalHari),
+      tanggalTerakhir: Value(tanggalTerakhir),
+      tanggalBerikutnya: Value(tanggalBerikutnya),
+    );
+  }
+
+  factory JadwalRotasiData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return JadwalRotasiData(
+      id: serializer.fromJson<int>(json['id']),
+      blokId: serializer.fromJson<int>(json['blokId']),
+      kategori: serializer.fromJson<String>(json['kategori']),
+      intervalHari: serializer.fromJson<int>(json['intervalHari']),
+      tanggalTerakhir: serializer.fromJson<DateTime>(json['tanggalTerakhir']),
+      tanggalBerikutnya: serializer.fromJson<DateTime>(
+        json['tanggalBerikutnya'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'blokId': serializer.toJson<int>(blokId),
+      'kategori': serializer.toJson<String>(kategori),
+      'intervalHari': serializer.toJson<int>(intervalHari),
+      'tanggalTerakhir': serializer.toJson<DateTime>(tanggalTerakhir),
+      'tanggalBerikutnya': serializer.toJson<DateTime>(tanggalBerikutnya),
+    };
+  }
+
+  JadwalRotasiData copyWith({
+    int? id,
+    int? blokId,
+    String? kategori,
+    int? intervalHari,
+    DateTime? tanggalTerakhir,
+    DateTime? tanggalBerikutnya,
+  }) => JadwalRotasiData(
+    id: id ?? this.id,
+    blokId: blokId ?? this.blokId,
+    kategori: kategori ?? this.kategori,
+    intervalHari: intervalHari ?? this.intervalHari,
+    tanggalTerakhir: tanggalTerakhir ?? this.tanggalTerakhir,
+    tanggalBerikutnya: tanggalBerikutnya ?? this.tanggalBerikutnya,
+  );
+  JadwalRotasiData copyWithCompanion(JadwalRotasiCompanion data) {
+    return JadwalRotasiData(
+      id: data.id.present ? data.id.value : this.id,
+      blokId: data.blokId.present ? data.blokId.value : this.blokId,
+      kategori: data.kategori.present ? data.kategori.value : this.kategori,
+      intervalHari: data.intervalHari.present
+          ? data.intervalHari.value
+          : this.intervalHari,
+      tanggalTerakhir: data.tanggalTerakhir.present
+          ? data.tanggalTerakhir.value
+          : this.tanggalTerakhir,
+      tanggalBerikutnya: data.tanggalBerikutnya.present
+          ? data.tanggalBerikutnya.value
+          : this.tanggalBerikutnya,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('JadwalRotasiData(')
+          ..write('id: $id, ')
+          ..write('blokId: $blokId, ')
+          ..write('kategori: $kategori, ')
+          ..write('intervalHari: $intervalHari, ')
+          ..write('tanggalTerakhir: $tanggalTerakhir, ')
+          ..write('tanggalBerikutnya: $tanggalBerikutnya')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    blokId,
+    kategori,
+    intervalHari,
+    tanggalTerakhir,
+    tanggalBerikutnya,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is JadwalRotasiData &&
+          other.id == this.id &&
+          other.blokId == this.blokId &&
+          other.kategori == this.kategori &&
+          other.intervalHari == this.intervalHari &&
+          other.tanggalTerakhir == this.tanggalTerakhir &&
+          other.tanggalBerikutnya == this.tanggalBerikutnya);
+}
+
+class JadwalRotasiCompanion extends UpdateCompanion<JadwalRotasiData> {
+  final Value<int> id;
+  final Value<int> blokId;
+  final Value<String> kategori;
+  final Value<int> intervalHari;
+  final Value<DateTime> tanggalTerakhir;
+  final Value<DateTime> tanggalBerikutnya;
+  const JadwalRotasiCompanion({
+    this.id = const Value.absent(),
+    this.blokId = const Value.absent(),
+    this.kategori = const Value.absent(),
+    this.intervalHari = const Value.absent(),
+    this.tanggalTerakhir = const Value.absent(),
+    this.tanggalBerikutnya = const Value.absent(),
+  });
+  JadwalRotasiCompanion.insert({
+    this.id = const Value.absent(),
+    required int blokId,
+    required String kategori,
+    required int intervalHari,
+    required DateTime tanggalTerakhir,
+    required DateTime tanggalBerikutnya,
+  }) : blokId = Value(blokId),
+       kategori = Value(kategori),
+       intervalHari = Value(intervalHari),
+       tanggalTerakhir = Value(tanggalTerakhir),
+       tanggalBerikutnya = Value(tanggalBerikutnya);
+  static Insertable<JadwalRotasiData> custom({
+    Expression<int>? id,
+    Expression<int>? blokId,
+    Expression<String>? kategori,
+    Expression<int>? intervalHari,
+    Expression<DateTime>? tanggalTerakhir,
+    Expression<DateTime>? tanggalBerikutnya,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (blokId != null) 'blok_id': blokId,
+      if (kategori != null) 'kategori': kategori,
+      if (intervalHari != null) 'interval_hari': intervalHari,
+      if (tanggalTerakhir != null) 'tanggal_terakhir': tanggalTerakhir,
+      if (tanggalBerikutnya != null) 'tanggal_berikutnya': tanggalBerikutnya,
+    });
+  }
+
+  JadwalRotasiCompanion copyWith({
+    Value<int>? id,
+    Value<int>? blokId,
+    Value<String>? kategori,
+    Value<int>? intervalHari,
+    Value<DateTime>? tanggalTerakhir,
+    Value<DateTime>? tanggalBerikutnya,
+  }) {
+    return JadwalRotasiCompanion(
+      id: id ?? this.id,
+      blokId: blokId ?? this.blokId,
+      kategori: kategori ?? this.kategori,
+      intervalHari: intervalHari ?? this.intervalHari,
+      tanggalTerakhir: tanggalTerakhir ?? this.tanggalTerakhir,
+      tanggalBerikutnya: tanggalBerikutnya ?? this.tanggalBerikutnya,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (blokId.present) {
+      map['blok_id'] = Variable<int>(blokId.value);
+    }
+    if (kategori.present) {
+      map['kategori'] = Variable<String>(kategori.value);
+    }
+    if (intervalHari.present) {
+      map['interval_hari'] = Variable<int>(intervalHari.value);
+    }
+    if (tanggalTerakhir.present) {
+      map['tanggal_terakhir'] = Variable<DateTime>(tanggalTerakhir.value);
+    }
+    if (tanggalBerikutnya.present) {
+      map['tanggal_berikutnya'] = Variable<DateTime>(tanggalBerikutnya.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('JadwalRotasiCompanion(')
+          ..write('id: $id, ')
+          ..write('blokId: $blokId, ')
+          ..write('kategori: $kategori, ')
+          ..write('intervalHari: $intervalHari, ')
+          ..write('tanggalTerakhir: $tanggalTerakhir, ')
+          ..write('tanggalBerikutnya: $tanggalBerikutnya')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LogPanenTable extends LogPanen
+    with TableInfo<$LogPanenTable, LogPanenData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LogPanenTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _blokIdMeta = const VerificationMeta('blokId');
+  @override
+  late final GeneratedColumn<int> blokId = GeneratedColumn<int>(
+    'blok_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES blok_lahan (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _tanggalMeta = const VerificationMeta(
+    'tanggal',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tanggal = GeneratedColumn<DateTime>(
+    'tanggal',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jumlahJanjangMeta = const VerificationMeta(
+    'jumlahJanjang',
+  );
+  @override
+  late final GeneratedColumn<int> jumlahJanjang = GeneratedColumn<int>(
+    'jumlah_janjang',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _beratKgMeta = const VerificationMeta(
+    'beratKg',
+  );
+  @override
+  late final GeneratedColumn<double> beratKg = GeneratedColumn<double>(
+    'berat_kg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hargaPerKgMeta = const VerificationMeta(
+    'hargaPerKg',
+  );
+  @override
+  late final GeneratedColumn<double> hargaPerKg = GeneratedColumn<double>(
+    'harga_per_kg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _biayaPanenMeta = const VerificationMeta(
+    'biayaPanen',
+  );
+  @override
+  late final GeneratedColumn<double> biayaPanen = GeneratedColumn<double>(
+    'biaya_panen',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    blokId,
+    tanggal,
+    jumlahJanjang,
+    beratKg,
+    hargaPerKg,
+    biayaPanen,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'log_panen';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LogPanenData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('blok_id')) {
+      context.handle(
+        _blokIdMeta,
+        blokId.isAcceptableOrUnknown(data['blok_id']!, _blokIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_blokIdMeta);
+    }
+    if (data.containsKey('tanggal')) {
+      context.handle(
+        _tanggalMeta,
+        tanggal.isAcceptableOrUnknown(data['tanggal']!, _tanggalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tanggalMeta);
+    }
+    if (data.containsKey('jumlah_janjang')) {
+      context.handle(
+        _jumlahJanjangMeta,
+        jumlahJanjang.isAcceptableOrUnknown(
+          data['jumlah_janjang']!,
+          _jumlahJanjangMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_jumlahJanjangMeta);
+    }
+    if (data.containsKey('berat_kg')) {
+      context.handle(
+        _beratKgMeta,
+        beratKg.isAcceptableOrUnknown(data['berat_kg']!, _beratKgMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_beratKgMeta);
+    }
+    if (data.containsKey('harga_per_kg')) {
+      context.handle(
+        _hargaPerKgMeta,
+        hargaPerKg.isAcceptableOrUnknown(
+          data['harga_per_kg']!,
+          _hargaPerKgMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_hargaPerKgMeta);
+    }
+    if (data.containsKey('biaya_panen')) {
+      context.handle(
+        _biayaPanenMeta,
+        biayaPanen.isAcceptableOrUnknown(data['biaya_panen']!, _biayaPanenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_biayaPanenMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LogPanenData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LogPanenData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      blokId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}blok_id'],
+      )!,
+      tanggal: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tanggal'],
+      )!,
+      jumlahJanjang: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}jumlah_janjang'],
+      )!,
+      beratKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}berat_kg'],
+      )!,
+      hargaPerKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}harga_per_kg'],
+      )!,
+      biayaPanen: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}biaya_panen'],
+      )!,
+    );
+  }
+
+  @override
+  $LogPanenTable createAlias(String alias) {
+    return $LogPanenTable(attachedDatabase, alias);
+  }
+}
+
+class LogPanenData extends DataClass implements Insertable<LogPanenData> {
+  final int id;
+  final int blokId;
+  final DateTime tanggal;
+  final int jumlahJanjang;
+  final double beratKg;
+  final double hargaPerKg;
+  final double biayaPanen;
+  const LogPanenData({
+    required this.id,
+    required this.blokId,
+    required this.tanggal,
+    required this.jumlahJanjang,
+    required this.beratKg,
+    required this.hargaPerKg,
+    required this.biayaPanen,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['blok_id'] = Variable<int>(blokId);
+    map['tanggal'] = Variable<DateTime>(tanggal);
+    map['jumlah_janjang'] = Variable<int>(jumlahJanjang);
+    map['berat_kg'] = Variable<double>(beratKg);
+    map['harga_per_kg'] = Variable<double>(hargaPerKg);
+    map['biaya_panen'] = Variable<double>(biayaPanen);
+    return map;
+  }
+
+  LogPanenCompanion toCompanion(bool nullToAbsent) {
+    return LogPanenCompanion(
+      id: Value(id),
+      blokId: Value(blokId),
+      tanggal: Value(tanggal),
+      jumlahJanjang: Value(jumlahJanjang),
+      beratKg: Value(beratKg),
+      hargaPerKg: Value(hargaPerKg),
+      biayaPanen: Value(biayaPanen),
+    );
+  }
+
+  factory LogPanenData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LogPanenData(
+      id: serializer.fromJson<int>(json['id']),
+      blokId: serializer.fromJson<int>(json['blokId']),
+      tanggal: serializer.fromJson<DateTime>(json['tanggal']),
+      jumlahJanjang: serializer.fromJson<int>(json['jumlahJanjang']),
+      beratKg: serializer.fromJson<double>(json['beratKg']),
+      hargaPerKg: serializer.fromJson<double>(json['hargaPerKg']),
+      biayaPanen: serializer.fromJson<double>(json['biayaPanen']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'blokId': serializer.toJson<int>(blokId),
+      'tanggal': serializer.toJson<DateTime>(tanggal),
+      'jumlahJanjang': serializer.toJson<int>(jumlahJanjang),
+      'beratKg': serializer.toJson<double>(beratKg),
+      'hargaPerKg': serializer.toJson<double>(hargaPerKg),
+      'biayaPanen': serializer.toJson<double>(biayaPanen),
+    };
+  }
+
+  LogPanenData copyWith({
+    int? id,
+    int? blokId,
+    DateTime? tanggal,
+    int? jumlahJanjang,
+    double? beratKg,
+    double? hargaPerKg,
+    double? biayaPanen,
+  }) => LogPanenData(
+    id: id ?? this.id,
+    blokId: blokId ?? this.blokId,
+    tanggal: tanggal ?? this.tanggal,
+    jumlahJanjang: jumlahJanjang ?? this.jumlahJanjang,
+    beratKg: beratKg ?? this.beratKg,
+    hargaPerKg: hargaPerKg ?? this.hargaPerKg,
+    biayaPanen: biayaPanen ?? this.biayaPanen,
+  );
+  LogPanenData copyWithCompanion(LogPanenCompanion data) {
+    return LogPanenData(
+      id: data.id.present ? data.id.value : this.id,
+      blokId: data.blokId.present ? data.blokId.value : this.blokId,
+      tanggal: data.tanggal.present ? data.tanggal.value : this.tanggal,
+      jumlahJanjang: data.jumlahJanjang.present
+          ? data.jumlahJanjang.value
+          : this.jumlahJanjang,
+      beratKg: data.beratKg.present ? data.beratKg.value : this.beratKg,
+      hargaPerKg: data.hargaPerKg.present
+          ? data.hargaPerKg.value
+          : this.hargaPerKg,
+      biayaPanen: data.biayaPanen.present
+          ? data.biayaPanen.value
+          : this.biayaPanen,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LogPanenData(')
+          ..write('id: $id, ')
+          ..write('blokId: $blokId, ')
+          ..write('tanggal: $tanggal, ')
+          ..write('jumlahJanjang: $jumlahJanjang, ')
+          ..write('beratKg: $beratKg, ')
+          ..write('hargaPerKg: $hargaPerKg, ')
+          ..write('biayaPanen: $biayaPanen')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    blokId,
+    tanggal,
+    jumlahJanjang,
+    beratKg,
+    hargaPerKg,
+    biayaPanen,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LogPanenData &&
+          other.id == this.id &&
+          other.blokId == this.blokId &&
+          other.tanggal == this.tanggal &&
+          other.jumlahJanjang == this.jumlahJanjang &&
+          other.beratKg == this.beratKg &&
+          other.hargaPerKg == this.hargaPerKg &&
+          other.biayaPanen == this.biayaPanen);
+}
+
+class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
+  final Value<int> id;
+  final Value<int> blokId;
+  final Value<DateTime> tanggal;
+  final Value<int> jumlahJanjang;
+  final Value<double> beratKg;
+  final Value<double> hargaPerKg;
+  final Value<double> biayaPanen;
+  const LogPanenCompanion({
+    this.id = const Value.absent(),
+    this.blokId = const Value.absent(),
+    this.tanggal = const Value.absent(),
+    this.jumlahJanjang = const Value.absent(),
+    this.beratKg = const Value.absent(),
+    this.hargaPerKg = const Value.absent(),
+    this.biayaPanen = const Value.absent(),
+  });
+  LogPanenCompanion.insert({
+    this.id = const Value.absent(),
+    required int blokId,
+    required DateTime tanggal,
+    required int jumlahJanjang,
+    required double beratKg,
+    required double hargaPerKg,
+    required double biayaPanen,
+  }) : blokId = Value(blokId),
+       tanggal = Value(tanggal),
+       jumlahJanjang = Value(jumlahJanjang),
+       beratKg = Value(beratKg),
+       hargaPerKg = Value(hargaPerKg),
+       biayaPanen = Value(biayaPanen);
+  static Insertable<LogPanenData> custom({
+    Expression<int>? id,
+    Expression<int>? blokId,
+    Expression<DateTime>? tanggal,
+    Expression<int>? jumlahJanjang,
+    Expression<double>? beratKg,
+    Expression<double>? hargaPerKg,
+    Expression<double>? biayaPanen,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (blokId != null) 'blok_id': blokId,
+      if (tanggal != null) 'tanggal': tanggal,
+      if (jumlahJanjang != null) 'jumlah_janjang': jumlahJanjang,
+      if (beratKg != null) 'berat_kg': beratKg,
+      if (hargaPerKg != null) 'harga_per_kg': hargaPerKg,
+      if (biayaPanen != null) 'biaya_panen': biayaPanen,
+    });
+  }
+
+  LogPanenCompanion copyWith({
+    Value<int>? id,
+    Value<int>? blokId,
+    Value<DateTime>? tanggal,
+    Value<int>? jumlahJanjang,
+    Value<double>? beratKg,
+    Value<double>? hargaPerKg,
+    Value<double>? biayaPanen,
+  }) {
+    return LogPanenCompanion(
+      id: id ?? this.id,
+      blokId: blokId ?? this.blokId,
+      tanggal: tanggal ?? this.tanggal,
+      jumlahJanjang: jumlahJanjang ?? this.jumlahJanjang,
+      beratKg: beratKg ?? this.beratKg,
+      hargaPerKg: hargaPerKg ?? this.hargaPerKg,
+      biayaPanen: biayaPanen ?? this.biayaPanen,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (blokId.present) {
+      map['blok_id'] = Variable<int>(blokId.value);
+    }
+    if (tanggal.present) {
+      map['tanggal'] = Variable<DateTime>(tanggal.value);
+    }
+    if (jumlahJanjang.present) {
+      map['jumlah_janjang'] = Variable<int>(jumlahJanjang.value);
+    }
+    if (beratKg.present) {
+      map['berat_kg'] = Variable<double>(beratKg.value);
+    }
+    if (hargaPerKg.present) {
+      map['harga_per_kg'] = Variable<double>(hargaPerKg.value);
+    }
+    if (biayaPanen.present) {
+      map['biaya_panen'] = Variable<double>(biayaPanen.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LogPanenCompanion(')
+          ..write('id: $id, ')
+          ..write('blokId: $blokId, ')
+          ..write('tanggal: $tanggal, ')
+          ..write('jumlahJanjang: $jumlahJanjang, ')
+          ..write('beratKg: $beratKg, ')
+          ..write('hargaPerKg: $hargaPerKg, ')
+          ..write('biayaPanen: $biayaPanen')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $BlokLahanTable blokLahan = $BlokLahanTable(this);
+  late final $AktivitasPerawatanTable aktivitasPerawatan =
+      $AktivitasPerawatanTable(this);
+  late final $DetailMaterialTable detailMaterial = $DetailMaterialTable(this);
+  late final $JadwalRotasiTable jadwalRotasi = $JadwalRotasiTable(this);
+  late final $LogPanenTable logPanen = $LogPanenTable(this);
+  late final BlokLahanDao blokLahanDao = BlokLahanDao(this as AppDatabase);
+  late final PerawatanDao perawatanDao = PerawatanDao(this as AppDatabase);
+  late final PanenDao panenDao = PanenDao(this as AppDatabase);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    blokLahan,
+    aktivitasPerawatan,
+    detailMaterial,
+    jadwalRotasi,
+    logPanen,
+  ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'blok_lahan',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('aktivitas_perawatan', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'aktivitas_perawatan',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('detail_material', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'blok_lahan',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('jadwal_rotasi', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'blok_lahan',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('log_panen', kind: UpdateKind.delete)],
+    ),
+  ]);
+}
+
+typedef $$BlokLahanTableCreateCompanionBuilder = BlokLahanCompanion Function({
+  Value<int> id,
+  required String namaBlok,
+  required double luasHektar,
+  required int jumlahPokok,
+  required int tahunTanam,
+  Value<DateTime> createdAt,
+});
+typedef $$BlokLahanTableUpdateCompanionBuilder = BlokLahanCompanion Function({
+  Value<int> id,
+  Value<String> namaBlok,
+  Value<double> luasHektar,
+  Value<int> jumlahPokok,
+  Value<int> tahunTanam,
+  Value<DateTime> createdAt,
+});
+
+final class $$BlokLahanTableReferences
+    extends BaseReferences<_$AppDatabase, $BlokLahanTable, BlokLahanData> {
+  $$BlokLahanTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<
+    $AktivitasPerawatanTable,
+    List<AktivitasPerawatanData>
+  >
+  _aktivitasPerawatanRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.aktivitasPerawatan,
+        aliasName: 'blok_lahan__id__aktivitas_perawatan__blok_id',
+      );
+
+  $$AktivitasPerawatanTableProcessedTableManager get aktivitasPerawatanRefs {
+    final manager = $$AktivitasPerawatanTableTableManager(
+      $_db,
+      $_db.aktivitasPerawatan,
+    ).filter((f) => f.blokId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _aktivitasPerawatanRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$JadwalRotasiTable, List<JadwalRotasiData>>
+  _jadwalRotasiRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.jadwalRotasi,
+    aliasName: 'blok_lahan__id__jadwal_rotasi__blok_id',
+  );
+
+  $$JadwalRotasiTableProcessedTableManager get jadwalRotasiRefs {
+    final manager = $$JadwalRotasiTableTableManager(
+      $_db,
+      $_db.jadwalRotasi,
+    ).filter((f) => f.blokId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_jadwalRotasiRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$LogPanenTable, List<LogPanenData>>
+  _logPanenRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.logPanen,
+    aliasName: 'blok_lahan__id__log_panen__blok_id',
+  );
+
+  $$LogPanenTableProcessedTableManager get logPanenRefs {
+    final manager = $$LogPanenTableTableManager(
+      $_db,
+      $_db.logPanen,
+    ).filter((f) => f.blokId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_logPanenRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$BlokLahanTableFilterComposer
+    extends Composer<_$AppDatabase, $BlokLahanTable> {
+  $$BlokLahanTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get namaBlok => $composableBuilder(
+    column: $table.namaBlok,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get luasHektar => $composableBuilder(
+    column: $table.luasHektar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get jumlahPokok => $composableBuilder(
+    column: $table.jumlahPokok,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tahunTanam => $composableBuilder(
+    column: $table.tahunTanam,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> aktivitasPerawatanRefs(
+    Expression<bool> Function($$AktivitasPerawatanTableFilterComposer f) f,
+  ) {
+    final $$AktivitasPerawatanTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.aktivitasPerawatan,
+      getReferencedColumn: (t) => t.blokId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AktivitasPerawatanTableFilterComposer(
+            $db: $db,
+            $table: $db.aktivitasPerawatan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> jadwalRotasiRefs(
+    Expression<bool> Function($$JadwalRotasiTableFilterComposer f) f,
+  ) {
+    final $$JadwalRotasiTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.jadwalRotasi,
+      getReferencedColumn: (t) => t.blokId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JadwalRotasiTableFilterComposer(
+            $db: $db,
+            $table: $db.jadwalRotasi,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> logPanenRefs(
+    Expression<bool> Function($$LogPanenTableFilterComposer f) f,
+  ) {
+    final $$LogPanenTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.blokId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableFilterComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BlokLahanTableOrderingComposer
+    extends Composer<_$AppDatabase, $BlokLahanTable> {
+  $$BlokLahanTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get namaBlok => $composableBuilder(
+    column: $table.namaBlok,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get luasHektar => $composableBuilder(
+    column: $table.luasHektar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get jumlahPokok => $composableBuilder(
+    column: $table.jumlahPokok,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tahunTanam => $composableBuilder(
+    column: $table.tahunTanam,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BlokLahanTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BlokLahanTable> {
+  $$BlokLahanTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get namaBlok =>
+      $composableBuilder(column: $table.namaBlok, builder: (column) => column);
+
+  GeneratedColumn<double> get luasHektar => $composableBuilder(
+    column: $table.luasHektar,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get jumlahPokok => $composableBuilder(
+    column: $table.jumlahPokok,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get tahunTanam => $composableBuilder(
+    column: $table.tahunTanam,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> aktivitasPerawatanRefs<T extends Object>(
+    Expression<T> Function($$AktivitasPerawatanTableAnnotationComposer a) f,
+  ) {
+    final $$AktivitasPerawatanTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.aktivitasPerawatan,
+          getReferencedColumn: (t) => t.blokId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AktivitasPerawatanTableAnnotationComposer(
+                $db: $db,
+                $table: $db.aktivitasPerawatan,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> jadwalRotasiRefs<T extends Object>(
+    Expression<T> Function($$JadwalRotasiTableAnnotationComposer a) f,
+  ) {
+    final $$JadwalRotasiTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.jadwalRotasi,
+      getReferencedColumn: (t) => t.blokId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$JadwalRotasiTableAnnotationComposer(
+            $db: $db,
+            $table: $db.jadwalRotasi,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> logPanenRefs<T extends Object>(
+    Expression<T> Function($$LogPanenTableAnnotationComposer a) f,
+  ) {
+    final $$LogPanenTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.blokId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableAnnotationComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BlokLahanTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BlokLahanTable,
+          BlokLahanData,
+          $$BlokLahanTableFilterComposer,
+          $$BlokLahanTableOrderingComposer,
+          $$BlokLahanTableAnnotationComposer,
+          $$BlokLahanTableCreateCompanionBuilder,
+          $$BlokLahanTableUpdateCompanionBuilder,
+          (BlokLahanData, $$BlokLahanTableReferences),
+          BlokLahanData,
+          PrefetchHooks Function({
+            bool aktivitasPerawatanRefs,
+            bool jadwalRotasiRefs,
+            bool logPanenRefs,
+          })
+        > {
+  $$BlokLahanTableTableManager(_$AppDatabase db, $BlokLahanTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BlokLahanTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BlokLahanTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BlokLahanTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> namaBlok = const Value.absent(),
+                Value<double> luasHektar = const Value.absent(),
+                Value<int> jumlahPokok = const Value.absent(),
+                Value<int> tahunTanam = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BlokLahanCompanion(
+                id: id,
+                namaBlok: namaBlok,
+                luasHektar: luasHektar,
+                jumlahPokok: jumlahPokok,
+                tahunTanam: tahunTanam,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String namaBlok,
+                required double luasHektar,
+                required int jumlahPokok,
+                required int tahunTanam,
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BlokLahanCompanion.insert(
+                id: id,
+                namaBlok: namaBlok,
+                luasHektar: luasHektar,
+                jumlahPokok: jumlahPokok,
+                tahunTanam: tahunTanam,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BlokLahanTable, BlokLahanData>(table),
+                  $$BlokLahanTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                aktivitasPerawatanRefs = false,
+                jadwalRotasiRefs = false,
+                logPanenRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (aktivitasPerawatanRefs) db.aktivitasPerawatan,
+                    if (jadwalRotasiRefs) db.jadwalRotasi,
+                    if (logPanenRefs) db.logPanen,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (aktivitasPerawatanRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BlokLahanData,
+                          $BlokLahanTable,
+                          AktivitasPerawatanData,
+                          $AktivitasPerawatanTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BlokLahanTableReferences
+                              ._aktivitasPerawatanRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BlokLahanTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).aktivitasPerawatanRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'blok_id',
+                          typedResults: items,
+                        ),
+                      if (jadwalRotasiRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BlokLahanData,
+                          $BlokLahanTable,
+                          JadwalRotasiData,
+                          $JadwalRotasiTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BlokLahanTableReferences
+                              ._jadwalRotasiRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BlokLahanTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).jadwalRotasiRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'blok_id',
+                          typedResults: items,
+                        ),
+                      if (logPanenRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BlokLahanData,
+                          $BlokLahanTable,
+                          LogPanenData,
+                          $LogPanenTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BlokLahanTableReferences
+                              ._logPanenRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BlokLahanTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).logPanenRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'blok_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$BlokLahanTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BlokLahanTable,
+      BlokLahanData,
+      $$BlokLahanTableFilterComposer,
+      $$BlokLahanTableOrderingComposer,
+      $$BlokLahanTableAnnotationComposer,
+      $$BlokLahanTableCreateCompanionBuilder,
+      $$BlokLahanTableUpdateCompanionBuilder,
+      (BlokLahanData, $$BlokLahanTableReferences),
+      BlokLahanData,
+      PrefetchHooks Function({
+        bool aktivitasPerawatanRefs,
+        bool jadwalRotasiRefs,
+        bool logPanenRefs,
+      })
+    >;
+typedef $$AktivitasPerawatanTableCreateCompanionBuilder =
+    AktivitasPerawatanCompanion Function({
+      Value<int> id,
+      required int blokId,
+      required String kategori,
+      required DateTime tanggal,
+      required double biayaTenagaKerja,
+      required double totalBiayaMaterial,
+      Value<String?> catatan,
+    });
+typedef $$AktivitasPerawatanTableUpdateCompanionBuilder =
+    AktivitasPerawatanCompanion Function({
+      Value<int> id,
+      Value<int> blokId,
+      Value<String> kategori,
+      Value<DateTime> tanggal,
+      Value<double> biayaTenagaKerja,
+      Value<double> totalBiayaMaterial,
+      Value<String?> catatan,
+    });
+
+final class $$AktivitasPerawatanTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $AktivitasPerawatanTable,
+          AktivitasPerawatanData
+        > {
+  $$AktivitasPerawatanTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $BlokLahanTable _blokIdTable(_$AppDatabase db) =>
+      db.blokLahan.createAlias('aktivitas_perawatan__blok_id__blok_lahan__id');
+
+  $$BlokLahanTableProcessedTableManager get blokId {
+    final $_column = $_itemColumn<int>('blok_id')!;
+
+    final manager = $$BlokLahanTableTableManager(
+      $_db,
+      $_db.blokLahan,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_blokIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$DetailMaterialTable, List<DetailMaterialData>>
+  _detailMaterialRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.detailMaterial,
+    aliasName: 'aktivitas_perawatan__id__detail_material__aktivitas_id',
+  );
+
+  $$DetailMaterialTableProcessedTableManager get detailMaterialRefs {
+    final manager = $$DetailMaterialTableTableManager(
+      $_db,
+      $_db.detailMaterial,
+    ).filter((f) => f.aktivitasId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_detailMaterialRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$AktivitasPerawatanTableFilterComposer
+    extends Composer<_$AppDatabase, $AktivitasPerawatanTable> {
+  $$AktivitasPerawatanTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kategori => $composableBuilder(
+    column: $table.kategori,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tanggal => $composableBuilder(
+    column: $table.tanggal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get biayaTenagaKerja => $composableBuilder(
+    column: $table.biayaTenagaKerja,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalBiayaMaterial => $composableBuilder(
+    column: $table.totalBiayaMaterial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BlokLahanTableFilterComposer get blokId {
+    final $$BlokLahanTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableFilterComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> detailMaterialRefs(
+    Expression<bool> Function($$DetailMaterialTableFilterComposer f) f,
+  ) {
+    final $$DetailMaterialTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.detailMaterial,
+      getReferencedColumn: (t) => t.aktivitasId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DetailMaterialTableFilterComposer(
+            $db: $db,
+            $table: $db.detailMaterial,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AktivitasPerawatanTableOrderingComposer
+    extends Composer<_$AppDatabase, $AktivitasPerawatanTable> {
+  $$AktivitasPerawatanTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kategori => $composableBuilder(
+    column: $table.kategori,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tanggal => $composableBuilder(
+    column: $table.tanggal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get biayaTenagaKerja => $composableBuilder(
+    column: $table.biayaTenagaKerja,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalBiayaMaterial => $composableBuilder(
+    column: $table.totalBiayaMaterial,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BlokLahanTableOrderingComposer get blokId {
+    final $$BlokLahanTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableOrderingComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AktivitasPerawatanTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AktivitasPerawatanTable> {
+  $$AktivitasPerawatanTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kategori =>
+      $composableBuilder(column: $table.kategori, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get tanggal =>
+      $composableBuilder(column: $table.tanggal, builder: (column) => column);
+
+  GeneratedColumn<double> get biayaTenagaKerja => $composableBuilder(
+    column: $table.biayaTenagaKerja,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get totalBiayaMaterial => $composableBuilder(
+    column: $table.totalBiayaMaterial,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get catatan =>
+      $composableBuilder(column: $table.catatan, builder: (column) => column);
+
+  $$BlokLahanTableAnnotationComposer get blokId {
+    final $$BlokLahanTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableAnnotationComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> detailMaterialRefs<T extends Object>(
+    Expression<T> Function($$DetailMaterialTableAnnotationComposer a) f,
+  ) {
+    final $$DetailMaterialTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.detailMaterial,
+      getReferencedColumn: (t) => t.aktivitasId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DetailMaterialTableAnnotationComposer(
+            $db: $db,
+            $table: $db.detailMaterial,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AktivitasPerawatanTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AktivitasPerawatanTable,
+          AktivitasPerawatanData,
+          $$AktivitasPerawatanTableFilterComposer,
+          $$AktivitasPerawatanTableOrderingComposer,
+          $$AktivitasPerawatanTableAnnotationComposer,
+          $$AktivitasPerawatanTableCreateCompanionBuilder,
+          $$AktivitasPerawatanTableUpdateCompanionBuilder,
+          (AktivitasPerawatanData, $$AktivitasPerawatanTableReferences),
+          AktivitasPerawatanData,
+          PrefetchHooks Function({bool blokId, bool detailMaterialRefs})
+        > {
+  $$AktivitasPerawatanTableTableManager(
+    _$AppDatabase db,
+    $AktivitasPerawatanTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AktivitasPerawatanTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AktivitasPerawatanTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AktivitasPerawatanTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> blokId = const Value.absent(),
+                Value<String> kategori = const Value.absent(),
+                Value<DateTime> tanggal = const Value.absent(),
+                Value<double> biayaTenagaKerja = const Value.absent(),
+                Value<double> totalBiayaMaterial = const Value.absent(),
+                Value<String?> catatan = const Value.absent(),
+              }) => AktivitasPerawatanCompanion(
+                id: id,
+                blokId: blokId,
+                kategori: kategori,
+                tanggal: tanggal,
+                biayaTenagaKerja: biayaTenagaKerja,
+                totalBiayaMaterial: totalBiayaMaterial,
+                catatan: catatan,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int blokId,
+                required String kategori,
+                required DateTime tanggal,
+                required double biayaTenagaKerja,
+                required double totalBiayaMaterial,
+                Value<String?> catatan = const Value.absent(),
+              }) => AktivitasPerawatanCompanion.insert(
+                id: id,
+                blokId: blokId,
+                kategori: kategori,
+                tanggal: tanggal,
+                biayaTenagaKerja: biayaTenagaKerja,
+                totalBiayaMaterial: totalBiayaMaterial,
+                catatan: catatan,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AktivitasPerawatanTable, AktivitasPerawatanData>(
+                    table,
+                  ),
+                  $$AktivitasPerawatanTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({blokId = false, detailMaterialRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (detailMaterialRefs) db.detailMaterial,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (blokId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.blokId,
+                            referencedTable: $$AktivitasPerawatanTableReferences
+                                ._blokIdTable(db),
+                            referencedColumn:
+                                $$AktivitasPerawatanTableReferences
+                                    ._blokIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (detailMaterialRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AktivitasPerawatanData,
+                          $AktivitasPerawatanTable,
+                          DetailMaterialData,
+                          $DetailMaterialTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AktivitasPerawatanTableReferences
+                              ._detailMaterialRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AktivitasPerawatanTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).detailMaterialRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'aktivitas_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$AktivitasPerawatanTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AktivitasPerawatanTable,
+      AktivitasPerawatanData,
+      $$AktivitasPerawatanTableFilterComposer,
+      $$AktivitasPerawatanTableOrderingComposer,
+      $$AktivitasPerawatanTableAnnotationComposer,
+      $$AktivitasPerawatanTableCreateCompanionBuilder,
+      $$AktivitasPerawatanTableUpdateCompanionBuilder,
+      (AktivitasPerawatanData, $$AktivitasPerawatanTableReferences),
+      AktivitasPerawatanData,
+      PrefetchHooks Function({bool blokId, bool detailMaterialRefs})
+    >;
+typedef $$DetailMaterialTableCreateCompanionBuilder =
+    DetailMaterialCompanion Function({
+      Value<int> id,
+      required int aktivitasId,
+      required String namaBahan,
+      Value<double?> dosisPerPokok,
+      required double jumlahTotal,
+      required String satuan,
+      required double hargaSatuan,
+    });
+typedef $$DetailMaterialTableUpdateCompanionBuilder =
+    DetailMaterialCompanion Function({
+      Value<int> id,
+      Value<int> aktivitasId,
+      Value<String> namaBahan,
+      Value<double?> dosisPerPokok,
+      Value<double> jumlahTotal,
+      Value<String> satuan,
+      Value<double> hargaSatuan,
+    });
+
+final class $$DetailMaterialTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DetailMaterialTable,
+          DetailMaterialData
+        > {
+  $$DetailMaterialTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AktivitasPerawatanTable _aktivitasIdTable(_$AppDatabase db) => db
+      .aktivitasPerawatan
+      .createAlias('detail_material__aktivitas_id__aktivitas_perawatan__id');
+
+  $$AktivitasPerawatanTableProcessedTableManager get aktivitasId {
+    final $_column = $_itemColumn<int>('aktivitas_id')!;
+
+    final manager = $$AktivitasPerawatanTableTableManager(
+      $_db,
+      $_db.aktivitasPerawatan,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_aktivitasIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DetailMaterialTableFilterComposer
+    extends Composer<_$AppDatabase, $DetailMaterialTable> {
+  $$DetailMaterialTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get namaBahan => $composableBuilder(
+    column: $table.namaBahan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get dosisPerPokok => $composableBuilder(
+    column: $table.dosisPerPokok,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get jumlahTotal => $composableBuilder(
+    column: $table.jumlahTotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get satuan => $composableBuilder(
+    column: $table.satuan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get hargaSatuan => $composableBuilder(
+    column: $table.hargaSatuan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AktivitasPerawatanTableFilterComposer get aktivitasId {
+    final $$AktivitasPerawatanTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.aktivitasId,
+      referencedTable: $db.aktivitasPerawatan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AktivitasPerawatanTableFilterComposer(
+            $db: $db,
+            $table: $db.aktivitasPerawatan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DetailMaterialTableOrderingComposer
+    extends Composer<_$AppDatabase, $DetailMaterialTable> {
+  $$DetailMaterialTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get namaBahan => $composableBuilder(
+    column: $table.namaBahan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get dosisPerPokok => $composableBuilder(
+    column: $table.dosisPerPokok,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get jumlahTotal => $composableBuilder(
+    column: $table.jumlahTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get satuan => $composableBuilder(
+    column: $table.satuan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get hargaSatuan => $composableBuilder(
+    column: $table.hargaSatuan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AktivitasPerawatanTableOrderingComposer get aktivitasId {
+    final $$AktivitasPerawatanTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.aktivitasId,
+      referencedTable: $db.aktivitasPerawatan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AktivitasPerawatanTableOrderingComposer(
+            $db: $db,
+            $table: $db.aktivitasPerawatan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DetailMaterialTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DetailMaterialTable> {
+  $$DetailMaterialTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get namaBahan =>
+      $composableBuilder(column: $table.namaBahan, builder: (column) => column);
+
+  GeneratedColumn<double> get dosisPerPokok => $composableBuilder(
+    column: $table.dosisPerPokok,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get jumlahTotal => $composableBuilder(
+    column: $table.jumlahTotal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get satuan =>
+      $composableBuilder(column: $table.satuan, builder: (column) => column);
+
+  GeneratedColumn<double> get hargaSatuan => $composableBuilder(
+    column: $table.hargaSatuan,
+    builder: (column) => column,
+  );
+
+  $$AktivitasPerawatanTableAnnotationComposer get aktivitasId {
+    final $$AktivitasPerawatanTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.aktivitasId,
+          referencedTable: $db.aktivitasPerawatan,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AktivitasPerawatanTableAnnotationComposer(
+                $db: $db,
+                $table: $db.aktivitasPerawatan,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$DetailMaterialTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DetailMaterialTable,
+          DetailMaterialData,
+          $$DetailMaterialTableFilterComposer,
+          $$DetailMaterialTableOrderingComposer,
+          $$DetailMaterialTableAnnotationComposer,
+          $$DetailMaterialTableCreateCompanionBuilder,
+          $$DetailMaterialTableUpdateCompanionBuilder,
+          (DetailMaterialData, $$DetailMaterialTableReferences),
+          DetailMaterialData,
+          PrefetchHooks Function({bool aktivitasId})
+        > {
+  $$DetailMaterialTableTableManager(
+    _$AppDatabase db,
+    $DetailMaterialTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DetailMaterialTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DetailMaterialTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DetailMaterialTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> aktivitasId = const Value.absent(),
+                Value<String> namaBahan = const Value.absent(),
+                Value<double?> dosisPerPokok = const Value.absent(),
+                Value<double> jumlahTotal = const Value.absent(),
+                Value<String> satuan = const Value.absent(),
+                Value<double> hargaSatuan = const Value.absent(),
+              }) => DetailMaterialCompanion(
+                id: id,
+                aktivitasId: aktivitasId,
+                namaBahan: namaBahan,
+                dosisPerPokok: dosisPerPokok,
+                jumlahTotal: jumlahTotal,
+                satuan: satuan,
+                hargaSatuan: hargaSatuan,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int aktivitasId,
+                required String namaBahan,
+                Value<double?> dosisPerPokok = const Value.absent(),
+                required double jumlahTotal,
+                required String satuan,
+                required double hargaSatuan,
+              }) => DetailMaterialCompanion.insert(
+                id: id,
+                aktivitasId: aktivitasId,
+                namaBahan: namaBahan,
+                dosisPerPokok: dosisPerPokok,
+                jumlahTotal: jumlahTotal,
+                satuan: satuan,
+                hargaSatuan: hargaSatuan,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DetailMaterialTable, DetailMaterialData>(table),
+                  $$DetailMaterialTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({aktivitasId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (aktivitasId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.aktivitasId,
+                        referencedTable: $$DetailMaterialTableReferences
+                            ._aktivitasIdTable(db),
+                        referencedColumn: $$DetailMaterialTableReferences
+                            ._aktivitasIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DetailMaterialTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DetailMaterialTable,
+      DetailMaterialData,
+      $$DetailMaterialTableFilterComposer,
+      $$DetailMaterialTableOrderingComposer,
+      $$DetailMaterialTableAnnotationComposer,
+      $$DetailMaterialTableCreateCompanionBuilder,
+      $$DetailMaterialTableUpdateCompanionBuilder,
+      (DetailMaterialData, $$DetailMaterialTableReferences),
+      DetailMaterialData,
+      PrefetchHooks Function({bool aktivitasId})
+    >;
+typedef $$JadwalRotasiTableCreateCompanionBuilder =
+    JadwalRotasiCompanion Function({
+      Value<int> id,
+      required int blokId,
+      required String kategori,
+      required int intervalHari,
+      required DateTime tanggalTerakhir,
+      required DateTime tanggalBerikutnya,
+    });
+typedef $$JadwalRotasiTableUpdateCompanionBuilder =
+    JadwalRotasiCompanion Function({
+      Value<int> id,
+      Value<int> blokId,
+      Value<String> kategori,
+      Value<int> intervalHari,
+      Value<DateTime> tanggalTerakhir,
+      Value<DateTime> tanggalBerikutnya,
+    });
+
+final class $$JadwalRotasiTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $JadwalRotasiTable, JadwalRotasiData> {
+  $$JadwalRotasiTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BlokLahanTable _blokIdTable(_$AppDatabase db) =>
+      db.blokLahan.createAlias('jadwal_rotasi__blok_id__blok_lahan__id');
+
+  $$BlokLahanTableProcessedTableManager get blokId {
+    final $_column = $_itemColumn<int>('blok_id')!;
+
+    final manager = $$BlokLahanTableTableManager(
+      $_db,
+      $_db.blokLahan,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_blokIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$JadwalRotasiTableFilterComposer
+    extends Composer<_$AppDatabase, $JadwalRotasiTable> {
+  $$JadwalRotasiTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kategori => $composableBuilder(
+    column: $table.kategori,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalHari => $composableBuilder(
+    column: $table.intervalHari,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tanggalTerakhir => $composableBuilder(
+    column: $table.tanggalTerakhir,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tanggalBerikutnya => $composableBuilder(
+    column: $table.tanggalBerikutnya,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BlokLahanTableFilterComposer get blokId {
+    final $$BlokLahanTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableFilterComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$JadwalRotasiTableOrderingComposer
+    extends Composer<_$AppDatabase, $JadwalRotasiTable> {
+  $$JadwalRotasiTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kategori => $composableBuilder(
+    column: $table.kategori,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalHari => $composableBuilder(
+    column: $table.intervalHari,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tanggalTerakhir => $composableBuilder(
+    column: $table.tanggalTerakhir,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tanggalBerikutnya => $composableBuilder(
+    column: $table.tanggalBerikutnya,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BlokLahanTableOrderingComposer get blokId {
+    final $$BlokLahanTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableOrderingComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$JadwalRotasiTableAnnotationComposer
+    extends Composer<_$AppDatabase, $JadwalRotasiTable> {
+  $$JadwalRotasiTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kategori =>
+      $composableBuilder(column: $table.kategori, builder: (column) => column);
+
+  GeneratedColumn<int> get intervalHari => $composableBuilder(
+    column: $table.intervalHari,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get tanggalTerakhir => $composableBuilder(
+    column: $table.tanggalTerakhir,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get tanggalBerikutnya => $composableBuilder(
+    column: $table.tanggalBerikutnya,
+    builder: (column) => column,
+  );
+
+  $$BlokLahanTableAnnotationComposer get blokId {
+    final $$BlokLahanTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableAnnotationComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$JadwalRotasiTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $JadwalRotasiTable,
+          JadwalRotasiData,
+          $$JadwalRotasiTableFilterComposer,
+          $$JadwalRotasiTableOrderingComposer,
+          $$JadwalRotasiTableAnnotationComposer,
+          $$JadwalRotasiTableCreateCompanionBuilder,
+          $$JadwalRotasiTableUpdateCompanionBuilder,
+          (JadwalRotasiData, $$JadwalRotasiTableReferences),
+          JadwalRotasiData,
+          PrefetchHooks Function({bool blokId})
+        > {
+  $$JadwalRotasiTableTableManager(_$AppDatabase db, $JadwalRotasiTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$JadwalRotasiTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$JadwalRotasiTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$JadwalRotasiTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> blokId = const Value.absent(),
+                Value<String> kategori = const Value.absent(),
+                Value<int> intervalHari = const Value.absent(),
+                Value<DateTime> tanggalTerakhir = const Value.absent(),
+                Value<DateTime> tanggalBerikutnya = const Value.absent(),
+              }) => JadwalRotasiCompanion(
+                id: id,
+                blokId: blokId,
+                kategori: kategori,
+                intervalHari: intervalHari,
+                tanggalTerakhir: tanggalTerakhir,
+                tanggalBerikutnya: tanggalBerikutnya,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int blokId,
+                required String kategori,
+                required int intervalHari,
+                required DateTime tanggalTerakhir,
+                required DateTime tanggalBerikutnya,
+              }) => JadwalRotasiCompanion.insert(
+                id: id,
+                blokId: blokId,
+                kategori: kategori,
+                intervalHari: intervalHari,
+                tanggalTerakhir: tanggalTerakhir,
+                tanggalBerikutnya: tanggalBerikutnya,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$JadwalRotasiTable, JadwalRotasiData>(table),
+                  $$JadwalRotasiTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({blokId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (blokId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.blokId,
+                        referencedTable: $$JadwalRotasiTableReferences
+                            ._blokIdTable(db),
+                        referencedColumn: $$JadwalRotasiTableReferences
+                            ._blokIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$JadwalRotasiTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $JadwalRotasiTable,
+      JadwalRotasiData,
+      $$JadwalRotasiTableFilterComposer,
+      $$JadwalRotasiTableOrderingComposer,
+      $$JadwalRotasiTableAnnotationComposer,
+      $$JadwalRotasiTableCreateCompanionBuilder,
+      $$JadwalRotasiTableUpdateCompanionBuilder,
+      (JadwalRotasiData, $$JadwalRotasiTableReferences),
+      JadwalRotasiData,
+      PrefetchHooks Function({bool blokId})
+    >;
+typedef $$LogPanenTableCreateCompanionBuilder = LogPanenCompanion Function({
+  Value<int> id,
+  required int blokId,
+  required DateTime tanggal,
+  required int jumlahJanjang,
+  required double beratKg,
+  required double hargaPerKg,
+  required double biayaPanen,
+});
+typedef $$LogPanenTableUpdateCompanionBuilder = LogPanenCompanion Function({
+  Value<int> id,
+  Value<int> blokId,
+  Value<DateTime> tanggal,
+  Value<int> jumlahJanjang,
+  Value<double> beratKg,
+  Value<double> hargaPerKg,
+  Value<double> biayaPanen,
+});
+
+final class $$LogPanenTableReferences
+    extends BaseReferences<_$AppDatabase, $LogPanenTable, LogPanenData> {
+  $$LogPanenTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BlokLahanTable _blokIdTable(_$AppDatabase db) =>
+      db.blokLahan.createAlias('log_panen__blok_id__blok_lahan__id');
+
+  $$BlokLahanTableProcessedTableManager get blokId {
+    final $_column = $_itemColumn<int>('blok_id')!;
+
+    final manager = $$BlokLahanTableTableManager(
+      $_db,
+      $_db.blokLahan,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_blokIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$LogPanenTableFilterComposer
+    extends Composer<_$AppDatabase, $LogPanenTable> {
+  $$LogPanenTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tanggal => $composableBuilder(
+    column: $table.tanggal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get jumlahJanjang => $composableBuilder(
+    column: $table.jumlahJanjang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get beratKg => $composableBuilder(
+    column: $table.beratKg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get hargaPerKg => $composableBuilder(
+    column: $table.hargaPerKg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get biayaPanen => $composableBuilder(
+    column: $table.biayaPanen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BlokLahanTableFilterComposer get blokId {
+    final $$BlokLahanTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableFilterComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LogPanenTableOrderingComposer
+    extends Composer<_$AppDatabase, $LogPanenTable> {
+  $$LogPanenTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tanggal => $composableBuilder(
+    column: $table.tanggal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get jumlahJanjang => $composableBuilder(
+    column: $table.jumlahJanjang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get beratKg => $composableBuilder(
+    column: $table.beratKg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get hargaPerKg => $composableBuilder(
+    column: $table.hargaPerKg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get biayaPanen => $composableBuilder(
+    column: $table.biayaPanen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BlokLahanTableOrderingComposer get blokId {
+    final $$BlokLahanTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableOrderingComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LogPanenTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LogPanenTable> {
+  $$LogPanenTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get tanggal =>
+      $composableBuilder(column: $table.tanggal, builder: (column) => column);
+
+  GeneratedColumn<int> get jumlahJanjang => $composableBuilder(
+    column: $table.jumlahJanjang,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get beratKg =>
+      $composableBuilder(column: $table.beratKg, builder: (column) => column);
+
+  GeneratedColumn<double> get hargaPerKg => $composableBuilder(
+    column: $table.hargaPerKg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get biayaPanen => $composableBuilder(
+    column: $table.biayaPanen,
+    builder: (column) => column,
+  );
+
+  $$BlokLahanTableAnnotationComposer get blokId {
+    final $$BlokLahanTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableAnnotationComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LogPanenTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LogPanenTable,
+          LogPanenData,
+          $$LogPanenTableFilterComposer,
+          $$LogPanenTableOrderingComposer,
+          $$LogPanenTableAnnotationComposer,
+          $$LogPanenTableCreateCompanionBuilder,
+          $$LogPanenTableUpdateCompanionBuilder,
+          (LogPanenData, $$LogPanenTableReferences),
+          LogPanenData,
+          PrefetchHooks Function({bool blokId})
+        > {
+  $$LogPanenTableTableManager(_$AppDatabase db, $LogPanenTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LogPanenTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LogPanenTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LogPanenTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> blokId = const Value.absent(),
+                Value<DateTime> tanggal = const Value.absent(),
+                Value<int> jumlahJanjang = const Value.absent(),
+                Value<double> beratKg = const Value.absent(),
+                Value<double> hargaPerKg = const Value.absent(),
+                Value<double> biayaPanen = const Value.absent(),
+              }) => LogPanenCompanion(
+                id: id,
+                blokId: blokId,
+                tanggal: tanggal,
+                jumlahJanjang: jumlahJanjang,
+                beratKg: beratKg,
+                hargaPerKg: hargaPerKg,
+                biayaPanen: biayaPanen,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int blokId,
+                required DateTime tanggal,
+                required int jumlahJanjang,
+                required double beratKg,
+                required double hargaPerKg,
+                required double biayaPanen,
+              }) => LogPanenCompanion.insert(
+                id: id,
+                blokId: blokId,
+                tanggal: tanggal,
+                jumlahJanjang: jumlahJanjang,
+                beratKg: beratKg,
+                hargaPerKg: hargaPerKg,
+                biayaPanen: biayaPanen,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LogPanenTable, LogPanenData>(table),
+                  $$LogPanenTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({blokId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (blokId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.blokId,
+                        referencedTable: $$LogPanenTableReferences._blokIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$LogPanenTableReferences
+                            ._blokIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$LogPanenTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LogPanenTable,
+      LogPanenData,
+      $$LogPanenTableFilterComposer,
+      $$LogPanenTableOrderingComposer,
+      $$LogPanenTableAnnotationComposer,
+      $$LogPanenTableCreateCompanionBuilder,
+      $$LogPanenTableUpdateCompanionBuilder,
+      (LogPanenData, $$LogPanenTableReferences),
+      LogPanenData,
+      PrefetchHooks Function({bool blokId})
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$BlokLahanTableTableManager get blokLahan =>
+      $$BlokLahanTableTableManager(_db, _db.blokLahan);
+  $$AktivitasPerawatanTableTableManager get aktivitasPerawatan =>
+      $$AktivitasPerawatanTableTableManager(_db, _db.aktivitasPerawatan);
+  $$DetailMaterialTableTableManager get detailMaterial =>
+      $$DetailMaterialTableTableManager(_db, _db.detailMaterial);
+  $$JadwalRotasiTableTableManager get jadwalRotasi =>
+      $$JadwalRotasiTableTableManager(_db, _db.jadwalRotasi);
+  $$LogPanenTableTableManager get logPanen =>
+      $$LogPanenTableTableManager(_db, _db.logPanen);
+}
