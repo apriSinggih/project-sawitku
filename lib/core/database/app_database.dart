@@ -71,6 +71,10 @@ class BlokLahanDao extends DatabaseAccessor<AppDatabase>
     blokLahan,
   )..orderBy([(row) => OrderingTerm.asc(row.namaBlok)])).watch();
 
+  Stream<BlokLahanData?> watchById(int id) => (select(
+    blokLahan,
+  )..where((row) => row.id.equals(id))).watchSingleOrNull();
+
   Future<BlokLahanData?> findById(int id) =>
       (select(blokLahan)..where((row) => row.id.equals(id))).getSingleOrNull();
 
@@ -99,14 +103,88 @@ class PerawatanDao extends DatabaseAccessor<AppDatabase>
             ..orderBy([(row) => OrderingTerm.desc(row.tanggal)]))
           .watch();
 
+  Stream<List<AktivitasRingkas>> watchAktivitasRingkas() {
+    final query = select(aktivitasPerawatan).join([
+      innerJoin(blokLahan, blokLahan.id.equalsExp(aktivitasPerawatan.blokId)),
+    ]);
+    query.orderBy([OrderingTerm.desc(aktivitasPerawatan.tanggal)]);
+    return query.watch().map(
+      (rows) => rows
+          .map(
+            (row) => (
+              aktivitas: row.readTable(aktivitasPerawatan),
+              blok: row.readTable(blokLahan),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Stream<List<AktivitasRingkas>> watchAktivitasRingkasUntukBlok(int blokId) {
+    final query =
+        select(aktivitasPerawatan).join([
+            innerJoin(
+              blokLahan,
+              blokLahan.id.equalsExp(aktivitasPerawatan.blokId),
+            ),
+          ])
+          ..where(aktivitasPerawatan.blokId.equals(blokId))
+          ..orderBy([OrderingTerm.desc(aktivitasPerawatan.tanggal)]);
+    return query.watch().map(
+      (rows) => rows
+          .map(
+            (row) => (
+              aktivitas: row.readTable(aktivitasPerawatan),
+              blok: row.readTable(blokLahan),
+            ),
+          )
+          .toList(),
+    );
+  }
+
   Future<int> insertAktivitas(Insertable<AktivitasPerawatanData> aktivitas) =>
       into(aktivitasPerawatan).insert(aktivitas);
+
+  /// Menyimpan header, seluruh material, dan jadwal rotasi dalam satu
+  /// transaksi agar data tidak pernah setengah tersimpan.
+  Future<int> simpanAktivitas({
+    required AktivitasPerawatanCompanion aktivitas,
+    List<DetailMaterialCompanion> materials = const [],
+    JadwalRotasiCompanion? jadwal,
+  }) {
+    return db.transaction(() async {
+      final aktivitasId = await into(aktivitasPerawatan).insert(aktivitas);
+      for (final material in materials) {
+        await into(detailMaterial)
+            .insert(material.copyWith(aktivitasId: Value(aktivitasId)));
+      }
+      if (jadwal != null) {
+        final kategori = jadwal.kategori.present ? jadwal.kategori.value : '';
+        final blokId = jadwal.blokId.present ? jadwal.blokId.value : 0;
+        await upsertJadwal(
+          blokId: blokId,
+          kategori: kategori,
+          intervalHari: jadwal.intervalHari.value,
+          tanggalTerakhir: jadwal.tanggalTerakhir.value,
+        );
+      }
+      return aktivitasId;
+    });
+  }
 
   Future<bool> updateAktivitas(AktivitasPerawatanData aktivitas) =>
       update(aktivitasPerawatan).replace(aktivitas);
 
   Future<int> deleteAktivitas(int id) =>
       (delete(aktivitasPerawatan)..where((row) => row.id.equals(id))).go();
+
+  Stream<List<DetailMaterialData>> watchMaterialUntukAktivitas(
+    int aktivitasId,
+  ) =>
+      (select(detailMaterial)
+            ..where((row) => row.aktivitasId.equals(aktivitasId))
+            ..orderBy([(row) => OrderingTerm.asc(row.id)]))
+          .watch();
 
   Future<List<DetailMaterialData>> getMaterialUntukAktivitas(int aktivitasId) =>
       (select(
@@ -125,11 +203,90 @@ class PerawatanDao extends DatabaseAccessor<AppDatabase>
             ..orderBy([(row) => OrderingTerm.asc(row.tanggalBerikutnya)]))
           .watch();
 
+  Stream<List<JadwalRingkas>> watchJadwalRingkas() {
+    final query = select(
+      jadwalRotasi,
+    ).join([innerJoin(blokLahan, blokLahan.id.equalsExp(jadwalRotasi.blokId))]);
+    query.orderBy([OrderingTerm.asc(jadwalRotasi.tanggalBerikutnya)]);
+    return query.watch().map(
+      (rows) => rows
+          .map(
+            (row) => (
+              jadwal: row.readTable(jadwalRotasi),
+              blok: row.readTable(blokLahan),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Stream<List<JadwalRingkas>> watchJadwalRingkasUntukBlok(int blokId) {
+    final query =
+        select(jadwalRotasi).join([
+            innerJoin(blokLahan, blokLahan.id.equalsExp(jadwalRotasi.blokId)),
+          ])
+          ..where(jadwalRotasi.blokId.equals(blokId))
+          ..orderBy([OrderingTerm.asc(jadwalRotasi.tanggalBerikutnya)]);
+    return query.watch().map(
+      (rows) => rows
+          .map(
+            (row) => (
+              jadwal: row.readTable(jadwalRotasi),
+              blok: row.readTable(blokLahan),
+            ),
+          )
+          .toList(),
+    );
+  }
+
   Future<int> insertJadwal(Insertable<JadwalRotasiData> jadwal) =>
       into(jadwalRotasi).insert(jadwal);
 
   Future<bool> updateJadwal(JadwalRotasiData jadwal) =>
       update(jadwalRotasi).replace(jadwal);
+
+  /// Satu blok hanya punya satu jadwal aktif per kategori. Jika sudah ada,
+  /// jadwal tersebut diperbarui; jika belum, jadwal baru dibuat.
+  Future<void> upsertJadwal({
+    required int blokId,
+    required String kategori,
+    required int intervalHari,
+    required DateTime tanggalTerakhir,
+  }) async {
+    final berikutnya = tanggalTerakhir.add(Duration(days: intervalHari));
+    final existing =
+        await (select(jadwalRotasi)..where(
+              (row) =>
+                  row.blokId.equals(blokId) & row.kategori.equals(kategori),
+            ))
+            .getSingleOrNull();
+
+    if (existing == null) {
+      await into(jadwalRotasi).insert(
+        JadwalRotasiCompanion.insert(
+          blokId: blokId,
+          kategori: kategori,
+          intervalHari: intervalHari,
+          tanggalTerakhir: tanggalTerakhir,
+          tanggalBerikutnya: berikutnya,
+        ),
+      );
+      return;
+    }
+
+    await (update(
+      jadwalRotasi,
+    )..where((row) => row.id.equals(existing.id))).write(
+      JadwalRotasiCompanion(
+        intervalHari: Value(intervalHari),
+        tanggalTerakhir: Value(tanggalTerakhir),
+        tanggalBerikutnya: Value(berikutnya),
+      ),
+    );
+  }
+
+  Future<int> deleteJadwal(int id) =>
+      (delete(jadwalRotasi)..where((row) => row.id.equals(id))).go();
 }
 
 @DriftAccessor(tables: [LogPanen])
@@ -145,6 +302,41 @@ class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
             ..where((row) => row.blokId.equals(blokId))
             ..orderBy([(row) => OrderingTerm.desc(row.tanggal)]))
           .watch();
+
+  Stream<List<PanenRingkas>> watchPanenRingkas() {
+    final query = select(logPanen)
+        .join([innerJoin(blokLahan, blokLahan.id.equalsExp(logPanen.blokId))]);
+    query.orderBy([OrderingTerm.desc(logPanen.tanggal)]);
+    return query.watch().map(
+      (rows) => rows
+          .map(
+            (row) => (
+              panen: row.readTable(logPanen),
+              blok: row.readTable(blokLahan),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Stream<List<PanenRingkas>> watchPanenRingkasUntukBlok(int blokId) {
+    final query =
+        select(logPanen).join([
+            innerJoin(blokLahan, blokLahan.id.equalsExp(logPanen.blokId)),
+          ])
+          ..where(logPanen.blokId.equals(blokId))
+          ..orderBy([OrderingTerm.desc(logPanen.tanggal)]);
+    return query.watch().map(
+      (rows) => rows
+          .map(
+            (row) => (
+              panen: row.readTable(logPanen),
+              blok: row.readTable(blokLahan),
+            ),
+          )
+          .toList(),
+    );
+  }
 
   Future<int> insertPanen(Insertable<LogPanenData> panen) =>
       into(logPanen).insert(panen);
@@ -193,3 +385,15 @@ LazyDatabase _openConnection() {
     );
   });
 }
+
+/// Baris aktivitas perawatan beserta data bloknya (hasil join).
+typedef AktivitasRingkas = ({
+  AktivitasPerawatanData aktivitas,
+  BlokLahanData blok,
+});
+
+/// Baris log panen beserta data bloknya (hasil join).
+typedef PanenRingkas = ({LogPanenData panen, BlokLahanData blok});
+
+/// Baris jadwal rotasi beserta data bloknya (hasil join).
+typedef JadwalRingkas = ({JadwalRotasiData jadwal, BlokLahanData blok});

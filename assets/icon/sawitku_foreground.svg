@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E6B24"/>
+      <stop offset="55%" stop-color="#1B5E20"/>
+      <stop offset="100%" stop-color="#0D3B12"/>
+    </linearGradient>
+    <radialGradient id="glowGrad" cx="50%" cy="48%" r="44%">
+      <stop offset="0%" stop-color="#2E7D32" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#0D3B12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="35%" stop-color="#FFB300"/>
+      <stop offset="100%" stop-color="#EF6C00"/>
+    </linearGradient>
+    <linearGradient id="mintGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C8E6C9"/>
+      <stop offset="100%" stop-color="#81C784"/>
+    </linearGradient>
+  </defs>
+  <g id="sawitku-emblem" transform="translate(512 512) scale(0.90) translate(-512 -492)">
+    <path d="M 492 646 L 532 646 L 548 758 L 476 758 Z" fill="url(#mintGrad)"/>
+    <path d="M 342 782 C 418 730, 606 730, 682 782 C 618 770, 406 770, 342 782 Z" fill="#A5D6A7"/>
+    <path d="M 494.0 482.0 C 400.0 444.0, 298.0 466.0, 228.0 536.0 C 314.0 512.0, 412.0 502.0, 494.0 482.0 Z" fill="#81C784"/>
+    <path d="M 530.0 482.0 C 624.0 444.0, 726.0 466.0, 796.0 536.0 C 710.0 512.0, 612.0 502.0, 530.0 482.0 Z" fill="#81C784"/>
+    <path d="M 492.0 456.0 C 416.0 372.0, 290.0 344.0, 200.0 398.0 C 290.0 404.0, 404.0 442.0, 492.0 456.0 Z" fill="#FFFFFF"/>
+    <path d="M 532.0 456.0 C 608.0 372.0, 734.0 344.0, 824.0 398.0 C 734.0 404.0, 620.0 442.0, 532.0 456.0 Z" fill="#FFFFFF"/>
+    <path d="M 498.0 434.0 C 472.0 315.0, 388.0 240.0, 282.0 260.0 C 356.0 294.0, 438.0 368.0, 498.0 434.0 Z" fill="#E8F5E9"/>
+    <path d="M 526.0 434.0 C 552.0 315.0, 636.0 240.0, 742.0 260.0 C 668.0 294.0, 586.0 368.0, 526.0 434.0 Z" fill="#E8F5E9"/>
+    <path d="M 512 186 C 548 256, 554 345, 512 435 C 470 345, 476 256, 512 186 Z" fill="#FFFFFF"/>
+    <path d="M 498 486 L 526 486 L 520 518 L 504 518 Z" fill="#F57F17" stroke="#0F3F14" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M 472.3 490.0 Q 480.8 484.6 489.3 490.0 L 497.4 495.2 Q 505.9 500.6 505.9 511.5 L 505.9 521.7 Q 505.9 532.6 497.4 538.0 L 489.3 543.2 Q 480.8 548.6 472.3 543.2 L 464.2 538.0 Q 455.7 532.6 455.7 521.7 L 455.7 511.5 Q 455.7 500.6 464.2 495.2 Z" fill="url(#goldGrad)" stroke="#0F3F14" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 534.7 490.0 Q 543.2 484.6 551.7 490.0 L 559.8 495.2 Q 568.3 500.6 568.3 511.5 L 568.3 521.7 Q 568.3 532.6 559.8 538.0 L 551.7 543.2 Q 543.2 548.6 534.7 543.2 L 526.6 538.0 Q 518.1 532.6 518.1 521.7 L 518.1 511.5 Q 518.1 500.6 526.6 495.2 Z" fill="url(#goldGrad)" stroke="#0F3F14" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 443.7 533.2 Q 452.2 527.8 460.7 533.2 L 468.8 538.4 Q 477.3 543.8 477.3 554.7 L 477.3 564.9 Q 477.3 575.8 468.8 581.2 L 460.7 586.4 Q 452.2 591.8 443.7 586.4 L 435.6 581.2 Q 427.1 575.8 427.1 564.9 L 427.1 554.7 Q 427.1 543.8 435.6 538.4 Z" fill="url(#goldGrad)" stroke="#0F3F14" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 503.5 530.5 Q 512.0 525.1 520.5 530.5 L 528.6 535.7 Q 537.1 541.1 537.1 552.0 L 537.1 562.2 Q 537.1 573.1 528.6 578.5 L 520.5 583.7 Q 512.0 589.1 503.5 583.7 L 495.4 578.5 Q 486.9 573.1 486.9 562.2 L 486.9 552.0 Q 486.9 541.1 495.4 535.7 Z" fill="url(#goldGrad)" stroke="#0F3F14" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 563.3 533.2 Q 571.8 527.8 580.3 533.2 L 588.4 538.4 Q 596.9 543.8 596.9 554.7 L 596.9 564.9 Q 596.9 575.8 588.4 581.2 L 580.3 586.4 Q 571.8 591.8 563.3 586.4 L 555.2 581.2 Q 546.7 575.8 546.7 564.9 L 546.7 554.7 Q 546.7 543.8 555.2 538.4 Z" fill="url(#goldGrad)" stroke="#0F3F14" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 473.3 576.4 Q 481.8 571.0 490.4 576.4 L 498.4 581.6 Q 507.0 587.0 507.0 597.9 L 507.0 608.1 Q 507.0 619.0 498.4 624.4 L 490.4 629.6 Q 481.8 635.0 473.3 629.6 L 465.3 624.4 Q 456.7 619.0 456.7 608.1 L 456.7 597.9 Q 456.7 587.0 465.3 581.6 Z" fill="url(#goldGrad)" stroke="#0F3F14" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 533.6 576.4 Q 542.2 571.0 550.7 576.4 L 558.7 581.6 Q 567.3 587.0 567.3 597.9 L 567.3 608.1 Q 567.3 619.0 558.7 624.4 L 550.7 629.6 Q 542.2 635.0 533.6 629.6 L 525.6 624.4 Q 517.0 619.0 517.0 608.1 L 517.0 597.9 Q 517.0 587.0 525.6 581.6 Z" fill="url(#goldGrad)" stroke="#0F3F14" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M 503.5 617.8 Q 512.0 612.4 520.5 617.8 L 528.6 623.0 Q 537.1 628.4 537.1 639.3 L 537.1 649.5 Q 537.1 660.4 528.6 665.8 L 520.5 671.0 Q 512.0 676.4 503.5 671.0 L 495.4 665.8 Q 486.9 660.4 486.9 649.5 L 486.9 639.3 Q 486.9 628.4 495.4 623.0 Z" fill="url(#goldGrad)" stroke="#0F3F14" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+</svg>
