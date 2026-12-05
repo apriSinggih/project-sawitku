@@ -63,10 +63,10 @@ jobs:
         shell: bash
         run: |
           mkdir -p release-assets
-          cp build/app/outputs/flutter-apk/app-release.apk "release-assets/sawitku-${VERSION}-universal.apk"
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "release-assets/sawitku-${VERSION}-arm64-v8a.apk"
-          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "release-assets/sawitku-${VERSION}-armeabi-v7a.apk"
-          cp build/app/outputs/flutter-apk/app-x86_64-release.apk "release-assets/sawitku-${VERSION}-x86_64.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "release-assets/sawitku-universal.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "release-assets/sawitku-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "release-assets/sawitku-armeabi-v7a.apk"
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk "release-assets/sawitku-x86_64.apk"
           (cd release-assets && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh release-assets
 
@@ -76,4 +76,10 @@ jobs:
           tag_name: ${{ env.VERSION }}
           name: Sawitku ${{ env.VERSION }}
           generate_release_notes: true
+          body: |
+            ### Panduan Unduh APK
+            - **`sawitku-universal.apk`** — Cocok untuk semua perangkat Android *(direkomendasikan jika ragu)*.
+            - **`sawitku-arm64-v8a.apk`** — Ukuran lebih ringan untuk ponsel Android 64-bit modern.
+            - **`sawitku-armeabi-v7a.apk`** — Untuk perangkat Android 32-bit lama.
+            - **`SHA256SUMS.txt`** — Checksum verifikasi integritas berkas APK.
           files: release-assets/*

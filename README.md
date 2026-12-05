@@ -19,6 +19,12 @@
   </a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/apriSinggih/project-sawitku/releases/latest/download/sawitku-universal.apk">
+    <img src="https://img.shields.io/badge/Download%20APK-Android%20(Universal)-2E6F5E?style=for-the-badge&logo=android&logoColor=white" alt="Download APK Android" />
+  </a>
+</p>
+
 ---
 
 ## Fitur Utama
@@ -97,10 +103,23 @@ flutter test
 
 Suite pengujian mencakup integritas *cascade delete* database Drift, perhitungan KPI/filter/alert dashboard, navigasi empat tab utama, serta validasi form blok lahan.
 
-## Rilis & Unduh APK
+## Unduh & Instalasi APK
 
-APK rilis resmi tersedia di halaman [GitHub Releases](https://github.com/apriSinggih/project-sawitku/releases/latest) (tersedia versi `universal` maupun split ABI `arm64-v8a`, `armeabi-v7a`, dan `x86_64` beserta checksum `SHA256SUMS.txt`).
+Unduh file APK langsung dari rilis terbaru di GitHub tanpa perlu melakukan build manual:
 
-Untuk membuat rilis baru secara otomatis melalui GitHub Actions (`Release APK`):
+| Berkas | Keterangan | Tautan Unduh |
+| --- | --- | --- |
+| `sawitku-universal.apk` | Semua perangkat Android *(Direkomendasikan)* | [Download Universal](https://github.com/apriSinggih/project-sawitku/releases/latest/download/sawitku-universal.apk) |
+| `sawitku-arm64-v8a.apk` | Android 64-bit modern *(Ukuran lebih ringan)* | [Download arm64-v8a](https://github.com/apriSinggih/project-sawitku/releases/latest/download/sawitku-arm64-v8a.apk) |
+| `sawitku-armeabi-v7a.apk` | Android 32-bit lama | [Download armeabi-v7a](https://github.com/apriSinggih/project-sawitku/releases/latest/download/sawitku-armeabi-v7a.apk) |
+| `SHA256SUMS.txt` | Verifikasi integritas berkas APK | [Download Checksum](https://github.com/apriSinggih/project-sawitku/releases/latest/download/SHA256SUMS.txt) |
+
+**Cara pemasangan di Android:**
+1. Unduh APK dari tautan di atas (atau kunjungi halaman [GitHub Releases](https://github.com/apriSinggih/project-sawitku/releases/latest)).
+2. Ketuk file `.apk` yang selesai diunduh.
+3. Izinkan instalasi aplikasi dari sumber tidak dikenal (*Install unknown apps*) jika diminta oleh sistem Android.
+4. Pasang dan buka aplikasi **Sawitku**.
+
+Untuk membuat rilis versi baru secara otomatis melalui GitHub Actions (`Release APK`):
 - Push tag versi berawalan `v` (contoh: `git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0`), atau
 - Jalankan workflow **Release APK** secara manual dari tab **Actions** di GitHub dengan mengisi input tag versi.
