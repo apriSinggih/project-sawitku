@@ -1,62 +1,100 @@
-# Sawitku
+<p align="center">
+  <img src="assets/icon/sawitku_icon.png" alt="Logo Sawitku" width="84" />
+</p>
 
-Aplikasi Flutter Android untuk pencatatan manajemen kebun sawit, dirancang
-offline-first dengan Drift sebagai penyimpanan lokal.
+<h1 align="center">Sawitku</h1>
 
-## Menjalankan aplikasi
+<p align="center">
+  Aplikasi Flutter Android <strong>offline-first</strong> untuk pencatatan manajemen kebun kelapa sawit — mulai dari pengelolaan blok lahan, pemupukan &amp; perawatan, jadwal rotasi, hingga hasil panen TBS.
+</p>
+
+<p align="center">
+  <a href="https://github.com/apriSinggih/project-sawitku/actions/workflows/ci.yml">
+    <img src="https://github.com/apriSinggih/project-sawitku/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+  <img src="https://img.shields.io/badge/Flutter-3.47%2B-02569B?logo=flutter&logoColor=white" alt="Flutter 3.47+" />
+  <img src="https://img.shields.io/badge/Dart-3.13%2B-0175C2?logo=dart&logoColor=white" alt="Dart 3.13+" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-2E6F5E" alt="MIT License" />
+  </a>
+</p>
+
+---
+
+## Fitur Utama
+
+- **Dashboard Analitik** — filter periode (*Bulan Ini*, *3 Bulan*, *Tahun Ini*, *Semua*) dan filter per blok; kartu **Estimasi Profit Bersih** lengkap dengan rasio arus kas, pendapatan panen, biaya perawatan, tonase TBS, pengingat jadwal 7 hari ke depan, serta grafik tren 6 bulan (*pengeluaran vs pemasukan*).
+- **Manajemen Blok Lahan** — tambah, edit, dan hapus blok kebun (luas ha, jumlah pokok, tahun tanam, estimasi kerapatan pokok/ha), serta halaman detail blok berisi jadwal rotasi dan riwayat perawatan/panen.
+- **Perawatan & Kalkulator Pupuk** — pencatatan pemupukan, semprot gulma, pruning, dan aktivitas lainnya; input multi-material dengan *preset* bahan umum; kalkulator dosis otomatis (`dosis/pokok × jumlah pokok`) dan estimasi sak 50 kg; serta pembaruan otomatis jadwal rotasi dalam satu transaksi database.
+- **Pencatatan Panen TBS** — input jumlah janjang, berat timbangan (kg), harga TBS per kg, dan biaya panen/langsir dengan kalkulasi langsung BJR (*Berat Janjang Rata-rata*), tonase, pendapatan, dan profit bersih.
+- **Desain Eucalyptus & Translucent Glassmorphism** — antarmuka kontras tinggi yang nyaman di lapangan, *floating frosted glass dock*, *frosted glass picker sheet* untuk pemilih blok/satuan/aksi, serta animasi halus yang menghormati pengaturan *reduce motion*.
+
+## Tech Stack
+
+| Lapisan | Teknologi |
+| --- | --- |
+| Framework & UI | Flutter (`Material 3`, `Icons.*_rounded`, `BackdropFilter` Glassmorphism) |
+| State Management | `flutter_riverpod` + `riverpod_annotation` (`riverpod_generator`) |
+| Local Database | `drift` (SQLite) + `sqlite3_flutter_libs` (*offline-first*) |
+| Grafik & Visualisasi | `fl_chart` |
+| Lokalisasi & Format | `flutter_localizations`, `intl` (IDR & tanggal `id_ID`) |
+
+## Arsitektur & Struktur Folder
+
+```text
+├── .github/workflows/ci.yml   # GitHub Actions (flutter analyze & flutter test)
+├── assets/icon/               # Master ikon aplikasi (SVG & PNG 1024px)
+├── lib/
+│   ├── core/
+│   │   ├── database/          # Skema Drift, DAO, dan Riverpod provider database
+│   │   ├── models/            # Model domain untuk lapisan UI
+│   │   ├── theme/             # Token warna Eucalyptus, radius, dan motion primitives
+│   │   ├── utils/             # Formatter rupiah/tanggal/angka & kategori perawatan
+│   │   └── widgets/           # GlassSurface, GlassAppBar, GlassSelectFormField, dll.
+│   ├── features/
+│   │   ├── dashboard/         # Analitik KPI, pengingat jadwal, grafik tren 6 bulan
+│   │   ├── blok_lahan/        # CRUD blok lahan dan detail riwayat per blok
+│   │   ├── perawatan/         # Pencatatan perawatan, multi-material, jadwal rotasi
+│   │   └── panen/             # Pencatatan hasil panen TBS & ringkasan profit
+│   └── main.dart              # Shell navigasi & floating frosted glass dock
+└── test/                      # Unit test DAO, logika dashboard, dan widget test UI
+```
+
+## Prasyarat & Menjalankan Lokal
+
+Pastikan perangkat Anda sudah terpasang:
+- **Flutter SDK** `stable` (`>= 3.47`, **Dart** `^3.13.7`)
+- **Android SDK** & perangkat/emulator Android
 
 ```sh
+# 1. Unduh dependensi
 flutter pub get
+
+# 2. Jalankan aplikasi di perangkat/emulator
 flutter run
 ```
 
-Setelah mengubah tabel Drift atau provider Riverpod, regenerasi kode dengan:
+Jika mengubah tabel Drift atau provider Riverpod dengan anotasi, regenerasi kode dengan:
 
 ```sh
-dart run build_runner build
+dart run build_runner build --delete-conflicting-outputs
 ```
 
-## Fitur yang tersedia
+Untuk membangun APK rilis:
 
-- **Dashboard analitik** — filter periode (bulan ini, 3 bulan, tahun ini,
-  semua) dan filter blok; KPI biaya perawatan, pendapatan, estimasi profit,
-  dan tonase; pengingat jadwal 7 hari ke depan; grafik tren 6 bulan
-  (pengeluaran vs pemasukan) dengan `fl_chart`.
-- **Blok lahan** — tambah, edit, hapus, ringkasan luas/pokok, serta halaman
-  detail berisi jadwal rotasi dan riwayat perawatan/panen per blok.
-- **Perawatan** — pencatatan pemupukan, semprot gulma, pruning, dan lainnya;
-  multi-material dengan preset bahan; kalkulator dosis otomatis berdasarkan
-  jumlah pokok; estimasi sak 50 kg; perhitungan biaya tenaga kerja + material;
-  pembaruan jadwal rotasi otomatis dalam satu transaksi.
-- **Panen** — pencatatan janjang, berat TBS, harga per kg, dan biaya panen;
-  perhitungan BJR, tonase, pendapatan, dan profit secara langsung.
-- **UI outdoor-first** — palet hijau sawit/amber, kontras tinggi, kartu tegas,
-  tombol aksi besar, dan navigasi bawah empat tab.
-
-## Struktur
-
-```text
-lib/
-├── core/
-│   ├── database/          # Skema Drift, DAO, dan provider database
-│   ├── models/            # Model domain untuk lapisan UI
-│   ├── theme/             # Tema outdoor-first
-│   ├── utils/             # Format rupiah/tanggal, kategori, parser angka
-│   └── widgets/           # Widget bersama (kartu, badge, empty state, dll.)
-├── features/
-│   ├── dashboard/         # KPI, alert jadwal, grafik tren
-│   ├── blok_lahan/        # CRUD dan detail blok
-│   ├── perawatan/         # Aktivitas perawatan, material, jadwal rotasi
-│   └── panen/             # Log panen dan profitabilitas
-└── main.dart
+```sh
+flutter build apk --release
 ```
 
-## Pengujian
+## Pengujian & Analisis
 
 ```sh
 flutter analyze
 flutter test
 ```
 
-Tes mencakup cascade delete database, navigasi empat tab, dan validasi form
-blok lahan menggunakan database SQLite in-memory.
+Suite pengujian mencakup integritas *cascade delete* database Drift, perhitungan KPI/filter/alert dashboard, navigasi empat tab utama, serta validasi form blok lahan.
+
+## Lisensi
+
+Proyek ini dirilis di bawah lisensi [MIT](LICENSE).
