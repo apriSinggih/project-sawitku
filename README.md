@@ -14,8 +14,8 @@
   </a>
   <img src="https://img.shields.io/badge/Flutter-3.47%2B-02569B?logo=flutter&logoColor=white" alt="Flutter 3.47+" />
   <img src="https://img.shields.io/badge/Dart-3.13%2B-0175C2?logo=dart&logoColor=white" alt="Dart 3.13+" />
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-2E6F5E" alt="MIT License" />
+  <a href="https://github.com/apriSinggih/project-sawitku/releases/latest">
+    <img src="https://img.shields.io/github/v/release/apriSinggih/project-sawitku?label=Release&color=2E6F5E" alt="GitHub Release" />
   </a>
 </p>
 
@@ -42,7 +42,9 @@
 ## Arsitektur & Struktur Folder
 
 ```text
-├── .github/workflows/ci.yml   # GitHub Actions (flutter analyze & flutter test)
+├── .github/workflows/
+│   ├── ci.yml                 # GitHub Actions (flutter analyze & flutter test)
+│   └── release.yml            # Otomasi build APK & GitHub Release pada tag v*
 ├── assets/icon/               # Master ikon aplikasi (SVG & PNG 1024px)
 ├── lib/
 │   ├── core/
@@ -95,6 +97,10 @@ flutter test
 
 Suite pengujian mencakup integritas *cascade delete* database Drift, perhitungan KPI/filter/alert dashboard, navigasi empat tab utama, serta validasi form blok lahan.
 
-## Lisensi
+## Rilis & Unduh APK
 
-Proyek ini dirilis di bawah lisensi [MIT](LICENSE).
+APK rilis resmi tersedia di halaman [GitHub Releases](https://github.com/apriSinggih/project-sawitku/releases/latest) (tersedia versi `universal` maupun split ABI `arm64-v8a`, `armeabi-v7a`, dan `x86_64` beserta checksum `SHA256SUMS.txt`).
+
+Untuk membuat rilis baru secara otomatis melalui GitHub Actions (`Release APK`):
+- Push tag versi berawalan `v` (contoh: `git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0`), atau
+- Jalankan workflow **Release APK** secara manual dari tab **Actions** di GitHub dengan mengisi input tag versi.
