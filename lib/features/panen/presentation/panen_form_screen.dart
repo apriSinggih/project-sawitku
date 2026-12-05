@@ -5,9 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/models/domain_models.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/glass_dropdown.dart';
+import '../../../core/widgets/glass_widgets.dart';
 import '../../blok_lahan/presentation/blok_form_screen.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
 
@@ -120,11 +123,14 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
         ? _blokId
         : null;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Catat Panen')),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+    return EucalyptusBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: const GlassAppBar(
+          title: 'Catat Panen',
+          subtitle: 'Input janjang, berat timbangan, dan harga TBS',
+        ),
+        bottomNavigationBar: GlassBottomBarContainer(
           child: FilledButton.icon(
             onPressed: _menyimpan ? null : _simpan,
             icon: _menyimpan
@@ -136,239 +142,249 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                       color: Colors.white,
                     ),
                   )
-                : const Icon(Icons.save_outlined),
+                : const Icon(Icons.save_rounded, size: 18),
             label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Panen'),
           ),
         ),
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            const SectionHeader(
-              title: 'Detail Panen',
-              subtitle: 'Blok dan tanggal pengambilan TBS',
-            ),
-            AppCard(
-              child: Column(
-                children: [
-                  if (blok.isEmpty)
-                    _PeringatanBlokKosong()
-                  else
-                    DropdownButtonFormField<int>(
-                      initialValue: blokIdTerpilih,
-                      decoration: fieldDecoration(
-                        label: 'Blok lahan',
-                        icon: Icons.landscape_outlined,
-                      ),
-                      hint: const Text('Pilih blok'),
-                      items: [
-                        for (final item in blok)
-                          DropdownMenuItem(
-                            value: item.id,
-                            child: Text(
-                              item.namaBlok,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged: (value) => setState(() => _blokId = value),
-                      validator: (value) =>
-                          value == null ? 'Pilih blok lahan' : null,
-                    ),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _tanggalTeks,
-                    readOnly: true,
-                    onTap: _pilihTanggal,
-                    decoration: fieldDecoration(
-                      label: 'Tanggal panen',
-                      icon: Icons.calendar_today_outlined,
-                      suffixIcon: const Icon(Icons.arrow_drop_down),
-                    ),
-                  ),
-                ],
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+            children: [
+              const SectionHeader(
+                title: 'Detail Panen',
+                subtitle: 'Blok dan tanggal pengambilan TBS',
               ),
-            ),
-            const SizedBox(height: 22),
-            const SectionHeader(
-              title: 'Hasil Timbangan',
-              subtitle: 'Berat dan harga TBS saat panen',
-            ),
-            AppCard(
-              child: Column(
-                children: [
-                  Row(
+              FadeSlideIn(
+                child: GlassSurface(
+                  tone: GlassTone.strong,
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _janjang,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
+                      if (blok.isEmpty)
+                        _PeringatanBlokKosong()
+                      else
+                        GlassSelectFormField<int>(
+                          value: blokIdTerpilih,
+                          label: 'Blok lahan',
+                          hint: 'Pilih blok',
+                          icon: Icons.forest_rounded,
+                          sheetTitle: 'Pilih Blok Lahan',
+                          sheetSubtitle: 'Area kebun tempat pengambilan TBS',
+                          options: [
+                            for (final item in blok)
+                              GlassSelectOption<int>(
+                                value: item.id,
+                                label: item.namaBlok,
+                                subtitle:
+                                    '${formatAngka(item.luasHektar)} ha • '
+                                    '${formatAngka(item.jumlahPokok)} pokok',
+                                icon: Icons.forest_rounded,
+                              ),
                           ],
-                          onChanged: (_) => setState(() {}),
-                          decoration: fieldDecoration(
-                            label: 'Jumlah janjang',
-                            hint: '0',
-                            suffix: 'janjang',
-                          ),
-                          validator: (value) {
-                            final jumlah = parseBulat(value ?? '');
-                            if (jumlah == null || jumlah <= 0) {
-                              return 'Isi jumlah > 0';
-                            }
-                            return null;
-                          },
+                          onChanged: (value) => setState(() => _blokId = value),
+                          validator: (value) =>
+                              value == null ? 'Pilih blok lahan' : null,
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _berat,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'[0-9.,]'),
-                            ),
-                          ],
-                          onChanged: (_) => setState(() {}),
-                          decoration: fieldDecoration(
-                            label: 'Berat timbangan',
-                            hint: '0',
-                            suffix: 'kg',
-                          ),
-                          validator: (value) {
-                            final berat = parseAngka(
-                              value ?? '',
-                              anggapTitikRibuan: true,
-                            );
-                            if (berat == null || berat <= 0) {
-                              return 'Isi berat > 0';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _harga,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'[0-9.,]'),
-                            ),
-                          ],
-                          onChanged: (_) => setState(() {}),
-                          decoration: fieldDecoration(
-                            label: 'Harga TBS',
-                            hint: '0',
-                            suffix: 'Rp/kg',
-                          ),
-                          validator: (value) {
-                            final harga = parseAngka(
-                              value ?? '',
-                              anggapTitikRibuan: true,
-                            );
-                            if (harga == null || harga <= 0) {
-                              return 'Isi harga > 0';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _biaya,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'[0-9.,]'),
-                            ),
-                          ],
-                          onChanged: (_) => setState(() {}),
-                          decoration: fieldDecoration(
-                            label: 'Biaya panen',
-                            hint: '0',
-                            suffix: 'Rp',
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _tanggalTeks,
+                        readOnly: true,
+                        onTap: _pilihTanggal,
+                        decoration: fieldDecoration(
+                          label: 'Tanggal panen',
+                          icon: Icons.calendar_today_rounded,
+                          suffixIcon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 18,
                           ),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 22),
-            const SectionHeader(
-              title: 'Ringkasan',
-              subtitle: 'Dihitung otomatis dari data di atas',
-            ),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.primaryDark],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(18),
               ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _RingkasanItem(
-                          label: 'BJR',
-                          value: '${formatAngka(_bjr)} kg',
-                        ),
-                      ),
-                      Expanded(
-                        child: _RingkasanItem(
-                          label: 'Tonase',
-                          value: '${formatAngka(_beratKg / 1000)} ton',
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const Divider(color: Colors.white24, height: 1),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _RingkasanItem(
-                          label: 'Pendapatan',
-                          value: formatRupiah(_pendapatan),
-                        ),
-                      ),
-                      Expanded(
-                        child: _RingkasanItem(
-                          label: 'Profit',
-                          value: formatRupiah(_profit),
-                          highlight: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              const SizedBox(height: 22),
+              const SectionHeader(
+                title: 'Hasil Timbangan',
+                subtitle: 'Berat dan harga TBS saat panen',
               ),
-            ),
-          ],
+              GlassSurface(
+                tone: GlassTone.strong,
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _janjang,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            onChanged: (_) => setState(() {}),
+                            decoration: fieldDecoration(
+                              label: 'Jumlah janjang',
+                              hint: '0',
+                              suffix: 'janjang',
+                            ),
+                            validator: (value) {
+                              final jumlah = parseBulat(value ?? '');
+                              if (jumlah == null || jumlah <= 0) {
+                                return 'Isi jumlah > 0';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _berat,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9.,]'),
+                              ),
+                            ],
+                            onChanged: (_) => setState(() {}),
+                            decoration: fieldDecoration(
+                              label: 'Berat timbangan',
+                              hint: '0',
+                              suffix: 'kg',
+                            ),
+                            validator: (value) {
+                              final berat = parseAngka(
+                                value ?? '',
+                                anggapTitikRibuan: true,
+                              );
+                              if (berat == null || berat <= 0) {
+                                return 'Isi berat > 0';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _harga,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9.,]'),
+                              ),
+                            ],
+                            onChanged: (_) => setState(() {}),
+                            decoration: fieldDecoration(
+                              label: 'Harga TBS',
+                              hint: '0',
+                              suffix: 'Rp/kg',
+                            ),
+                            validator: (value) {
+                              final harga = parseAngka(
+                                value ?? '',
+                                anggapTitikRibuan: true,
+                              );
+                              if (harga == null || harga <= 0) {
+                                return 'Isi harga > 0';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _biaya,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9.,]'),
+                              ),
+                            ],
+                            onChanged: (_) => setState(() {}),
+                            decoration: fieldDecoration(
+                              label: 'Biaya panen',
+                              hint: '0',
+                              suffix: 'Rp',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              const SectionHeader(
+                title: 'Ringkasan',
+                subtitle: 'Dihitung otomatis dari data di atas',
+              ),
+              GlassSurface(
+                tone: GlassTone.dark,
+                blur: true,
+                borderRadius: AppRadius.xl,
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _RingkasanItem(
+                            label: 'BJR',
+                            value: _bjr,
+                            formatter: (v) => '${formatAngka(v)} kg',
+                          ),
+                        ),
+                        Expanded(
+                          child: _RingkasanItem(
+                            label: 'Tonase',
+                            value: _beratKg / 1000,
+                            formatter: (v) => '${formatAngka(v)} ton',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      height: 1,
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _RingkasanItem(
+                            label: 'Pendapatan',
+                            value: _pendapatan,
+                            formatter: formatRupiah,
+                          ),
+                        ),
+                        Expanded(
+                          child: _RingkasanItem(
+                            label: 'Profit',
+                            value: _profit,
+                            formatter: formatRupiah,
+                            highlight: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -379,11 +395,13 @@ class _RingkasanItem extends StatelessWidget {
   const _RingkasanItem({
     required this.label,
     required this.value,
+    required this.formatter,
     this.highlight = false,
   });
 
   final String label;
-  final String value;
+  final double value;
+  final String Function(double) formatter;
   final bool highlight;
 
   @override
@@ -399,13 +417,12 @@ class _RingkasanItem extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        const SizedBox(height: 3),
+        AnimatedMetricText(
+          value: value,
+          formatter: formatter,
           style: TextStyle(
-            color: highlight ? const Color(0xFFFFD180) : Colors.white,
+            color: highlight ? const Color(0xFFF0BE7C) : Colors.white,
             fontSize: 17,
             fontWeight: FontWeight.w800,
           ),
@@ -418,13 +435,11 @@ class _RingkasanItem extends StatelessWidget {
 class _PeringatanBlokKosong extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GlassSurface(
+      tone: GlassTone.warm,
+      showShadow: false,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.accentLight,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
-      ),
+      borderRadius: AppRadius.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -444,14 +459,14 @@ class _PeringatanBlokKosong extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           FilledButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const BlokFormScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(SawitkuPageRoute<void>(builder: (_) => const BlokFormScreen())),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(44),
               backgroundColor: AppColors.accent,
             ),
-            icon: const Icon(Icons.add, size: 18),
+            icon: const Icon(Icons.add_rounded, size: 17),
             label: const Text('Tambah Blok'),
           ),
         ],

@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/models/domain_models.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/glass_dropdown.dart';
+import '../../../core/widgets/glass_widgets.dart';
 import '../providers/blok_providers.dart';
 import 'blok_detail_screen.dart';
 import 'blok_form_screen.dart';
@@ -18,51 +21,57 @@ class BlokLahanScreen extends ConsumerWidget {
     final blokAsync = ref.watch(daftarBlokProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Blok Lahan'),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Icon(Icons.map_outlined, color: AppColors.primary),
-          ),
-        ],
+      backgroundColor: Colors.transparent,
+      appBar: const GlassAppBar(
+        title: 'Blok Lahan',
+        subtitle: 'Data areal kebun dan jumlah pokok',
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'blok-lahan-fab',
-        onPressed: () => _bukaForm(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah Blok'),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 82),
+        child: SafeArea(
+          top: false,
+          child: GlassActionButton(
+            icon: Icons.add_rounded,
+            label: 'Tambah Blok',
+            onPressed: () => _bukaForm(context),
+          ),
+        ),
       ),
       body: blokAsync.when(
         data: (blok) {
           if (blok.isEmpty) {
             return EmptyState(
-              icon: Icons.map_outlined,
+              icon: Icons.map_rounded,
               title: 'Belum ada blok lahan',
               message:
                   'Tambahkan blok kebun pertama untuk mulai mencatat '
                   'perawatan dan panen.',
               action: FilledButton.icon(
                 onPressed: () => _bukaForm(context),
-                icon: const Icon(Icons.add),
+                icon: const Icon(Icons.add_rounded, size: 18),
                 label: const Text('Tambah Blok Pertama'),
               ),
             );
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 128),
             children: [
-              _RingkasanBlok(blok: blok),
-              const SizedBox(height: 20),
+              FadeSlideIn(child: _RingkasanBlok(blok: blok)),
+              const SizedBox(height: 22),
               SectionHeader(
                 title: 'Daftar Blok',
                 subtitle: '${blok.length} blok terdaftar',
               ),
-              for (final item in blok)
+              for (var i = 0; i < blok.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _BlokCard(blok: item),
+                  child: FadeSlideIn(
+                    delay: i < 5
+                        ? AppMotion.staggerStep * (i + 1)
+                        : Duration.zero,
+                    child: _BlokCard(blok: blok[i]),
+                  ),
                 ),
             ],
           );
@@ -70,7 +79,7 @@ class BlokLahanScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: EmptyState(
-            icon: Icons.error_outline,
+            icon: Icons.error_outline_rounded,
             title: 'Gagal memuat blok',
             message: '$error',
           ),
@@ -82,7 +91,7 @@ class BlokLahanScreen extends ConsumerWidget {
   void _bukaForm(BuildContext context, {BlokKebun? blok}) {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute<void>(builder: (_) => BlokFormScreen(blok: blok)));
+    ).push(SawitkuPageRoute<void>(builder: (_) => BlokFormScreen(blok: blok)));
   }
 }
 
@@ -100,30 +109,27 @@ class _RingkasanBlok extends StatelessWidget {
       pokok += item.jumlahPokok;
     }
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return GlassSurface(
+      tone: GlassTone.dark,
+      blur: true,
+      borderRadius: AppRadius.xl,
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Total kebun terdaftar',
+            'TOTAL KEBUN TERDAFTAR',
             style: TextStyle(
               color: Colors.white70,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.85,
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            '${formatAngka(luas)} ha',
+          const SizedBox(height: 6),
+          AnimatedMetricText(
+            value: luas,
+            formatter: (v) => '${formatAngka(v)} ha',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 28,
@@ -132,24 +138,37 @@ class _RingkasanBlok extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _StatPutih(
-                  label: 'Blok',
-                  value: '${blok.length}',
-                  icon: Icons.map_outlined,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _StatPutih(
+                    label: 'Blok',
+                    value: '${blok.length}',
+                    icon: Icons.map_rounded,
+                  ),
                 ),
-              ),
-              Container(width: 1, height: 32, color: Colors.white24),
-              Expanded(
-                child: _StatPutih(
-                  label: 'Jumlah pokok',
-                  value: formatAngka(pokok),
-                  icon: Icons.park_outlined,
+                Container(
+                  width: 1,
+                  height: 30,
+                  color: Colors.white.withValues(alpha: 0.16),
                 ),
-              ),
-            ],
+                const SizedBox(width: 14),
+                Expanded(
+                  child: _StatPutih(
+                    label: 'Jumlah pokok',
+                    value: formatAngka(pokok),
+                    icon: Icons.forest_rounded,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -172,8 +191,8 @@ class _StatPutih extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: Colors.white70, size: 20),
-        const SizedBox(width: 8),
+        Icon(icon, color: const Color(0xFFBCE4D5), size: 18),
+        const SizedBox(width: 9),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -181,8 +200,9 @@ class _StatPutih extends StatelessWidget {
               value,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 16,
+                fontSize: 15.5,
                 fontWeight: FontWeight.w800,
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
             Text(
@@ -210,7 +230,7 @@ class _BlokCard extends ConsumerWidget {
     return AppCard(
       padding: const EdgeInsets.all(14),
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        SawitkuPageRoute<void>(
           builder: (_) => BlokDetailScreen(blokId: blok.id),
         ),
       ),
@@ -223,12 +243,12 @@ class _BlokCard extends ConsumerWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: const Icon(
-                  Icons.landscape_outlined,
+                  Icons.forest_rounded,
                   color: AppColors.primary,
-                  size: 23,
+                  size: 21,
                 ),
               ),
               const SizedBox(width: 12),
@@ -258,51 +278,14 @@ class _BlokCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              PopupMenuButton<String>(
+              IconButton(
+                tooltip: 'Opsi blok',
+                onPressed: () => _bukaOpsi(context, ref),
                 icon: const Icon(
-                  Icons.more_vert,
+                  Icons.more_vert_rounded,
+                  size: 19,
                   color: AppColors.textSecondary,
                 ),
-                onSelected: (value) {
-                  if (value == 'edit') {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => BlokFormScreen(blok: blok),
-                      ),
-                    );
-                  } else if (value == 'hapus') {
-                    _hapus(context, ref);
-                  }
-                },
-                itemBuilder: (context) => const [
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        Icon(Icons.edit_outlined, size: 19),
-                        SizedBox(width: 10),
-                        Text('Edit blok'),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'hapus',
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.delete_outline,
-                          size: 19,
-                          color: AppColors.danger,
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          'Hapus blok',
-                          style: TextStyle(color: AppColors.danger),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
@@ -313,7 +296,7 @@ class _BlokCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: MetricPill(
-                  icon: Icons.calendar_today_outlined,
+                  icon: Icons.calendar_today_rounded,
                   label: 'Tahun tanam',
                   value: '${blok.tahunTanam}',
                   color: AppColors.accent,
@@ -321,7 +304,7 @@ class _BlokCard extends ConsumerWidget {
               ),
               Expanded(
                 child: MetricPill(
-                  icon: Icons.park_outlined,
+                  icon: Icons.eco_rounded,
                   label: 'Umur tanaman',
                   value: '${blok.umurTanaman} th',
                 ),
@@ -331,6 +314,38 @@ class _BlokCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _bukaOpsi(BuildContext context, WidgetRef ref) async {
+    final result = await showGlassPickerSheet<String>(
+      context,
+      title: blok.namaBlok,
+      subtitle: 'Pilih tindakan untuk blok ini',
+      showSelection: false,
+      options: const [
+        GlassSelectOption(
+          value: 'edit',
+          label: 'Edit blok',
+          subtitle: 'Ubah nama, luas, pokok, atau tahun tanam',
+          icon: Icons.edit_rounded,
+        ),
+        GlassSelectOption(
+          value: 'hapus',
+          label: 'Hapus blok',
+          subtitle: 'Hapus blok beserta riwayat terkait',
+          icon: Icons.delete_outline_rounded,
+          destructive: true,
+        ),
+      ],
+    );
+    if (!context.mounted || !result.selected) return;
+    if (result.value == 'edit') {
+      Navigator.of(context).push(
+        SawitkuPageRoute<void>(builder: (_) => BlokFormScreen(blok: blok)),
+      );
+    } else if (result.value == 'hapus') {
+      await _hapus(context, ref);
+    }
   }
 
   Future<void> _hapus(BuildContext context, WidgetRef ref) async {

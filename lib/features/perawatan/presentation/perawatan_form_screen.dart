@@ -6,10 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/models/domain_models.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/kategori.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/glass_dropdown.dart';
+import '../../../core/widgets/glass_widgets.dart';
 import '../../blok_lahan/presentation/blok_form_screen.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
 
@@ -265,12 +268,17 @@ class _PerawatanFormScreenState extends ConsumerState<PerawatanFormScreen> {
     final blokIdTerpilih = blok.any((item) => item.id == _blokId)
         ? _blokId
         : null;
+    final reduceMotion = AppMotion.reduceMotion(context);
+    final animDuration = reduceMotion ? Duration.zero : AppMotion.medium;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Catat Perawatan')),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+    return EucalyptusBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: const GlassAppBar(
+          title: 'Catat Perawatan',
+          subtitle: 'Input bahan, upah, dan jadwal rotasi',
+        ),
+        bottomNavigationBar: GlassBottomBarContainer(
           child: FilledButton.icon(
             onPressed: _menyimpan ? null : () => _simpan(blok),
             icon: _menyimpan
@@ -282,356 +290,429 @@ class _PerawatanFormScreenState extends ConsumerState<PerawatanFormScreen> {
                       color: Colors.white,
                     ),
                   )
-                : const Icon(Icons.save_outlined),
+                : const Icon(Icons.save_rounded, size: 18),
             label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Perawatan'),
           ),
         ),
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            const SectionHeader(
-              title: 'Detail Aktivitas',
-              subtitle: 'Blok, jenis pekerjaan, dan tanggal',
-            ),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (blok.isEmpty)
-                    _PeringatanBlokKosong()
-                  else
-                    DropdownButtonFormField<int>(
-                      initialValue: blokIdTerpilih,
-                      decoration: fieldDecoration(
-                        label: 'Blok lahan',
-                        icon: Icons.landscape_outlined,
-                      ),
-                      hint: const Text('Pilih blok'),
-                      items: [
-                        for (final item in blok)
-                          DropdownMenuItem(
-                            value: item.id,
-                            child: Text(
-                              '${item.namaBlok} (${formatAngka(item.jumlahPokok)} pokok)',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged: (value) {
-                        setState(() => _blokId = value);
-                        _hitungSemuaTotal(blok);
-                      },
-                      validator: (value) =>
-                          value == null ? 'Pilih blok lahan' : null,
-                    ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Jenis perawatan',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final kategori in KategoriPerawatan.values)
-                        ChoiceChip(
-                          avatar: Icon(
-                            kategori.icon,
-                            size: 17,
-                            color: _kategori == kategori
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
-                          ),
-                          label: Text(kategori.label),
-                          selected: _kategori == kategori,
-                          showCheckmark: false,
-                          onSelected: (_) => _pilihKategori(kategori),
-                          labelStyle: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: _kategori == kategori
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _tanggalTeks,
-                    readOnly: true,
-                    onTap: _pilihTanggal,
-                    decoration: fieldDecoration(
-                      label: 'Tanggal aktivitas',
-                      icon: Icons.calendar_today_outlined,
-                      suffixIcon: const Icon(Icons.arrow_drop_down),
-                    ),
-                  ),
-                ],
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+            children: [
+              const SectionHeader(
+                title: 'Detail Aktivitas',
+                subtitle: 'Blok, jenis pekerjaan, dan tanggal',
               ),
-            ),
-            const SizedBox(height: 22),
-            SectionHeader(
-              title: 'Material & Bahan',
-              subtitle: _kategori == KategoriPerawatan.pemupukan
-                  ? 'Dosis otomatis dikali jumlah pokok blok'
-                  : 'Opsional, tambahkan bahan yang digunakan',
-            ),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Pilih cepat',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+              FadeSlideIn(
+                child: GlassSurface(
+                  tone: GlassTone.strong,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final preset in daftarPresetBahan)
-                        ActionChip(
-                          label: Text(
-                            preset.nama,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          onPressed: () => _tambahMaterial(
-                            nama: preset.nama,
-                            satuan: preset.satuan,
-                          ),
-                          visualDensity: VisualDensity.compact,
+                      if (blok.isEmpty)
+                        _PeringatanBlokKosong()
+                      else
+                        GlassSelectFormField<int>(
+                          value: blokIdTerpilih,
+                          label: 'Blok lahan',
+                          hint: 'Pilih blok',
+                          icon: Icons.forest_rounded,
+                          sheetTitle: 'Pilih Blok Lahan',
+                          sheetSubtitle: 'Perawatan & kalkulator dosis pupuk',
+                          options: [
+                            for (final item in blok)
+                              GlassSelectOption<int>(
+                                value: item.id,
+                                label: item.namaBlok,
+                                subtitle:
+                                    '${formatAngka(item.luasHektar)} ha • '
+                                    '${formatAngka(item.jumlahPokok)} pokok',
+                                icon: Icons.forest_rounded,
+                              ),
+                          ],
+                          onChanged: (value) {
+                            setState(() => _blokId = value);
+                            _hitungSemuaTotal(blok);
+                          },
+                          validator: (value) =>
+                              value == null ? 'Pilih blok lahan' : null,
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  if (_materials.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Text(
-                        'Belum ada material. Aktivitas tanpa material tetap '
-                        'bisa disimpan.',
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Jenis perawatan',
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: AppColors.textSecondary,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  for (var i = 0; i < _materials.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _MaterialEditor(
-                        key: ObjectKey(_materials[i]),
-                        draft: _materials[i],
-                        kategori: _kategori,
-                        onDosisChanged: () {
-                          setState(() => _hitungTotal(_materials[i]));
-                        },
-                        onChanged: () => setState(() {}),
-                        onHapus: () => _hapusMaterial(i),
-                        validatorNama: (value) {
-                          if (!_materialTerisi(_materials[i])) return null;
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Nama bahan wajib diisi';
-                          }
-                          return null;
-                        },
-                        validatorJumlah: (value) {
-                          if (!_materialTerisi(_materials[i])) return null;
-                          final jumlah = parseAngka(
-                            value ?? '',
-                            anggapTitikRibuan: true,
-                          );
-                          if (jumlah == null || jumlah <= 0) {
-                            return 'Jumlah harus > 0';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                  OutlinedButton.icon(
-                    onPressed: () => _tambahMaterial(),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(46),
-                    ),
-                    icon: const Icon(Icons.add, size: 19),
-                    label: const Text('Tambah Material'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 22),
-            const SectionHeader(
-              title: 'Biaya',
-              subtitle: 'Upah pekerja dan total pengeluaran',
-            ),
-            AppCard(
-              child: Column(
-                children: [
-                  TextFormField(
-                    controller: _tenagaKerja,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                    ],
-                    onChanged: (_) => setState(() {}),
-                    decoration: fieldDecoration(
-                      label: 'Biaya tenaga kerja',
-                      hint: '0',
-                      suffix: 'Rp',
-                      icon: Icons.groups_outlined,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      children: [
-                        InfoRow(
-                          label: 'Total material',
-                          value: formatRupiah(_totalMaterial),
-                        ),
-                        InfoRow(
-                          label: 'Tenaga kerja',
-                          value: formatRupiah(
-                            parseAngka(
-                                  _tenagaKerja.text,
-                                  anggapTitikRibuan: true,
-                                ) ??
-                                0,
-                          ),
-                        ),
-                        const Divider(color: Colors.white),
-                        InfoRow(
-                          label: 'Total biaya',
-                          value: formatRupiah(_totalBiaya),
-                          valueColor: AppColors.primary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (_kategori != KategoriPerawatan.lainnya) ...[
-              const SizedBox(height: 22),
-              const SectionHeader(
-                title: 'Jadwal Rotasi',
-                subtitle: 'Pengingat otomatis untuk perawatan berikutnya',
-              ),
-              AppCard(
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: _perbaruiJadwal,
-                      activeThumbColor: AppColors.primary,
-                      title: const Text(
-                        'Perbarui jadwal berikutnya',
-                        style: TextStyle(
-                          fontSize: 14,
                           fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Jadwal ${_kategori.label.toLowerCase()} blok ini '
-                        'akan diperbarui otomatis.',
-                        style: const TextStyle(
-                          fontSize: 11.5,
                           color: AppColors.textSecondary,
                         ),
                       ),
-                      onChanged: (value) =>
-                          setState(() => _perbaruiJadwal = value),
-                    ),
-                    if (_perbaruiJadwal) ...[
                       const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _interval,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        onChanged: (_) => setState(() {}),
-                        decoration: fieldDecoration(
-                          label: 'Interval rotasi',
-                          suffix: 'hari',
-                          icon: Icons.repeat,
-                        ),
-                        validator: (value) {
-                          if (!_perbaruiJadwal) return null;
-                          final hari = parseBulat(value ?? '');
-                          if (hari == null || hari <= 0) {
-                            return 'Isi interval lebih dari 0 hari';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          const Icon(
-                            Icons.event_repeat,
+                          for (final kategori in KategoriPerawatan.values)
+                            _KategoriPill(
+                              kategori: kategori,
+                              selected: _kategori == kategori,
+                              onTap: () => _pilihKategori(kategori),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _tanggalTeks,
+                        readOnly: true,
+                        onTap: _pilihTanggal,
+                        decoration: fieldDecoration(
+                          label: 'Tanggal aktivitas',
+                          icon: Icons.calendar_today_rounded,
+                          suffixIcon: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
                             size: 18,
-                            color: AppColors.primary,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              interval > 0
-                                  ? 'Perawatan berikutnya: '
-                                        '${formatTanggal(_tanggal.add(Duration(days: interval)))}'
-                                  : 'Isi interval untuk melihat tanggal berikutnya',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              SectionHeader(
+                title: 'Material & Bahan',
+                subtitle: _kategori == KategoriPerawatan.pemupukan
+                    ? 'Dosis otomatis dikali jumlah pokok blok'
+                    : 'Opsional, tambahkan bahan yang digunakan',
+              ),
+              GlassSurface(
+                tone: GlassTone.strong,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Pilih cepat',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final preset in daftarPresetBahan)
+                          ActionChip(
+                            label: Text(
+                              preset.nama,
                               style: const TextStyle(
-                                fontSize: 12.5,
-                                color: AppColors.primaryDark,
+                                fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
+                            onPressed: () => _tambahMaterial(
+                              nama: preset.nama,
+                              satuan: preset.satuan,
+                            ),
+                            visualDensity: VisualDensity.compact,
                           ),
-                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    if (_materials.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          'Belum ada material. Aktivitas tanpa material tetap '
+                          'bisa disimpan.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.textSecondary,
+                            height: 1.4,
+                          ),
+                        ),
                       ),
-                    ],
+                    for (var i = 0; i < _materials.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _MaterialEditor(
+                          key: ObjectKey(_materials[i]),
+                          draft: _materials[i],
+                          kategori: _kategori,
+                          onDosisChanged: () {
+                            setState(() => _hitungTotal(_materials[i]));
+                          },
+                          onChanged: () => setState(() {}),
+                          onHapus: () => _hapusMaterial(i),
+                          validatorNama: (value) {
+                            if (!_materialTerisi(_materials[i])) return null;
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Nama bahan wajib diisi';
+                            }
+                            return null;
+                          },
+                          validatorJumlah: (value) {
+                            if (!_materialTerisi(_materials[i])) return null;
+                            final jumlah = parseAngka(
+                              value ?? '',
+                              anggapTitikRibuan: true,
+                            );
+                            if (jumlah == null || jumlah <= 0) {
+                              return 'Jumlah harus > 0';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                    OutlinedButton.icon(
+                      onPressed: () => _tambahMaterial(),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(46),
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 17),
+                      label: const Text('Tambah Material'),
+                    ),
                   ],
                 ),
               ),
-            ],
-            const SizedBox(height: 22),
-            const SectionHeader(title: 'Catatan'),
-            AppCard(
-              child: TextFormField(
-                controller: _catatan,
-                maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: fieldDecoration(
-                  label: 'Catatan (opsional)',
-                  hint: 'Contoh: pupuk dibagi 2 aplikasi',
+              const SizedBox(height: 22),
+              const SectionHeader(
+                title: 'Biaya',
+                subtitle: 'Upah pekerja dan total pengeluaran',
+              ),
+              GlassSurface(
+                tone: GlassTone.strong,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _tenagaKerja,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                      ],
+                      onChanged: (_) => setState(() {}),
+                      decoration: fieldDecoration(
+                        label: 'Biaya tenaga kerja',
+                        hint: '0',
+                        suffix: 'Rp',
+                        icon: Icons.groups_rounded,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GlassSurface(
+                      tone: GlassTone.tinted,
+                      showShadow: false,
+                      padding: const EdgeInsets.all(14),
+                      borderRadius: AppRadius.md,
+                      child: Column(
+                        children: [
+                          InfoRow(
+                            label: 'Total material',
+                            value: formatRupiah(_totalMaterial),
+                          ),
+                          InfoRow(
+                            label: 'Tenaga kerja',
+                            value: formatRupiah(
+                              parseAngka(
+                                    _tenagaKerja.text,
+                                    anggapTitikRibuan: true,
+                                  ) ??
+                                  0,
+                            ),
+                          ),
+                          const Divider(),
+                          InfoRow(
+                            label: 'Total biaya',
+                            value: formatRupiah(_totalBiaya),
+                            valueColor: AppColors.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              AnimatedSize(
+                duration: animDuration,
+                curve: AppMotion.easeOut,
+                child: _kategori == KategoriPerawatan.lainnya
+                    ? const SizedBox.shrink()
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 22),
+                          const SectionHeader(
+                            title: 'Jadwal Rotasi',
+                            subtitle:
+                                'Pengingat otomatis untuk perawatan berikutnya',
+                          ),
+                          GlassSurface(
+                            tone: GlassTone.strong,
+                            child: Column(
+                              children: [
+                                SwitchListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  value: _perbaruiJadwal,
+                                  activeThumbColor: AppColors.primary,
+                                  title: const Text(
+                                    'Perbarui jadwal berikutnya',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    'Jadwal ${_kategori.label.toLowerCase()} blok ini '
+                                    'akan diperbarui otomatis.',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  onChanged: (value) =>
+                                      setState(() => _perbaruiJadwal = value),
+                                ),
+                                AnimatedSize(
+                                  duration: animDuration,
+                                  curve: AppMotion.easeOut,
+                                  child: _perbaruiJadwal
+                                      ? Column(
+                                          children: [
+                                            const SizedBox(height: 8),
+                                            TextFormField(
+                                              controller: _interval,
+                                              keyboardType:
+                                                  TextInputType.number,
+                                              inputFormatters: [
+                                                FilteringTextInputFormatter
+                                                    .digitsOnly,
+                                              ],
+                                              onChanged: (_) => setState(() {}),
+                                              decoration: fieldDecoration(
+                                                label: 'Interval rotasi',
+                                                suffix: 'hari',
+                                                icon: Icons.repeat_rounded,
+                                              ),
+                                              validator: (value) {
+                                                if (!_perbaruiJadwal) {
+                                                  return null;
+                                                }
+                                                final hari = parseBulat(
+                                                  value ?? '',
+                                                );
+                                                if (hari == null || hari <= 0) {
+                                                  return 'Isi interval lebih dari 0 hari';
+                                                }
+                                                return null;
+                                              },
+                                            ),
+                                            const SizedBox(height: 12),
+                                            Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.event_repeat_rounded,
+                                                  size: 17,
+                                                  color: AppColors.primary,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Text(
+                                                    interval > 0
+                                                        ? 'Perawatan berikutnya: '
+                                                              '${formatTanggal(_tanggal.add(Duration(days: interval)))}'
+                                                        : 'Isi interval untuk melihat tanggal berikutnya',
+                                                    style: const TextStyle(
+                                                      fontSize: 12.5,
+                                                      color:
+                                                          AppColors.primaryDark,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              const SizedBox(height: 22),
+              const SectionHeader(title: 'Catatan'),
+              GlassSurface(
+                tone: GlassTone.strong,
+                child: TextFormField(
+                  controller: _catatan,
+                  maxLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: fieldDecoration(
+                    label: 'Catatan (opsional)',
+                    hint: 'Contoh: pupuk dibagi 2 aplikasi',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KategoriPill extends StatelessWidget {
+  const _KategoriPill({
+    required this.kategori,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final KategoriPerawatan kategori;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressableScale(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryDark : AppColors.glassSurface,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: selected ? AppColors.primaryDark : AppColors.border,
             ),
-          ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                kategori.icon,
+                size: 15,
+                color: selected ? Colors.white : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                kategori.label,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? Colors.white : AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -641,13 +722,11 @@ class _PerawatanFormScreenState extends ConsumerState<PerawatanFormScreen> {
 class _PeringatanBlokKosong extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GlassSurface(
+      tone: GlassTone.warm,
+      showShadow: false,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.accentLight,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
-      ),
+      borderRadius: AppRadius.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -667,14 +746,14 @@ class _PeringatanBlokKosong extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           FilledButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const BlokFormScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(SawitkuPageRoute<void>(builder: (_) => const BlokFormScreen())),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(44),
               backgroundColor: AppColors.accent,
             ),
-            icon: const Icon(Icons.add, size: 18),
+            icon: const Icon(Icons.add_rounded, size: 17),
             label: const Text('Tambah Blok'),
           ),
         ],
@@ -723,12 +802,15 @@ class _MaterialEditor extends StatelessWidget {
     final jumlah = parseAngka(draft.jumlah.text, anggapTitikRibuan: true) ?? 0;
     final harga = parseAngka(draft.harga.text, anggapTitikRibuan: true) ?? 0;
     final subtotal = jumlah * harga;
+    final animDuration = AppMotion.reduceMotion(context)
+        ? Duration.zero
+        : AppMotion.medium;
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.background.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -752,32 +834,37 @@ class _MaterialEditor extends StatelessWidget {
                 onPressed: onHapus,
                 tooltip: 'Hapus material',
                 icon: const Icon(
-                  Icons.close,
-                  size: 20,
+                  Icons.close_rounded,
+                  size: 18,
                   color: AppColors.danger,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          if (kategori == KategoriPerawatan.pemupukan) ...[
-            const SizedBox(height: 10),
-            TextFormField(
-              controller: draft.dosis,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-              onChanged: (_) => onDosisChanged(),
-              decoration: fieldDecoration(
-                label: 'Dosis per pokok',
-                hint: '1,5',
-                suffix: 'kg/pokok',
-              ),
-            ),
-          ],
+          AnimatedSize(
+            duration: animDuration,
+            curve: AppMotion.easeOut,
+            child: kategori == KategoriPerawatan.pemupukan
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: TextFormField(
+                      controller: draft.dosis,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                      ],
+                      onChanged: (_) => onDosisChanged(),
+                      decoration: fieldDecoration(
+                        label: 'Dosis per pokok',
+                        hint: '1,5',
+                        suffix: 'kg/pokok',
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -797,19 +884,20 @@ class _MaterialEditor extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               SizedBox(
-                width: 100,
-                child: DropdownButtonFormField<String>(
-                  initialValue: draft.satuan,
-                  decoration: const InputDecoration(
-                    labelText: 'Satuan',
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 16,
-                    ),
-                  ),
-                  items: [
+                width: 108,
+                child: GlassSelectFormField<String>(
+                  compact: true,
+                  value: draft.satuan,
+                  label: 'Satuan',
+                  sheetTitle: 'Pilih Satuan',
+                  sheetSubtitle: 'Satuan jumlah pemakaian bahan',
+                  options: [
                     for (final satuan in satuanBahan)
-                      DropdownMenuItem(value: satuan, child: Text(satuan)),
+                      GlassSelectOption<String>(
+                        value: satuan,
+                        label: satuan,
+                        icon: Icons.scale_rounded,
+                      ),
                   ],
                   onChanged: (value) {
                     if (value == null) return;
@@ -843,12 +931,12 @@ class _MaterialEditor extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Container(
-                  height: 56,
+                  height: 54,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.centerLeft,
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.glassSurfaceStrong,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
@@ -859,7 +947,7 @@ class _MaterialEditor extends StatelessWidget {
                         'Subtotal',
                         style: TextStyle(
                           fontSize: 10,
-                          color: AppColors.textSecondary,
+                          color: AppColors.textTertiary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -870,6 +958,7 @@ class _MaterialEditor extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
@@ -878,27 +967,33 @@ class _MaterialEditor extends StatelessWidget {
               ),
             ],
           ),
-          if (kategori == KategoriPerawatan.pemupukan && jumlah > 0) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(
-                  Icons.scale_outlined,
-                  size: 15,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Estimasi ${(jumlah / 50).ceil()} sak (50 kg)',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ],
+          AnimatedSize(
+            duration: animDuration,
+            curve: AppMotion.easeOut,
+            child: (kategori == KategoriPerawatan.pemupukan && jumlah > 0)
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 9),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.scale_rounded,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Estimasi ${(jumlah / 50).ceil()} sak (50 kg)',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );

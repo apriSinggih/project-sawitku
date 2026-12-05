@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/domain_models.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/filter_blok_chips.dart';
+import '../../../core/widgets/glass_widgets.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
 import '../providers/perawatan_providers.dart';
 import '../widgets/aktivitas_tile.dart';
@@ -37,44 +39,47 @@ class _PerawatanScreenState extends ConsumerState<PerawatanScreen> {
         : ref.watch(aktivitasUntukBlokProvider(_blokId!));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Perawatan'),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Icon(Icons.grass, color: AppColors.primary),
-          ),
-        ],
+      backgroundColor: Colors.transparent,
+      appBar: const GlassAppBar(
+        title: 'Perawatan',
+        subtitle: 'Pemupukan, gulma, dan pruning',
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'perawatan-fab',
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  PerawatanFormScreen(blokAwal: _blokTerpilih(blok)),
-            ),
-          );
-        },
-        icon: const Icon(Icons.add_task),
-        label: const Text('Catat Perawatan'),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 82),
+        child: SafeArea(
+          top: false,
+          child: GlassActionButton(
+            icon: Icons.add_rounded,
+            label: 'Catat Perawatan',
+            onPressed: () {
+              Navigator.of(context).push(
+                SawitkuPageRoute<void>(
+                  builder: (_) =>
+                      PerawatanFormScreen(blokAwal: _blokTerpilih(blok)),
+                ),
+              );
+            },
+          ),
+        ),
       ),
       body: Column(
         children: [
           if (blok.isNotEmpty) ...[
+            const SizedBox(height: 10),
             FilterBlokChips(
               blok: blok,
               selectedId: _blokId,
               onChanged: (id) => setState(() => _blokId = id),
             ),
             const SizedBox(height: 12),
-          ],
+          ] else
+            const SizedBox(height: 8),
           Expanded(
             child: aktivitasAsync.when(
               data: (aktivitas) {
                 if (aktivitas.isEmpty) {
                   return EmptyState(
-                    icon: Icons.grass,
+                    icon: Icons.eco_rounded,
                     title: 'Belum ada catatan perawatan',
                     message: blok.isEmpty
                         ? 'Tambahkan blok lahan terlebih dahulu, lalu catat '
@@ -85,13 +90,13 @@ class _PerawatanScreenState extends ConsumerState<PerawatanScreen> {
                         ? null
                         : FilledButton.icon(
                             onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
+                              SawitkuPageRoute<void>(
                                 builder: (_) => PerawatanFormScreen(
                                   blokAwal: _blokTerpilih(blok),
                                 ),
                               ),
                             ),
-                            icon: const Icon(Icons.add),
+                            icon: const Icon(Icons.add_rounded, size: 18),
                             label: const Text('Catat Perawatan'),
                           ),
                   );
@@ -103,24 +108,31 @@ class _PerawatanScreenState extends ConsumerState<PerawatanScreen> {
                 }
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
                   children: [
-                    _RingkasanPerawatan(
-                      totalBiaya: totalBiaya,
-                      jumlah: aktivitas.length,
-                      blokNama: _blokId == null
-                          ? 'Semua blok'
-                          : aktivitas.first.blok.namaBlok,
+                    FadeSlideIn(
+                      child: _RingkasanPerawatan(
+                        totalBiaya: totalBiaya,
+                        jumlah: aktivitas.length,
+                        blokNama: _blokId == null
+                            ? 'Semua blok'
+                            : aktivitas.first.blok.namaBlok,
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 22),
                     const SectionHeader(
                       title: 'Riwayat Perawatan',
                       subtitle: 'Ketuk untuk melihat rincian material',
                     ),
-                    for (final item in aktivitas)
+                    for (var i = 0; i < aktivitas.length; i++)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: AktivitasTile(aktivitas: item),
+                        child: FadeSlideIn(
+                          delay: i < 5
+                              ? AppMotion.staggerStep * (i + 1)
+                              : Duration.zero,
+                          child: AktivitasTile(aktivitas: aktivitas[i]),
+                        ),
                       ),
                   ],
                 );
@@ -128,7 +140,7 @@ class _PerawatanScreenState extends ConsumerState<PerawatanScreen> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => Center(
                 child: EmptyState(
-                  icon: Icons.error_outline,
+                  icon: Icons.error_outline_rounded,
                   title: 'Gagal memuat perawatan',
                   message: '$error',
                 ),
@@ -154,57 +166,95 @@ class _RingkasanPerawatan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return GlassSurface(
+      tone: GlassTone.dark,
+      blur: true,
+      borderRadius: AppRadius.xl,
+      padding: const EdgeInsets.all(20),
       child: Row(
         children: [
           Container(
-            width: 46,
-            height: 46,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(13),
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             ),
             child: const Icon(
-              Icons.receipt_long_outlined,
-              color: AppColors.primary,
-              size: 23,
+              Icons.receipt_long_rounded,
+              color: Color(0xFFBCE4D5),
+              size: 22,
             ),
           ),
-          const SizedBox(width: 13),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Total biaya perawatan',
+                  'TOTAL BIAYA PERAWATAN',
                   style: TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 10,
+                    color: Colors.white70,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  formatRupiah(totalBiaya),
-                  style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: AnimatedMetricText(
+                    value: totalBiaya,
+                    formatter: formatRupiah,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  '$jumlah aktivitas • $blokNama',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _DarkGlassChip(label: '$jumlah aktivitas'),
+                    _DarkGlassChip(label: blokNama),
+                  ],
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DarkGlassChip extends StatelessWidget {
+  const _DarkGlassChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

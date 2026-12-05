@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/domain_models.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/filter_blok_chips.dart';
+import '../../../core/widgets/glass_widgets.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
 import '../providers/panen_providers.dart';
 import '../widgets/panen_tile.dart';
@@ -37,43 +39,47 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
         : ref.watch(panenUntukBlokProvider(_blokId!));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Panen'),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Icon(Icons.agriculture_outlined, color: AppColors.accent),
-          ),
-        ],
+      backgroundColor: Colors.transparent,
+      appBar: const GlassAppBar(
+        title: 'Panen',
+        subtitle: 'Tonase TBS, BJR, dan pendapatan',
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'panen-fab',
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => PanenFormScreen(blokAwal: _blokTerpilih(blok)),
-            ),
-          );
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('Catat Panen'),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 82),
+        child: SafeArea(
+          top: false,
+          child: GlassActionButton(
+            icon: Icons.add_rounded,
+            label: 'Catat Panen',
+            onPressed: () {
+              Navigator.of(context).push(
+                SawitkuPageRoute<void>(
+                  builder: (_) =>
+                      PanenFormScreen(blokAwal: _blokTerpilih(blok)),
+                ),
+              );
+            },
+          ),
+        ),
       ),
       body: Column(
         children: [
           if (blok.isNotEmpty) ...[
+            const SizedBox(height: 10),
             FilterBlokChips(
               blok: blok,
               selectedId: _blokId,
               onChanged: (id) => setState(() => _blokId = id),
             ),
             const SizedBox(height: 12),
-          ],
+          ] else
+            const SizedBox(height: 8),
           Expanded(
             child: panenAsync.when(
               data: (panen) {
                 if (panen.isEmpty) {
                   return EmptyState(
-                    icon: Icons.agriculture_outlined,
+                    icon: Icons.agriculture_rounded,
                     title: 'Belum ada catatan panen',
                     message: blok.isEmpty
                         ? 'Tambahkan blok lahan terlebih dahulu untuk mulai '
@@ -84,13 +90,13 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
                         ? null
                         : FilledButton.icon(
                             onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
+                              SawitkuPageRoute<void>(
                                 builder: (_) => PanenFormScreen(
                                   blokAwal: _blokTerpilih(blok),
                                 ),
                               ),
                             ),
-                            icon: const Icon(Icons.add),
+                            icon: const Icon(Icons.add_rounded, size: 18),
                             label: const Text('Catat Panen'),
                           ),
                   );
@@ -110,25 +116,32 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
                 }
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
                   children: [
-                    _RingkasanPanen(
-                      tonase: tonase,
-                      pendapatan: pendapatan,
-                      biaya: biaya,
-                      profit: pendapatan - biaya,
-                      bjr: janjang > 0 ? berat / janjang : 0,
-                      jumlah: panen.length,
+                    FadeSlideIn(
+                      child: _RingkasanPanen(
+                        tonase: tonase,
+                        pendapatan: pendapatan,
+                        biaya: biaya,
+                        profit: pendapatan - biaya,
+                        bjr: janjang > 0 ? berat / janjang : 0,
+                        jumlah: panen.length,
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 22),
                     const SectionHeader(
                       title: 'Riwayat Panen',
                       subtitle: 'Ketuk untuk melihat rincian timbangan',
                     ),
-                    for (final item in panen)
+                    for (var i = 0; i < panen.length; i++)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: PanenTile(panen: item),
+                        child: FadeSlideIn(
+                          delay: i < 5
+                              ? AppMotion.staggerStep * (i + 1)
+                              : Duration.zero,
+                          child: PanenTile(panen: panen[i]),
+                        ),
                       ),
                   ],
                 );
@@ -136,7 +149,7 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => Center(
                 child: EmptyState(
-                  icon: Icons.error_outline,
+                  icon: Icons.error_outline_rounded,
                   title: 'Gagal memuat panen',
                   message: '$error',
                 ),
@@ -168,40 +181,39 @@ class _RingkasanPanen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.accent, Color(0xFFD96800)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return GlassSurface(
+      tone: GlassTone.dark,
+      blur: true,
+      borderRadius: AppRadius.xl,
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               const Text(
-                'Total pendapatan panen',
+                'TOTAL PENDAPATAN PANEN',
                 style: TextStyle(
                   color: Colors.white70,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.85,
                 ),
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(6),
+                  color: AppColors.accent.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  border: Border.all(
+                    color: const Color(0xFFF0BE7C).withValues(alpha: 0.45),
+                  ),
                 ),
                 child: Text(
                   '$jumlah catatan',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFFF7D4A1),
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -209,53 +221,63 @@ class _RingkasanPanen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            formatRupiah(pendapatan),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 27,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: AnimatedMetricText(
+              value: pendapatan,
+              formatter: formatRupiah,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _StatPanen(
-                  label: 'Tonase',
-                  value: '${formatAngka(tonase)} ton',
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _StatPanen(
+                    label: 'Tonase',
+                    value: '${formatAngka(tonase)} ton',
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _StatPanen(
-                  label: 'BJR rata-rata',
-                  value: '${formatAngka(bjr)} kg',
+                Expanded(
+                  child: _StatPanen(
+                    label: 'BJR rata-rata',
+                    value: '${formatAngka(bjr)} kg',
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _StatPanen(
-                  label: 'Profit',
-                  value: formatRupiahCompact(profit),
+                Expanded(
+                  child: _StatPanen(
+                    label: 'Profit',
+                    value: formatRupiahCompact(profit),
+                    accent: const Color(0xFFF0BE7C),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(
-                Icons.receipt_long_outlined,
-                color: Colors.white70,
-                size: 14,
-              ),
-              const SizedBox(width: 5),
+              const Icon(Icons.receipt_long_rounded, color: Colors.white70, size: 14),
+              const SizedBox(width: 6),
               Text(
-                'Biaya panen ${formatRupiah(biaya)}',
+                'Biaya panen & angkut ${formatRupiah(biaya)}',
                 style: const TextStyle(
                   color: Colors.white70,
-                  fontSize: 11,
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -268,10 +290,11 @@ class _RingkasanPanen extends StatelessWidget {
 }
 
 class _StatPanen extends StatelessWidget {
-  const _StatPanen({required this.label, required this.value});
+  const _StatPanen({required this.label, required this.value, this.accent});
 
   final String label;
   final String value;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -282,13 +305,14 @@ class _StatPanen extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: accent ?? Colors.white,
             fontSize: 14.5,
             fontWeight: FontWeight.w800,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        const SizedBox(height: 1),
+        const SizedBox(height: 2),
         Text(
           label,
           style: const TextStyle(

@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/models/domain_models.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/glass_widgets.dart';
 
 class BlokFormScreen extends ConsumerStatefulWidget {
   const BlokFormScreen({super.key, this.blok});
@@ -106,12 +108,16 @@ class _BlokFormScreenState extends ConsumerState<BlokFormScreen> {
     final luas = parseAngka(_luas.text) ?? 0;
     final pokok = parseBulat(_pokok.text) ?? 0;
     final kerapatan = luas > 0 ? pokok / luas : 0.0;
+    final reduceMotion = AppMotion.reduceMotion(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(_modeEdit ? 'Edit Blok' : 'Tambah Blok')),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+    return EucalyptusBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: GlassAppBar(
+          title: _modeEdit ? 'Edit Blok' : 'Tambah Blok',
+          subtitle: 'Profil areal & jumlah pokok sawit',
+        ),
+        bottomNavigationBar: GlassBottomBarContainer(
           child: FilledButton.icon(
             onPressed: _menyimpan ? null : _simpan,
             icon: _menyimpan
@@ -123,154 +129,185 @@ class _BlokFormScreenState extends ConsumerState<BlokFormScreen> {
                       color: Colors.white,
                     ),
                   )
-                : const Icon(Icons.save_outlined),
+                : const Icon(Icons.save_rounded, size: 18),
             label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Blok'),
           ),
         ),
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            const SectionHeader(
-              title: 'Informasi Blok',
-              subtitle: 'Data dasar area kebun yang dikelola',
-            ),
-            AppCard(
-              child: Column(
-                children: [
-                  TextFormField(
-                    controller: _nama,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    decoration: fieldDecoration(
-                      label: 'Nama blok',
-                      hint: 'Contoh: Blok A1 - Sungai',
-                      icon: Icons.landscape_outlined,
-                    ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Nama blok wajib diisi';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+            children: [
+              const SectionHeader(
+                title: 'Informasi Blok',
+                subtitle: 'Data dasar area kebun yang dikelola',
+              ),
+              FadeSlideIn(
+                child: GlassSurface(
+                  tone: GlassTone.strong,
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _luas,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
+                      TextFormField(
+                        controller: _nama,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        decoration: fieldDecoration(
+                          label: 'Nama blok',
+                          hint: 'Contoh: Blok A1 - Sungai',
+                          icon: Icons.forest_rounded,
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Nama blok wajib diisi';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: _luas,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              textInputAction: TextInputAction.next,
+                              onChanged: (_) => setState(() {}),
+                              decoration: fieldDecoration(
+                                label: 'Luas',
+                                hint: '2,5',
+                                suffix: 'ha',
+                              ),
+                              validator: (value) {
+                                final angka = parseAngka(value ?? '');
+                                if (angka == null || angka <= 0) {
+                                  return 'Isi luas > 0';
+                                }
+                                return null;
+                              },
+                            ),
                           ),
-                          textInputAction: TextInputAction.next,
-                          onChanged: (_) => setState(() {}),
-                          decoration: fieldDecoration(
-                            label: 'Luas',
-                            hint: '2,5',
-                            suffix: 'ha',
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _pokok,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              textInputAction: TextInputAction.next,
+                              onChanged: (_) => setState(() {}),
+                              decoration: fieldDecoration(
+                                label: 'Jumlah pokok',
+                                hint: '250',
+                                suffix: 'pohon',
+                              ),
+                              validator: (value) {
+                                final angka = parseBulat(value ?? '');
+                                if (angka == null || angka <= 0) {
+                                  return 'Isi jumlah > 0';
+                                }
+                                return null;
+                              },
+                            ),
                           ),
-                          validator: (value) {
-                            final angka = parseAngka(value ?? '');
-                            if (angka == null || angka <= 0) {
-                              return 'Isi luas > 0';
-                            }
-                            return null;
-                          },
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _tahun,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        decoration: fieldDecoration(
+                          label: 'Tahun tanam',
+                          hint: '2020',
+                          icon: Icons.calendar_today_rounded,
+                        ),
+                        validator: (value) {
+                          final tahun = parseBulat(value ?? '');
+                          final sekarang = DateTime.now().year;
+                          if (tahun == null ||
+                              tahun < 1950 ||
+                              tahun > sekarang) {
+                            return 'Isi tahun 1950 - $sekarang';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              FadeSlideIn(
+                delay: AppMotion.staggerStep,
+                child: GlassSurface(
+                  tone: GlassTone.tinted,
+                  blur: true,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.glassSurfaceStrong,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                        child: const Icon(
+                          Icons.info_outline_rounded,
+                          color: AppColors.primary,
+                          size: 19,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: TextFormField(
-                          controller: _pokok,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Estimasi kerapatan',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            AnimatedSwitcher(
+                              duration: reduceMotion
+                                  ? Duration.zero
+                                  : AppMotion.fast,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                key: ValueKey(kerapatan.toStringAsFixed(1)),
+                                child: Text(
+                                  kerapatan > 0
+                                      ? '${formatAngka(kerapatan)} pokok/ha'
+                                      : 'Isi luas dan jumlah pokok',
+                                  style: const TextStyle(
+                                    fontSize: 15.5,
+                                    color: AppColors.primaryDark,
+                                    fontWeight: FontWeight.w800,
+                                    fontFeatures: [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ],
-                          textInputAction: TextInputAction.next,
-                          onChanged: (_) => setState(() {}),
-                          decoration: fieldDecoration(
-                            label: 'Jumlah pokok',
-                            hint: '250',
-                            suffix: 'pohon',
-                          ),
-                          validator: (value) {
-                            final angka = parseBulat(value ?? '');
-                            if (angka == null || angka <= 0) {
-                              return 'Isi jumlah > 0';
-                            }
-                            return null;
-                          },
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _tahun,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: fieldDecoration(
-                      label: 'Tahun tanam',
-                      hint: '2020',
-                      icon: Icons.calendar_today_outlined,
-                    ),
-                    validator: (value) {
-                      final tahun = parseBulat(value ?? '');
-                      final sekarang = DateTime.now().year;
-                      if (tahun == null || tahun < 1950 || tahun > sekarang) {
-                        return 'Isi tahun 1950 - $sekarang';
-                      }
-                      return null;
-                    },
-                  ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            AppCard(
-              color: AppColors.primaryLight,
-              borderColor: AppColors.primary.withValues(alpha: 0.25),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.info_outline,
-                    color: AppColors.primary,
-                    size: 22,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Estimasi kerapatan',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          kerapatan > 0
-                              ? '${formatAngka(kerapatan)} pokok/ha'
-                              : 'Isi luas dan jumlah pokok',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            color: AppColors.primaryDark,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

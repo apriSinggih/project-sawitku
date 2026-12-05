@@ -1,6 +1,9 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'glass_widgets.dart';
 
 class AppCard extends StatelessWidget {
   const AppCard({
@@ -10,6 +13,9 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
+    this.blur = false,
+    this.tone = GlassTone.light,
+    this.borderRadius = AppRadius.lg,
   });
 
   final Widget child;
@@ -17,28 +23,21 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? color;
   final Color? borderColor;
+  final bool blur;
+  final GlassTone tone;
+  final double borderRadius;
 
   @override
   Widget build(BuildContext context) {
-    final content = Container(
+    return GlassSurface(
       padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? AppColors.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor ?? AppColors.border),
-      ),
+      onTap: onTap,
+      color: color,
+      borderColor: borderColor,
+      blur: blur,
+      tone: tone,
+      borderRadius: borderRadius,
       child: child,
-    );
-
-    if (onTap == null) return content;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: content,
-      ),
     );
   }
 }
@@ -49,7 +48,7 @@ class SectionHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.action,
-    this.padding = const EdgeInsets.only(bottom: 10),
+    this.padding = const EdgeInsets.only(bottom: 12),
   });
 
   final String title;
@@ -62,7 +61,7 @@ class SectionHeader extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Column(
@@ -71,9 +70,10 @@ class SectionHeader extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -0.1,
+                    letterSpacing: -0.25,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -81,7 +81,7 @@ class SectionHeader extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: const TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 12,
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
@@ -117,46 +117,60 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: compact ? 24 : 44,
+        horizontal: 20,
+        vertical: compact ? 20 : 36,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: compact ? 56 : 72,
-            height: compact ? 56 : 72,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
-              shape: BoxShape.circle,
+      child: GlassSurface(
+        tone: GlassTone.tinted,
+        blur: true,
+        borderRadius: AppRadius.xl,
+        padding: EdgeInsets.symmetric(
+          horizontal: 24,
+          vertical: compact ? 22 : 30,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: compact ? 54 : 68,
+              height: compact ? 54 : 68,
+              decoration: BoxDecoration(
+                color: AppColors.glassSurfaceStrong,
+                borderRadius: BorderRadius.circular(compact ? 18 : 22),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.16),
+                ),
+              ),
+              child: Icon(
+                icon,
+                size: compact ? 24 : 30,
+                color: AppColors.primary,
+              ),
             ),
-            child: Icon(
-              icon,
-              size: compact ? 26 : 34,
-              color: AppColors.primary,
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: compact ? 15 : 17,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.2,
+                color: AppColors.textPrimary,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: compact ? 15 : 17,
-              fontWeight: FontWeight.w800,
+            const SizedBox(height: 6),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 13.5,
-              height: 1.4,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          if (action != null) ...[const SizedBox(height: 18), action!],
-        ],
+            if (action != null) ...[const SizedBox(height: 18), action!],
+          ],
+        ),
       ),
     );
   }
@@ -179,22 +193,23 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: background ?? color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: color.withValues(alpha: 0.24)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
+            Icon(icon, size: 12.5, color: color),
             const SizedBox(width: 4),
           ],
           Text(
             label,
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: 11,
               fontWeight: FontWeight.w800,
               color: color,
             ),
@@ -226,14 +241,14 @@ class InfoRow extends StatelessWidget {
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 17, color: AppColors.textSecondary),
+            Icon(icon, size: 16, color: AppColors.textSecondary),
             const SizedBox(width: 8),
           ],
           Expanded(
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 13.5,
+                fontSize: 13,
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w500,
               ),
@@ -247,6 +262,7 @@ class InfoRow extends StatelessWidget {
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: valueColor ?? AppColors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -274,24 +290,26 @@ class MetricPill extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 34,
-          height: 34,
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: color.withValues(alpha: 0.16)),
           ),
-          child: Icon(icon, size: 18, color: color),
+          child: Icon(icon, size: 17, color: color),
         ),
-        const SizedBox(width: 9),
+        const SizedBox(width: 10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               value,
               style: const TextStyle(
-                fontSize: 14.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w800,
-                height: 1.1,
+                height: 1.15,
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
             const SizedBox(height: 1),
@@ -320,13 +338,14 @@ void showAppSnackBar(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        backgroundColor: isError ? AppColors.danger : AppColors.textPrimary,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        backgroundColor: isError ? AppColors.danger : AppColors.primaryDark,
         content: Row(
           children: [
             Icon(
-              isError ? Icons.error_outline : Icons.check_circle_outline,
+              isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
               color: Colors.white,
-              size: 19,
+              size: 18,
             ),
             const SizedBox(width: 10),
             Expanded(child: Text(message)),
@@ -345,31 +364,37 @@ Future<bool> showConfirmDialog(
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-      content: Text(
-        message,
-        style: const TextStyle(
-          fontSize: 14,
-          height: 1.45,
-          color: AppColors.textSecondary,
-        ),
-      ),
-      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Batal'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(0, 44),
-            backgroundColor: destructive ? AppColors.danger : AppColors.primary,
+    barrierColor: AppColors.textPrimary.withValues(alpha: 0.28),
+    builder: (context) => BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      child: AlertDialog(
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        content: Text(
+          message,
+          style: const TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: AppColors.textSecondary,
           ),
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(confirmLabel),
         ),
-      ],
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              backgroundColor: destructive
+                  ? AppColors.danger
+                  : AppColors.primary,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      ),
     ),
   );
   return result ?? false;
@@ -386,7 +411,7 @@ InputDecoration fieldDecoration({
     labelText: label,
     hintText: hint,
     suffixText: suffix,
-    prefixIcon: icon == null ? null : Icon(icon, size: 20),
+    prefixIcon: icon == null ? null : Icon(icon, size: 19),
     suffixIcon: suffixIcon,
   );
 }

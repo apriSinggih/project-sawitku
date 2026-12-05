@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../models/dashboard_data.dart';
@@ -23,17 +24,17 @@ class TrenChart extends StatelessWidget {
 
     if (nilaiTertinggi <= 0) {
       return Container(
-        height: 190,
+        height: 184,
         alignment: Alignment.center,
         child: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.bar_chart_rounded,
-              size: 44,
-              color: AppColors.textSecondary,
+              size: 40,
+              color: AppColors.textTertiary,
             ),
-            SizedBox(height: 8),
+            SizedBox(height: 10),
             Text(
               'Belum ada data untuk grafik',
               style: TextStyle(
@@ -45,7 +46,7 @@ class TrenChart extends StatelessWidget {
             SizedBox(height: 2),
             Text(
               'Catat perawatan dan panen untuk melihat tren.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary),
             ),
           ],
         ),
@@ -54,10 +55,13 @@ class TrenChart extends StatelessWidget {
 
     final maxY = nilaiTertinggi * 1.25;
     final interval = maxY / 4;
+    final reduceMotion = AppMotion.reduceMotion(context);
 
     return SizedBox(
-      height: 230,
+      height: 224,
       child: BarChart(
+        duration: reduceMotion ? Duration.zero : AppMotion.slow,
+        curve: AppMotion.easeOut,
         BarChartData(
           maxY: maxY,
           minY: 0,
@@ -66,22 +70,30 @@ class TrenChart extends StatelessWidget {
             for (var i = 0; i < points.length; i++)
               BarChartGroupData(
                 x: i,
-                barsSpace: 4,
+                barsSpace: 5,
                 barRods: [
                   BarChartRodData(
                     toY: points[i].pengeluaran,
-                    color: AppColors.primary,
-                    width: 9,
+                    gradient: const LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [AppColors.primary, AppColors.eucalyptusMid],
+                    ),
+                    width: 11,
                     borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(4),
+                      top: Radius.circular(6),
                     ),
                   ),
                   BarChartRodData(
                     toY: points[i].pemasukan,
-                    color: AppColors.accent,
-                    width: 9,
+                    gradient: const LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [AppColors.accent, Color(0xFFD99442)],
+                    ),
+                    width: 11,
                     borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(4),
+                      top: Radius.circular(6),
                     ),
                   ),
                 ],
@@ -107,9 +119,10 @@ class TrenChart extends StatelessWidget {
                       formatRupiahCompact(value),
                       textAlign: TextAlign.right,
                       style: const TextStyle(
-                        fontSize: 9,
-                        color: AppColors.textSecondary,
+                        fontSize: 9.5,
+                        color: AppColors.textTertiary,
                         fontWeight: FontWeight.w600,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                   );
@@ -131,7 +144,7 @@ class TrenChart extends StatelessWidget {
                     child: Text(
                       formatNamaBulan(points[index].bulan),
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 10.5,
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w700,
                       ),
@@ -155,7 +168,7 @@ class TrenChart extends StatelessWidget {
           barTouchData: BarTouchData(
             touchTooltipData: BarTouchTooltipData(
               getTooltipColor: (group) => AppColors.primaryDark,
-              tooltipBorderRadius: BorderRadius.circular(8),
+              tooltipBorderRadius: BorderRadius.circular(AppRadius.sm),
               tooltipPadding: const EdgeInsets.symmetric(
                 horizontal: 10,
                 vertical: 7,

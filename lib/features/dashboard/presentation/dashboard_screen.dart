@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/domain_models.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/glass_dropdown.dart';
+import '../../../core/widgets/glass_widgets.dart';
 import '../../blok_lahan/presentation/blok_detail_screen.dart';
 import '../../blok_lahan/presentation/blok_form_screen.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
@@ -34,12 +37,17 @@ class DashboardScreen extends ConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: ListView(
-        padding: EdgeInsets.zero,
+        padding: const EdgeInsets.only(bottom: 116),
         children: [
-          _HeaderDashboard(filter: filter, blok: blok),
+          _HeaderDashboard(
+            filter: filter,
+            blok: blok,
+            blokTerpilih: blokTerpilih,
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 100),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: dataAsync.when(
               data: (data) => _IsiDashboard(
                 data: data,
@@ -47,11 +55,11 @@ class DashboardScreen extends ConsumerWidget {
                 blokTerpilih: blokTerpilih,
               ),
               loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 60),
+                padding: EdgeInsets.symmetric(vertical: 64),
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (error, _) => EmptyState(
-                icon: Icons.error_outline,
+                icon: Icons.error_outline_rounded,
                 title: 'Gagal memuat dashboard',
                 message: '$error',
               ),
@@ -64,10 +72,15 @@ class DashboardScreen extends ConsumerWidget {
 }
 
 class _HeaderDashboard extends ConsumerWidget {
-  const _HeaderDashboard({required this.filter, required this.blok});
+  const _HeaderDashboard({
+    required this.filter,
+    required this.blok,
+    required this.blokTerpilih,
+  });
 
   final DashboardFilterState filter;
   final List<BlokKebun> blok;
+  final BlokKebun? blokTerpilih;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,135 +94,132 @@ class _HeaderDashboard extends ConsumerWidget {
         ? 'Selamat sore'
         : 'Selamat malam';
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        MediaQuery.paddingOf(context).top + 14,
-        20,
-        20,
-      ),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(Icons.eco, color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: 10),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Sawitku',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                    ),
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                GlassSurface(
+                  tone: GlassTone.dark,
+                  blur: true,
+                  borderRadius: AppRadius.md,
+                  padding: const EdgeInsets.all(9),
+                  showShadow: false,
+                  child: const Icon(
+                    Icons.park_rounded,
+                    color: Colors.white,
+                    size: 19,
                   ),
-                  Text(
-                    'Manajemen kebun sawit',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 7,
                 ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
+                const SizedBox(width: 10),
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.calendar_today_outlined,
-                      color: Colors.white70,
-                      size: 13,
-                    ),
-                    const SizedBox(width: 5),
                     Text(
-                      formatTanggalPendek(now),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      'Sawitku',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                    Text(
+                      'Manajemen kebun sawit',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Text(
-            '$sapaan, Petani',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 23,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-            ),
-          ),
-          const SizedBox(height: 3),
-          const Text(
-            'Berikut ringkasan kebun Anda hari ini.',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 16),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final periode in PeriodeFilter.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: _PeriodeChip(
-                      label: periode.label,
-                      selected: filter.periode == periode,
-                      onTap: () => ref
-                          .read(dashboardFilterProvider.notifier)
-                          .setPeriode(periode),
-                    ),
+                const Spacer(),
+                GlassSurface(
+                  tone: GlassTone.strong,
+                  blur: true,
+                  borderRadius: AppRadius.pill,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 7,
                   ),
+                  showShadow: false,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.calendar_today_rounded,
+                        color: AppColors.primary,
+                        size: 13.5,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        formatTanggalPendek(now),
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          _FilterBlokButton(
-            blok: blok,
-            selectedId: filter.blokId,
-            onChanged: (id) =>
-                ref.read(dashboardFilterProvider.notifier).setBlok(id),
-          ),
-        ],
+            const SizedBox(height: 18),
+            Text(
+              sapaan,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 25,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+                height: 1.15,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              blokTerpilih == null
+                  ? 'Ringkasan performa seluruh blok • ${filter.periode.label}'
+                  : 'Fokus ${blokTerpilih!.namaBlok} • ${filter.periode.label}',
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 14),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final periode in PeriodeFilter.values)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: _PeriodeChip(
+                        label: periode.label,
+                        selected: filter.periode == periode,
+                        onTap: () => ref
+                            .read(dashboardFilterProvider.notifier)
+                            .setPeriode(periode),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            _FilterBlokButton(
+              blok: blok,
+              selectedId: filter.blokId,
+              onChanged: (id) =>
+                  ref.read(dashboardFilterProvider.notifier).setBlok(id),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -228,26 +238,27 @@ class _PeriodeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.white.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.16),
+    return PressableScale(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryDark : AppColors.glassSurface,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: selected ? AppColors.primaryDark : AppColors.border,
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            color: selected ? AppColors.primaryDark : Colors.white,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: selected ? Colors.white : AppColors.textSecondary,
+            ),
           ),
         ),
       ),
@@ -255,7 +266,7 @@ class _PeriodeChip extends StatelessWidget {
   }
 }
 
-class _FilterBlokButton extends StatelessWidget {
+class _FilterBlokButton extends StatefulWidget {
   const _FilterBlokButton({
     required this.blok,
     required this.selectedId,
@@ -267,53 +278,90 @@ class _FilterBlokButton extends StatelessWidget {
   final ValueChanged<int?> onChanged;
 
   @override
+  State<_FilterBlokButton> createState() => _FilterBlokButtonState();
+}
+
+class _FilterBlokButtonState extends State<_FilterBlokButton> {
+  bool _isOpen = false;
+
+  Future<void> _openPicker() async {
+    if (_isOpen) return;
+    setState(() => _isOpen = true);
+    final result = await showGlassPickerSheet<int?>(
+      context,
+      title: 'Filter Blok Kebun',
+      subtitle: 'Pilih cakupan data dashboard',
+      selectedValue: widget.selectedId,
+      options: [
+        GlassSelectOption<int?>(
+          value: null,
+          label: 'Semua Blok',
+          subtitle: '${widget.blok.length} blok terdaftar',
+          icon: Icons.map_rounded,
+        ),
+        for (final item in widget.blok)
+          GlassSelectOption<int?>(
+            value: item.id,
+            label: item.namaBlok,
+            subtitle:
+                '${formatAngka(item.luasHektar)} ha • '
+                '${formatAngka(item.jumlahPokok)} pokok',
+            icon: Icons.forest_rounded,
+          ),
+      ],
+    );
+    if (!mounted) return;
+    setState(() => _isOpen = false);
+    if (result.selected) {
+      widget.onChanged(result.value);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     BlokKebun? terpilih;
-    for (final item in blok) {
-      if (item.id == selectedId) {
+    for (final item in widget.blok) {
+      if (item.id == widget.selectedId) {
         terpilih = item;
         break;
       }
     }
+    final reduceMotion = AppMotion.reduceMotion(context);
 
-    return PopupMenuButton<int>(
-      tooltip: 'Pilih blok',
-      onSelected: (value) => onChanged(value == -1 ? null : value),
-      itemBuilder: (context) => [
-        const PopupMenuItem(value: -1, child: Text('Semua Blok')),
-        for (final item in blok)
-          PopupMenuItem(value: item.id, child: Text(item.namaBlok)),
-      ],
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.map_outlined, color: Colors.white70, size: 17),
-            const SizedBox(width: 7),
-            Expanded(
-              child: Text(
-                terpilih?.namaBlok ?? 'Semua Blok',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
+    return GlassSurface(
+      tone: GlassTone.strong,
+      blur: true,
+      borderRadius: AppRadius.md,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      showShadow: false,
+      onTap: _openPicker,
+      child: Row(
+        children: [
+          const Icon(Icons.place_rounded, color: AppColors.primary, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              terpilih?.namaBlok ?? 'Semua Blok',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const Icon(
-              Icons.keyboard_arrow_down,
-              color: Colors.white70,
-              size: 19,
+          ),
+          AnimatedRotation(
+            turns: _isOpen ? 0.5 : 0.0,
+            duration: reduceMotion ? Duration.zero : AppMotion.fast,
+            curve: AppMotion.easeOut,
+            child: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.textSecondary,
+              size: 17,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -336,162 +384,185 @@ class _IsiDashboard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (blok.isEmpty) ...[
-          const _OnboardingCard(),
-          const SizedBox(height: 16),
+          const FadeSlideIn(child: _OnboardingCard()),
+          const SizedBox(height: 14),
         ],
-        Row(
-          children: [
-            Expanded(
-              child: _QuickAction(
-                icon: Icons.add_task,
-                label: 'Catat Perawatan',
-                color: AppColors.primary,
-                background: AppColors.primaryLight,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => PerawatanFormScreen(blokAwal: blokTerpilih),
+        FadeSlideIn(
+          delay: AppMotion.staggerStep,
+          child: _RingkasanKinerja(kpi: data.kpi),
+        ),
+        const SizedBox(height: 14),
+        FadeSlideIn(
+          delay: AppMotion.staggerStep * 2,
+          child: Row(
+            children: [
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.eco_rounded,
+                  label: 'Catat Perawatan',
+                  color: AppColors.primary,
+                  onTap: () => Navigator.of(context).push(
+                    SawitkuPageRoute<void>(
+                      builder: (_) =>
+                          PerawatanFormScreen(blokAwal: blokTerpilih),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _QuickAction(
-                icon: Icons.agriculture_outlined,
-                label: 'Catat Panen',
-                color: AppColors.accent,
-                background: AppColors.accentLight,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => PanenFormScreen(blokAwal: blokTerpilih),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.agriculture_rounded,
+                  label: 'Catat Panen',
+                  color: AppColors.accent,
+                  onTap: () => Navigator.of(context).push(
+                    SawitkuPageRoute<void>(
+                      builder: (_) => PanenFormScreen(blokAwal: blokTerpilih),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: 20),
-        const SectionHeader(
-          title: 'Ringkasan Kinerja',
-          subtitle: 'Dihitung dari filter periode dan blok aktif',
-        ),
-        _KpiGrid(kpi: data.kpi),
-        const SizedBox(height: 22),
-        SectionHeader(
-          title: 'Pengingat Jadwal',
-          subtitle: 'Perawatan yang jatuh tempo 7 hari ke depan',
-          action: data.alerts.isEmpty
-              ? null
-              : StatusBadge(
-                  label: '${data.alerts.length}',
-                  color: AppColors.danger,
-                ),
-        ),
-        if (data.alerts.isEmpty)
-          AppCard(
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryLight,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check_circle_outline,
-                    color: AppColors.primary,
-                    size: 21,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: 24),
+        FadeSlideIn(
+          delay: AppMotion.staggerStep * 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionHeader(
+                title: 'Pengingat Jadwal',
+                subtitle: 'Perawatan yang jatuh tempo 7 hari ke depan',
+                action: data.alerts.isEmpty
+                    ? null
+                    : StatusBadge(
+                        label: '${data.alerts.length} perlu aksi',
+                        color: AppColors.danger,
+                      ),
+              ),
+              if (data.alerts.isEmpty)
+                GlassSurface(
+                  tone: GlassTone.tinted,
+                  blur: true,
+                  child: Row(
                     children: [
-                      Text(
-                        'Semua jadwal terkendali',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.glassSurfaceStrong,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                        child: const Icon(
+                          Icons.check_circle_outline_rounded,
+                          color: AppColors.primary,
+                          size: 20,
                         ),
                       ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Tidak ada perawatan yang mendekati jatuh tempo.',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.textSecondary,
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Semua jadwal terkendali',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              'Tidak ada perawatan yang mendekati jatuh tempo.',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-          )
-        else ...[
-          for (final jadwal in data.alerts.take(3))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: JadwalTile(
-                jadwal: jadwal,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => BlokDetailScreen(blokId: jadwal.blok.id),
-                  ),
-                ),
-              ),
-            ),
-          if (data.alerts.length > 3)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                '+${data.alerts.length - 3} jadwal lainnya',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-        ],
-        const SizedBox(height: 22),
-        const SectionHeader(
-          title: 'Tren 6 Bulan',
-          subtitle: 'Perbandingan pengeluaran dan pemasukan panen',
-        ),
-        AppCard(
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  const _LegendaChart(
-                    color: AppColors.primary,
-                    label: 'Pengeluaran',
-                  ),
-                  const SizedBox(width: 16),
-                  const _LegendaChart(
-                    color: AppColors.accent,
-                    label: 'Pemasukan',
-                  ),
-                  const Spacer(),
-                  Text(
-                    formatRupiahCompact(data.nilaiChartTertinggi),
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w600,
+                )
+              else ...[
+                for (final jadwal in data.alerts.take(3))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: JadwalTile(
+                      jadwal: jadwal,
+                      onTap: () => Navigator.of(context).push(
+                        SawitkuPageRoute<void>(
+                          builder: (_) =>
+                              BlokDetailScreen(blokId: jadwal.blok.id),
+                        ),
+                      ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TrenChart(points: data.chart),
+                if (data.alerts.length > 3)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, left: 4),
+                    child: Text(
+                      '+${data.alerts.length - 3} jadwal lainnya',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
             ],
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
+        FadeSlideIn(
+          delay: AppMotion.staggerStep * 4,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionHeader(
+                title: 'Tren 6 Bulan',
+                subtitle: 'Perbandingan pengeluaran dan pemasukan panen',
+              ),
+              GlassSurface(
+                tone: GlassTone.strong,
+                blur: true,
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        const _LegendaChart(
+                          color: AppColors.primary,
+                          label: 'Pengeluaran',
+                        ),
+                        const SizedBox(width: 16),
+                        const _LegendaChart(
+                          color: AppColors.accent,
+                          label: 'Pemasukan',
+                        ),
+                        const Spacer(),
+                        Text(
+                          formatRupiahCompact(data.nilaiChartTertinggi),
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    TrenChart(points: data.chart),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
         const SectionHeader(
           title: 'Aktivitas Terbaru',
           subtitle: 'Catatan perawatan terakhir',
@@ -510,7 +581,7 @@ class _IsiDashboard extends StatelessWidget {
               child: AktivitasTile(aktivitas: aktivitas),
             ),
         if (data.panenTerbaru.isNotEmpty) ...[
-          const SizedBox(height: 22),
+          const SizedBox(height: 24),
           const SectionHeader(
             title: 'Panen Terbaru',
             subtitle: 'Hasil timbangan terakhir',
@@ -526,99 +597,269 @@ class _IsiDashboard extends StatelessWidget {
   }
 }
 
-class _KpiGrid extends StatelessWidget {
-  const _KpiGrid({required this.kpi});
+class _RingkasanKinerja extends StatelessWidget {
+  const _RingkasanKinerja({required this.kpi});
 
   final DashboardKpi kpi;
 
   @override
   Widget build(BuildContext context) {
-    final kartu = [
-      _KpiCard(
-        label: 'Biaya Perawatan',
-        value: formatRupiah(kpi.totalBiayaPerawatan),
-        footer: '${kpi.jumlahAktivitas} aktivitas',
-        icon: Icons.receipt_long_outlined,
-        color: AppColors.primary,
-      ),
-      _KpiCard(
-        label: 'Pendapatan Panen',
-        value: formatRupiah(kpi.totalPendapatan),
-        footer: '${kpi.jumlahPanen} catatan panen',
-        icon: Icons.trending_up,
-        color: AppColors.accent,
-      ),
-      _KpiCard(
-        label: 'Estimasi Profit',
-        value: formatRupiah(kpi.estimasiProfit),
-        footer: 'Setelah semua biaya',
-        icon: Icons.account_balance_wallet_outlined,
-        color: AppColors.primary,
-        highlight: true,
-        valueColor: kpi.estimasiProfit < 0 ? const Color(0xFFFFCDD2) : null,
-      ),
-      _KpiCard(
-        label: 'Total Tonase',
-        value: '${formatAngka(kpi.totalTonase)} ton',
-        footer: 'Berat TBS tercatat',
-        icon: Icons.scale_outlined,
-        color: AppColors.info,
-      ),
-    ];
+    final surplus = kpi.estimasiProfit >= 0;
+    final totalKeluar = kpi.totalBiayaPerawatan + kpi.totalBiayaPanen;
+    final totalArus = kpi.totalPendapatan + totalKeluar;
+    final rasioMasuk = totalArus > 0
+        ? (kpi.totalPendapatan / totalArus).clamp(0.0, 1.0)
+        : 0.5;
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: kartu.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        mainAxisExtent: 118,
-      ),
-      itemBuilder: (context, index) => kartu[index],
+    return Column(
+      children: [
+        GlassSurface(
+          tone: GlassTone.dark,
+          blur: true,
+          borderRadius: AppRadius.xl,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    'ESTIMASI PROFIT BERSIH',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.9,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: surplus
+                          ? Colors.white.withValues(alpha: 0.14)
+                          : const Color(0x40FFCDD2),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.18),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          surplus
+                              ? Icons.trending_up_rounded
+                              : Icons.trending_down_rounded,
+                          size: 12,
+                          color: surplus
+                              ? const Color(0xFFAEE2CE)
+                              : const Color(0xFFFFCDD2),
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          surplus ? 'Surplus' : 'Defisit',
+                          style: TextStyle(
+                            color: surplus
+                                ? const Color(0xFFD5F2E6)
+                                : const Color(0xFFFFCDD2),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: AnimatedMetricText(
+                  value: kpi.estimasiProfit,
+                  formatter: formatRupiah,
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.7,
+                    color: surplus ? Colors.white : const Color(0xFFFFCDD2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: Container(
+                  height: 5,
+                  color: Colors.white.withValues(alpha: 0.16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: AnimatedFractionallySizedBox(
+                      duration: AppMotion.reduceMotion(context)
+                          ? Duration.zero
+                          : AppMotion.slow,
+                      curve: AppMotion.easeOut,
+                      widthFactor: rasioMasuk,
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF9CD8C3),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Divider(color: Colors.white.withValues(alpha: 0.14), height: 1),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: _HeroLedgerItem(
+                      label: 'Pendapatan Panen',
+                      value: kpi.totalPendapatan,
+                      subtext: '${kpi.jumlahPanen} catatan panen',
+                      accent: const Color(0xFFF0BE7C),
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 36,
+                    color: Colors.white.withValues(alpha: 0.14),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _HeroLedgerItem(
+                      label: 'Biaya Perawatan',
+                      value: kpi.totalBiayaPerawatan,
+                      subtext: '${kpi.jumlahAktivitas} aktivitas',
+                      accent: const Color(0xFFBCE4D5),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              flex: 6,
+              child: _SupportingMetricCard(
+                icon: Icons.scale_rounded,
+                label: 'Total Tonase TBS',
+                value: kpi.totalTonase,
+                formatter: (v) => '${formatAngka(v)} ton',
+                footer: 'Berat TBS tercatat',
+                color: AppColors.info,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 5,
+              child: _SupportingMetricCard(
+                icon: Icons.receipt_long_rounded,
+                label: 'Biaya Panen',
+                value: kpi.totalBiayaPanen,
+                formatter: formatRupiahCompact,
+                footer: 'Upah & langsir',
+                color: AppColors.accent,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-class _KpiCard extends StatelessWidget {
-  const _KpiCard({
+class _HeroLedgerItem extends StatelessWidget {
+  const _HeroLedgerItem({
     required this.label,
     required this.value,
-    required this.footer,
-    required this.icon,
-    required this.color,
-    this.highlight = false,
-    this.valueColor,
+    required this.subtext,
+    required this.accent,
   });
 
   final String label;
-  final String value;
-  final String footer;
-  final IconData icon;
-  final Color color;
-  final bool highlight;
-  final Color? valueColor;
+  final double value;
+  final String subtext;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    final teksUtama = highlight ? Colors.white : AppColors.textPrimary;
-    final teksKecil = highlight ? Colors.white70 : AppColors.textSecondary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 3),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: AnimatedMetricText(
+            value: value,
+            formatter: formatRupiah,
+            style: TextStyle(
+              color: accent,
+              fontSize: 15.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          subtext,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Colors.white60,
+            fontSize: 10,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
-    return Container(
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: highlight ? null : AppColors.card,
-        gradient: highlight
-            ? const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryDark],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : null,
-        borderRadius: BorderRadius.circular(16),
-        border: highlight ? null : Border.all(color: AppColors.border),
-      ),
+class _SupportingMetricCard extends StatelessWidget {
+  const _SupportingMetricCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.formatter,
+    required this.footer,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final double value;
+  final String Function(double) formatter;
+  final String footer;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassSurface(
+      tone: GlassTone.strong,
+      blur: true,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -628,43 +869,38 @@ class _KpiCard extends StatelessWidget {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: highlight
-                      ? Colors.white.withValues(alpha: 0.16)
-                      : color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: Icon(
-                  icon,
-                  size: 16,
-                  color: highlight ? Colors.white : color,
-                ),
+                child: Icon(icon, size: 15, color: color),
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   label,
-                  maxLines: 2,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    height: 1.15,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: teksKecil,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
             ],
           ),
-          const Spacer(),
+          const SizedBox(height: 12),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: 20,
+            child: AnimatedMetricText(
+              value: value,
+              formatter: formatter,
+              style: const TextStyle(
+                fontSize: 19,
                 fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-                color: valueColor ?? teksUtama,
+                letterSpacing: -0.35,
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -673,10 +909,10 @@ class _KpiCard extends StatelessWidget {
             footer,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10,
+            style: const TextStyle(
+              fontSize: 10.5,
+              color: AppColors.textTertiary,
               fontWeight: FontWeight.w500,
-              color: teksKecil,
             ),
           ),
         ],
@@ -700,14 +936,14 @@ class _LegendaChart extends StatelessWidget {
           height: 9,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(3),
           ),
         ),
-        const SizedBox(width: 5),
+        const SizedBox(width: 6),
         Text(
           label,
           style: const TextStyle(
-            fontSize: 10.5,
+            fontSize: 11,
             color: AppColors.textSecondary,
             fontWeight: FontWeight.w600,
           ),
@@ -722,44 +958,51 @@ class _QuickAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.color,
-    required this.background,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
   final Color color;
-  final Color background;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          height: 54,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              Icon(icon, color: color, size: 21),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
+    return GlassSurface(
+      tone: GlassTone.strong,
+      borderRadius: AppRadius.md,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(icon, color: color, size: 17),
           ),
-        ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          Icon(
+            Icons.north_east_rounded,
+            size: 15,
+            color: color.withValues(alpha: 0.85),
+          ),
+        ],
       ),
     );
   }
@@ -770,26 +1013,23 @@ class _OnboardingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.accentLight,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.28)),
-      ),
+    return GlassSurface(
+      tone: GlassTone.warm,
+      blur: true,
+      borderRadius: AppRadius.lg,
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.accent.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: const Icon(
-              Icons.landscape_outlined,
+              Icons.forest_rounded,
               color: AppColors.accent,
-              size: 23,
+              size: 21,
             ),
           ),
           const SizedBox(width: 12),
@@ -815,14 +1055,14 @@ class _OnboardingCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           IconButton.filled(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const BlokFormScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(SawitkuPageRoute<void>(builder: (_) => const BlokFormScreen())),
             style: IconButton.styleFrom(
               backgroundColor: AppColors.accent,
               foregroundColor: Colors.white,
             ),
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_rounded, size: 19),
           ),
         ],
       ),

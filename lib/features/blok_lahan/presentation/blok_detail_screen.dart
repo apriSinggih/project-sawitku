@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/models/domain_models.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/glass_widgets.dart';
 import '../../panen/presentation/panen_form_screen.dart';
 import '../../panen/providers/panen_providers.dart';
 import '../../panen/widgets/panen_tile.dart';
@@ -28,201 +30,222 @@ class BlokDetailScreen extends ConsumerWidget {
     return blokAsync.when(
       data: (blok) {
         if (blok == null) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Blok Lahan')),
-            body: const EmptyState(
-              icon: Icons.search_off,
-              title: 'Blok tidak ditemukan',
-              message: 'Blok ini mungkin sudah dihapus.',
+          return const EucalyptusBackdrop(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              appBar: GlassAppBar(title: 'Blok Lahan'),
+              body: EmptyState(
+                icon: Icons.search_off_rounded,
+                title: 'Blok tidak ditemukan',
+                message: 'Blok ini mungkin sudah dihapus.',
+              ),
             ),
           );
         }
 
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(blok.namaBlok),
-            actions: [
-              IconButton(
-                tooltip: 'Edit blok',
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => BlokFormScreen(blok: blok),
+        return EucalyptusBackdrop(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: GlassAppBar(
+              title: blok.namaBlok,
+              subtitle: 'Detail blok & riwayat aktivitas',
+              actions: [
+                IconButton(
+                  tooltip: 'Edit blok',
+                  onPressed: () => Navigator.of(context).push(
+                    SawitkuPageRoute<void>(
+                      builder: (_) => BlokFormScreen(blok: blok),
+                    ),
+                  ),
+                  icon: const Icon(Icons.edit_rounded, size: 19),
+                ),
+                IconButton(
+                  tooltip: 'Hapus blok',
+                  onPressed: () => _hapus(context, ref, blok),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 19,
+                    color: AppColors.danger,
                   ),
                 ),
-                icon: const Icon(Icons.edit_outlined),
-              ),
-              IconButton(
-                tooltip: 'Hapus blok',
-                onPressed: () => _hapus(context, ref, blok),
-                icon: const Icon(Icons.delete_outline),
-              ),
-              const SizedBox(width: 4),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-            children: [
-              _HeaderBlok(blok: blok),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => PerawatanFormScreen(blokAwal: blok),
+                const SizedBox(width: 4),
+              ],
+            ),
+            body: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
+              children: [
+                FadeSlideIn(child: _HeaderBlok(blok: blok)),
+                const SizedBox(height: 14),
+                FadeSlideIn(
+                  delay: AppMotion.staggerStep,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            SawitkuPageRoute<void>(
+                              builder: (_) =>
+                                  PerawatanFormScreen(blokAwal: blok),
+                            ),
+                          ),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(50),
+                            backgroundColor: AppColors.primary,
+                          ),
+                          icon: const Icon(Icons.eco_rounded, size: 18),
+                          label: const Text('Catat Perawatan'),
                         ),
                       ),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
-                        backgroundColor: AppColors.primary,
-                      ),
-                      icon: const Icon(Icons.add_task, size: 19),
-                      label: const Text('Catat Perawatan'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => PanenFormScreen(blokAwal: blok),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            SawitkuPageRoute<void>(
+                              builder: (_) => PanenFormScreen(blokAwal: blok),
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(50),
+                          ),
+                          icon: const Icon(Icons.agriculture_rounded, size: 18),
+                          label: const Text('Catat Panen'),
                         ),
                       ),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
-                      ),
-                      icon: const Icon(Icons.agriculture_outlined, size: 19),
-                      label: const Text('Catat Panen'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                const SectionHeader(
+                  title: 'Jadwal Rotasi',
+                  subtitle: 'Perawatan berikutnya untuk blok ini',
+                ),
+                ref
+                    .watch(jadwalUntukBlokProvider(blokId))
+                    .when(
+                      data: (jadwal) {
+                        if (jadwal.isEmpty) {
+                          return const AppCard(
+                            child: Text(
+                              'Belum ada jadwal. Jadwal otomatis dibuat saat '
+                              'mencatat perawatan dengan opsi "Perbarui jadwal '
+                              'rotasi berikutnya".',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                height: 1.45,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          );
+                        }
+                        return Column(
+                          children: [
+                            for (final item in jadwal)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: JadwalTile(
+                                  jadwal: item,
+                                  tampilkanBlok: false,
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                      loading: () => const _Loading(),
+                      error: (error, _) => _Error(text: '$error'),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 22),
-              const SectionHeader(
-                title: 'Jadwal Rotasi',
-                subtitle: 'Perawatan berikutnya untuk blok ini',
-              ),
-              ref
-                  .watch(jadwalUntukBlokProvider(blokId))
-                  .when(
-                    data: (jadwal) {
-                      if (jadwal.isEmpty) {
-                        return const AppCard(
-                          child: Text(
-                            'Belum ada jadwal. Jadwal otomatis dibuat saat '
-                            'mencatat perawatan dengan opsi "Perbarui jadwal '
-                            'rotasi berikutnya".',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              height: 1.45,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        );
-                      }
-                      return Column(
-                        children: [
-                          for (final item in jadwal)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: JadwalTile(
-                                jadwal: item,
-                                tampilkanBlok: false,
+                const SizedBox(height: 22),
+                const SectionHeader(
+                  title: 'Riwayat Perawatan',
+                  subtitle: 'Aktivitas yang pernah dicatat',
+                ),
+                ref
+                    .watch(aktivitasUntukBlokProvider(blokId))
+                    .when(
+                      data: (aktivitas) {
+                        if (aktivitas.isEmpty) {
+                          return const AppCard(
+                            child: Text(
+                              'Belum ada aktivitas perawatan pada blok ini.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textSecondary,
                               ),
                             ),
-                        ],
-                      );
-                    },
-                    loading: () => const _Loading(),
-                    error: (error, _) => _Error(text: '$error'),
-                  ),
-              const SizedBox(height: 22),
-              const SectionHeader(
-                title: 'Riwayat Perawatan',
-                subtitle: 'Aktivitas yang pernah dicatat',
-              ),
-              ref
-                  .watch(aktivitasUntukBlokProvider(blokId))
-                  .when(
-                    data: (aktivitas) {
-                      if (aktivitas.isEmpty) {
-                        return const AppCard(
-                          child: Text(
-                            'Belum ada aktivitas perawatan pada blok ini.',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
+                          );
+                        }
+                        return Column(
+                          children: [
+                            for (final item in aktivitas)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: AktivitasTile(
+                                  aktivitas: item,
+                                  tampilkanBlok: false,
+                                ),
+                              ),
+                          ],
                         );
-                      }
-                      return Column(
-                        children: [
-                          for (final item in aktivitas)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: AktivitasTile(
-                                aktivitas: item,
-                                tampilkanBlok: false,
+                      },
+                      loading: () => const _Loading(),
+                      error: (error, _) => _Error(text: '$error'),
+                    ),
+                const SizedBox(height: 22),
+                const SectionHeader(
+                  title: 'Riwayat Panen',
+                  subtitle: 'Hasil panen dari blok ini',
+                ),
+                ref
+                    .watch(panenUntukBlokProvider(blokId))
+                    .when(
+                      data: (panen) {
+                        if (panen.isEmpty) {
+                          return const AppCard(
+                            child: Text(
+                              'Belum ada catatan panen pada blok ini.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textSecondary,
                               ),
                             ),
-                        ],
-                      );
-                    },
-                    loading: () => const _Loading(),
-                    error: (error, _) => _Error(text: '$error'),
-                  ),
-              const SizedBox(height: 22),
-              const SectionHeader(
-                title: 'Riwayat Panen',
-                subtitle: 'Hasil panen dari blok ini',
-              ),
-              ref
-                  .watch(panenUntukBlokProvider(blokId))
-                  .when(
-                    data: (panen) {
-                      if (panen.isEmpty) {
-                        return const AppCard(
-                          child: Text(
-                            'Belum ada catatan panen pada blok ini.',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        );
-                      }
-                      return Column(
-                        children: [
-                          for (final item in panen)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: PanenTile(
-                                panen: item,
-                                tampilkanBlok: false,
+                          );
+                        }
+                        return Column(
+                          children: [
+                            for (final item in panen)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: PanenTile(
+                                  panen: item,
+                                  tampilkanBlok: false,
+                                ),
                               ),
-                            ),
-                        ],
-                      );
-                    },
-                    loading: () => const _Loading(),
-                    error: (error, _) => _Error(text: '$error'),
-                  ),
-            ],
+                          ],
+                        );
+                      },
+                      loading: () => const _Loading(),
+                      error: (error, _) => _Error(text: '$error'),
+                    ),
+              ],
+            ),
           ),
         );
       },
-      loading: () => Scaffold(
-        appBar: AppBar(title: const Text('Blok Lahan')),
-        body: const Center(child: CircularProgressIndicator()),
+      loading: () => const EucalyptusBackdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: GlassAppBar(title: 'Blok Lahan'),
+          body: Center(child: CircularProgressIndicator()),
+        ),
       ),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(title: const Text('Blok Lahan')),
-        body: EmptyState(
-          icon: Icons.error_outline,
-          title: 'Gagal memuat blok',
-          message: '$error',
+      error: (error, _) => EucalyptusBackdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: const GlassAppBar(title: 'Blok Lahan'),
+          body: EmptyState(
+            icon: Icons.error_outline_rounded,
+            title: 'Gagal memuat blok',
+            message: '$error',
+          ),
         ),
       ),
     );
@@ -255,26 +278,27 @@ class _HeaderBlok extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryDark],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return GlassSurface(
+      tone: GlassTone.dark,
+      blur: true,
+      borderRadius: AppRadius.xl,
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.18),
+                  ),
                 ),
                 child: Text(
                   'Tanam ${blok.tahunTanam}',
@@ -287,13 +311,13 @@ class _HeaderBlok extends StatelessWidget {
               ),
               const Spacer(),
               const Icon(
-                Icons.landscape_outlined,
-                color: Colors.white70,
-                size: 22,
+                Icons.forest_rounded,
+                color: Color(0xFFBCE4D5),
+                size: 21,
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Text(
             blok.namaBlok,
             style: const TextStyle(
@@ -314,29 +338,45 @@ class _HeaderBlok extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: _HeaderStat(
-                  label: 'Luas',
-                  value: '${formatAngka(blok.luasHektar)} ha',
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _HeaderStat(
+                    label: 'Luas',
+                    value: '${formatAngka(blok.luasHektar)} ha',
+                  ),
                 ),
-              ),
-              Container(width: 1, height: 34, color: Colors.white24),
-              Expanded(
-                child: _HeaderStat(
-                  label: 'Jumlah pokok',
-                  value: formatAngka(blok.jumlahPokok),
+                Container(
+                  width: 1,
+                  height: 30,
+                  color: Colors.white.withValues(alpha: 0.16),
                 ),
-              ),
-              Container(width: 1, height: 34, color: Colors.white24),
-              Expanded(
-                child: _HeaderStat(
-                  label: 'Umur',
-                  value: '${blok.umurTanaman} th',
+                Expanded(
+                  child: _HeaderStat(
+                    label: 'Jumlah pokok',
+                    value: formatAngka(blok.jumlahPokok),
+                  ),
                 ),
-              ),
-            ],
+                Container(
+                  width: 1,
+                  height: 30,
+                  color: Colors.white.withValues(alpha: 0.16),
+                ),
+                Expanded(
+                  child: _HeaderStat(
+                    label: 'Umur',
+                    value: '${blok.umurTanaman} th',
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -359,8 +399,9 @@ class _HeaderStat extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 16,
+            fontSize: 15.5,
             fontWeight: FontWeight.w800,
+            fontFeatures: [FontFeature.tabularFigures()],
           ),
         ),
         const SizedBox(height: 2),
@@ -399,7 +440,7 @@ class _Error extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       child: Text(
-        'Gagal memuat data: $text',
+        text,
         style: const TextStyle(fontSize: 12.5, color: AppColors.danger),
       ),
     );

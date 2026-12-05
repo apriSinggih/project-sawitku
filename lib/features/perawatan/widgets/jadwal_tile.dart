@@ -47,13 +47,22 @@ class JadwalTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 3,
+            height: 36,
+            decoration: BoxDecoration(
+              color: warna,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: kategori.warnaLatar,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Icon(kategori.icon, color: kategori.warna, size: 21),
+            child: Icon(kategori.icon, color: kategori.warna, size: 19),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -94,7 +103,7 @@ class JadwalTile extends StatelessWidget {
                 formatTanggalPendek(jadwal.tanggalBerikutnya),
                 style: const TextStyle(
                   fontSize: 10.5,
-                  color: AppColors.textSecondary,
+                  color: AppColors.textTertiary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
