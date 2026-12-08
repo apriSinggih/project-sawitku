@@ -440,3 +440,47 @@ class RotasiPanenItem {
   double get biayaTransportPerKg =>
       totalBeratNett2Kg > 0 ? biayaTransport / totalBeratNett2Kg : 0;
 }
+
+/// Catatan bebas / memo lapangan cepat.
+class CatatanItem {
+  const CatatanItem({
+    required this.id,
+    required this.judul,
+    required this.isi,
+    this.blokId,
+    this.blok,
+    required this.disematkan,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final int id;
+  final String judul;
+  final String isi;
+  final int? blokId;
+  final BlokKebun? blok;
+  final bool disematkan;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  factory CatatanItem.fromRingkas(CatatanRingkas row) {
+    return CatatanItem(
+      id: row.catatan.id,
+      judul: row.catatan.judul,
+      isi: row.catatan.isi,
+      blokId: row.catatan.blokId,
+      blok: row.blok == null ? null : BlokKebun.fromRow(row.blok!),
+      disematkan: row.catatan.disematkan,
+      createdAt: row.catatan.createdAt,
+      updatedAt: row.catatan.updatedAt,
+    );
+  }
+
+  bool get punyaJudul => judul.trim().isNotEmpty;
+
+  String get judulTampil {
+    if (punyaJudul) return judul.trim();
+    final firstLine = isi.trim().split('\n').first.trim();
+    return firstLine.isEmpty ? 'Tanpa judul' : firstLine;
+  }
+}

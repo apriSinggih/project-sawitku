@@ -10,6 +10,7 @@ import '../../../core/widgets/glass_dropdown.dart';
 import '../../../core/widgets/glass_widgets.dart';
 import '../../blok_lahan/presentation/blok_form_screen.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
+import '../../catatan/presentation/catatan_form_screen.dart';
 import '../../panen/presentation/panen_form_screen.dart';
 import '../../panen/widgets/panen_tile.dart';
 import '../../perawatan/presentation/perawatan_form_screen.dart';
@@ -138,6 +139,34 @@ class _HeaderDashboard extends ConsumerWidget {
                   ],
                 ),
                 const Spacer(),
+                Tooltip(
+                  message: 'Catatan cepat',
+                  child: Semantics(
+                    button: true,
+                    label: 'Catatan cepat',
+                    child: GlassSurface(
+                      tone: GlassTone.strong,
+                      blur: true,
+                      borderRadius: AppRadius.pill,
+                      padding: const EdgeInsets.all(7),
+                      showShadow: false,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          SawitkuPageRoute<void>(
+                            builder: (_) =>
+                                CatatanFormScreen(blokAwal: blokTerpilih),
+                          ),
+                        );
+                      },
+                      child: const Icon(
+                        Icons.edit_note_rounded,
+                        color: AppColors.primary,
+                        size: 17,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 GlassSurface(
                   tone: GlassTone.strong,
                   blur: true,

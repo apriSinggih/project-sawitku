@@ -10,6 +10,7 @@ import 'core/theme/app_motion.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/glass_widgets.dart';
 import 'features/blok_lahan/presentation/blok_lahan_screen.dart';
+import 'features/catatan/presentation/catatan_screen.dart';
 import 'features/dashboard/presentation/dashboard_screen.dart';
 import 'features/panen/presentation/panen_screen.dart';
 import 'features/perawatan/presentation/perawatan_screen.dart';
@@ -56,6 +57,7 @@ class _SawitkuShellState extends State<SawitkuShell> {
     PerawatanScreen(),
     PanenScreen(),
     BlokLahanScreen(),
+    CatatanScreen(),
   ];
 
   static const _items = <_DockNavItem>[
@@ -63,6 +65,7 @@ class _SawitkuShellState extends State<SawitkuShell> {
     _DockNavItem(icon: Icons.eco_rounded, label: 'Perawatan'),
     _DockNavItem(icon: Icons.agriculture_rounded, label: 'Panen'),
     _DockNavItem(icon: Icons.map_rounded, label: 'Blok Lahan'),
+    _DockNavItem(icon: Icons.sticky_note_2_rounded, label: 'Catatan'),
   ];
 
   @override

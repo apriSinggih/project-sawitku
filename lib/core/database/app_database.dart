@@ -102,6 +102,22 @@ class PanenBlok extends Table {
   Set<Column<Object>> get primaryKey => {panenId, blokId};
 }
 
+/// Catatan bebas / memo lapangan cepat.
+@DataClassName('CatatanBebasData')
+class CatatanBebas extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get judul => text().withDefault(const Constant(''))();
+  TextColumn get isi => text()();
+  IntColumn get blokId => integer().nullable().references(
+    BlokLahan,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  BoolColumn get disematkan => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 @DriftAccessor(tables: [BlokLahan, LogPanen, PanenBlok])
 class BlokLahanDao extends DatabaseAccessor<AppDatabase>
     with _$BlokLahanDaoMixin {
@@ -663,6 +679,46 @@ class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
       (delete(logPanen)..where((row) => row.id.equals(id))).go();
 }
 
+@DriftAccessor(tables: [CatatanBebas, BlokLahan])
+class CatatanDao extends DatabaseAccessor<AppDatabase> with _$CatatanDaoMixin {
+  CatatanDao(super.db);
+
+  Stream<List<CatatanRingkas>> watchAll() {
+    final query = select(catatanBebas).join([
+      leftOuterJoin(blokLahan, blokLahan.id.equalsExp(catatanBebas.blokId)),
+    ]);
+    query.orderBy([
+      OrderingTerm.desc(catatanBebas.disematkan),
+      OrderingTerm.desc(catatanBebas.updatedAt),
+      OrderingTerm.desc(catatanBebas.id),
+    ]);
+    return query.watch().map(
+      (rows) => rows
+          .map(
+            (row) => (
+              catatan: row.readTable(catatanBebas),
+              blok: row.readTableOrNull(blokLahan),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Future<int> insertCatatan(CatatanBebasCompanion data) =>
+      into(catatanBebas).insert(data);
+
+  Future<bool> updateCatatan(CatatanBebasData data) =>
+      update(catatanBebas).replace(data);
+
+  Future<void> toggleSematkan(int id, bool disematkan) =>
+      (update(catatanBebas)..where((row) => row.id.equals(id))).write(
+        CatatanBebasCompanion(disematkan: Value(disematkan)),
+      );
+
+  Future<int> deleteCatatan(int id) =>
+      (delete(catatanBebas)..where((row) => row.id.equals(id))).go();
+}
+
 @DriftDatabase(
   tables: [
     BlokLahan,
@@ -673,8 +729,9 @@ class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
     LogPanen,
     PotonganPanen,
     PanenBlok,
+    CatatanBebas,
   ],
-  daos: [BlokLahanDao, PerawatanDao, PanenDao],
+  daos: [BlokLahanDao, PerawatanDao, PanenDao, CatatanDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
@@ -683,7 +740,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -708,6 +765,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) {
         await migrator.addColumn(logPanen, logPanen.biayaPanenPerKg);
+      }
+      if (from < 7) {
+        await migrator.createTable(catatanBebas);
       }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
@@ -743,3 +803,6 @@ typedef PanenRingkas = ({
 
 /// Baris jadwal rotasi beserta data bloknya (hasil join).
 typedef JadwalRingkas = ({JadwalRotasiData jadwal, BlokLahanData blok});
+
+/// Baris catatan bebas beserta blok opsionalnya (hasil join).
+typedef CatatanRingkas = ({CatatanBebasData catatan, BlokLahanData? blok});

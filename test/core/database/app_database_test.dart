@@ -529,4 +529,65 @@ void main() {
       expect(afterDelete.every((row) => row.rotasi == null), isTrue);
     },
   );
+
+  test(
+    'catatanDao supports insert, update, pin ordering, delete, and block setNull',
+    () async {
+      final blokId = await database.blokLahanDao.insertBlok(
+        BlokLahanCompanion.insert(
+          namaBlok: 'Blok Memo',
+          luasHektar: 2,
+          jumlahPokok: 200,
+          tahunTanam: 2020,
+        ),
+      );
+
+      final id1 = await database.catatanDao.insertCatatan(
+        CatatanBebasCompanion.insert(
+          judul: const Value('Catatan Pertama'),
+          isi: 'Stok pupuk NPK menipis',
+          blokId: Value(blokId),
+          createdAt: Value(DateTime(2026, 12, 1)),
+          updatedAt: Value(DateTime(2026, 12, 1)),
+        ),
+      );
+      final id2 = await database.catatanDao.insertCatatan(
+        CatatanBebasCompanion.insert(
+          judul: const Value('Catatan Kedua'),
+          isi: 'Kontak sopir truk: Pak Budi',
+          createdAt: Value(DateTime(2026, 12, 2)),
+          updatedAt: Value(DateTime(2026, 12, 2)),
+        ),
+      );
+
+      var list = await database.catatanDao.watchAll().first;
+      expect(list.map((e) => e.catatan.id), [id2, id1]);
+
+      await database.catatanDao.toggleSematkan(id1, true);
+      list = await database.catatanDao.watchAll().first;
+      expect(list.map((e) => e.catatan.id), [id1, id2]);
+      expect(list.first.blok?.namaBlok, 'Blok Memo');
+
+      final row1 = list.first.catatan;
+      await database.catatanDao.updateCatatan(
+        row1.copyWith(
+          judul: 'Catatan Pertama (Revisi)',
+          isi: 'Pupuk sudah dipesan',
+          updatedAt: DateTime(2026, 12, 3),
+        ),
+      );
+
+      await database.blokLahanDao.deleteBlok(blokId);
+      list = await database.catatanDao.watchAll().first;
+      expect(list, hasLength(2));
+      final updatedRow1 = list.firstWhere((e) => e.catatan.id == id1);
+      expect(updatedRow1.catatan.judul, 'Catatan Pertama (Revisi)');
+      expect(updatedRow1.catatan.blokId, isNull);
+      expect(updatedRow1.blok, isNull);
+
+      await database.catatanDao.deleteCatatan(id1);
+      await database.catatanDao.deleteCatatan(id2);
+      expect(await database.catatanDao.watchAll().first, isEmpty);
+    },
+  );
 }

@@ -559,4 +559,73 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
+
+  testWidgets('CRUD catatan bebas di tab Catatan', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const SawitkuApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Catatan cepat'), findsOneWidget);
+
+    await tester.tap(find.text('Catatan').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada catatan'), findsOneWidget);
+
+    // Tambah catatan baru
+    await tester.tap(find.text('Tulis Catatan').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Simpan Catatan'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Judul (opsional)'),
+      'Cek Parit',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Isi catatan'),
+      'Parit blok A perlu dibersihkan besok',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Simpan Catatan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cek Parit'), findsOneWidget);
+    expect(find.text('Parit blok A perlu dibersihkan besok'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Sematkan catatan
+    await tester.tap(find.byTooltip('Sematkan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Disematkan'), findsOneWidget);
+
+    // Edit catatan
+    await tester.tap(find.text('Cek Parit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Catatan'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Judul (opsional)'),
+      'Cek Parit Selesai',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cek Parit Selesai'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Hapus catatan
+    await tester.tap(find.byTooltip('Hapus catatan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada catatan'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
 }

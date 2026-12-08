@@ -76,6 +76,21 @@ class PanenDaoManager {
       $$PanenBlokTableTableManager(_db.attachedDatabase, _db.panenBlok);
 }
 
+mixin _$CatatanDaoMixin on DatabaseAccessor<AppDatabase> {
+  $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
+  $CatatanBebasTable get catatanBebas => attachedDatabase.catatanBebas;
+  CatatanDaoManager get managers => CatatanDaoManager(this);
+}
+
+class CatatanDaoManager {
+  final _$CatatanDaoMixin _db;
+  CatatanDaoManager(this._db);
+  $$BlokLahanTableTableManager get blokLahan =>
+      $$BlokLahanTableTableManager(_db.attachedDatabase, _db.blokLahan);
+  $$CatatanBebasTableTableManager get catatanBebas =>
+      $$CatatanBebasTableTableManager(_db.attachedDatabase, _db.catatanBebas);
+}
+
 class $BlokLahanTable extends BlokLahan
     with TableInfo<$BlokLahanTable, BlokLahanData> {
   @override
@@ -3472,6 +3487,449 @@ class PanenBlokCompanion extends UpdateCompanion<PanenBlokData> {
   }
 }
 
+class $CatatanBebasTable extends CatatanBebas
+    with TableInfo<$CatatanBebasTable, CatatanBebasData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CatatanBebasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _judulMeta = const VerificationMeta('judul');
+  @override
+  late final GeneratedColumn<String> judul = GeneratedColumn<String>(
+    'judul',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _isiMeta = const VerificationMeta('isi');
+  @override
+  late final GeneratedColumn<String> isi = GeneratedColumn<String>(
+    'isi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _blokIdMeta = const VerificationMeta('blokId');
+  @override
+  late final GeneratedColumn<int> blokId = GeneratedColumn<int>(
+    'blok_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES blok_lahan (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _disematkanMeta = const VerificationMeta(
+    'disematkan',
+  );
+  @override
+  late final GeneratedColumn<bool> disematkan = GeneratedColumn<bool>(
+    'disematkan',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("disematkan" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    judul,
+    isi,
+    blokId,
+    disematkan,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'catatan_bebas';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CatatanBebasData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('judul')) {
+      context.handle(
+        _judulMeta,
+        judul.isAcceptableOrUnknown(data['judul']!, _judulMeta),
+      );
+    }
+    if (data.containsKey('isi')) {
+      context.handle(
+        _isiMeta,
+        isi.isAcceptableOrUnknown(data['isi']!, _isiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isiMeta);
+    }
+    if (data.containsKey('blok_id')) {
+      context.handle(
+        _blokIdMeta,
+        blokId.isAcceptableOrUnknown(data['blok_id']!, _blokIdMeta),
+      );
+    }
+    if (data.containsKey('disematkan')) {
+      context.handle(
+        _disematkanMeta,
+        disematkan.isAcceptableOrUnknown(data['disematkan']!, _disematkanMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CatatanBebasData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CatatanBebasData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      judul: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}judul'],
+      )!,
+      isi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}isi'],
+      )!,
+      blokId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}blok_id'],
+      ),
+      disematkan: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}disematkan'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CatatanBebasTable createAlias(String alias) {
+    return $CatatanBebasTable(attachedDatabase, alias);
+  }
+}
+
+class CatatanBebasData extends DataClass
+    implements Insertable<CatatanBebasData> {
+  final int id;
+  final String judul;
+  final String isi;
+  final int? blokId;
+  final bool disematkan;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const CatatanBebasData({
+    required this.id,
+    required this.judul,
+    required this.isi,
+    this.blokId,
+    required this.disematkan,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['judul'] = Variable<String>(judul);
+    map['isi'] = Variable<String>(isi);
+    if (!nullToAbsent || blokId != null) {
+      map['blok_id'] = Variable<int>(blokId);
+    }
+    map['disematkan'] = Variable<bool>(disematkan);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  CatatanBebasCompanion toCompanion(bool nullToAbsent) {
+    return CatatanBebasCompanion(
+      id: Value(id),
+      judul: Value(judul),
+      isi: Value(isi),
+      blokId: blokId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(blokId),
+      disematkan: Value(disematkan),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CatatanBebasData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CatatanBebasData(
+      id: serializer.fromJson<int>(json['id']),
+      judul: serializer.fromJson<String>(json['judul']),
+      isi: serializer.fromJson<String>(json['isi']),
+      blokId: serializer.fromJson<int?>(json['blokId']),
+      disematkan: serializer.fromJson<bool>(json['disematkan']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'judul': serializer.toJson<String>(judul),
+      'isi': serializer.toJson<String>(isi),
+      'blokId': serializer.toJson<int?>(blokId),
+      'disematkan': serializer.toJson<bool>(disematkan),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  CatatanBebasData copyWith({
+    int? id,
+    String? judul,
+    String? isi,
+    Value<int?> blokId = const Value.absent(),
+    bool? disematkan,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => CatatanBebasData(
+    id: id ?? this.id,
+    judul: judul ?? this.judul,
+    isi: isi ?? this.isi,
+    blokId: blokId.present ? blokId.value : this.blokId,
+    disematkan: disematkan ?? this.disematkan,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CatatanBebasData copyWithCompanion(CatatanBebasCompanion data) {
+    return CatatanBebasData(
+      id: data.id.present ? data.id.value : this.id,
+      judul: data.judul.present ? data.judul.value : this.judul,
+      isi: data.isi.present ? data.isi.value : this.isi,
+      blokId: data.blokId.present ? data.blokId.value : this.blokId,
+      disematkan: data.disematkan.present
+          ? data.disematkan.value
+          : this.disematkan,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatatanBebasData(')
+          ..write('id: $id, ')
+          ..write('judul: $judul, ')
+          ..write('isi: $isi, ')
+          ..write('blokId: $blokId, ')
+          ..write('disematkan: $disematkan, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, judul, isi, blokId, disematkan, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CatatanBebasData &&
+          other.id == this.id &&
+          other.judul == this.judul &&
+          other.isi == this.isi &&
+          other.blokId == this.blokId &&
+          other.disematkan == this.disematkan &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CatatanBebasCompanion extends UpdateCompanion<CatatanBebasData> {
+  final Value<int> id;
+  final Value<String> judul;
+  final Value<String> isi;
+  final Value<int?> blokId;
+  final Value<bool> disematkan;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const CatatanBebasCompanion({
+    this.id = const Value.absent(),
+    this.judul = const Value.absent(),
+    this.isi = const Value.absent(),
+    this.blokId = const Value.absent(),
+    this.disematkan = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  CatatanBebasCompanion.insert({
+    this.id = const Value.absent(),
+    this.judul = const Value.absent(),
+    required String isi,
+    this.blokId = const Value.absent(),
+    this.disematkan = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : isi = Value(isi);
+  static Insertable<CatatanBebasData> custom({
+    Expression<int>? id,
+    Expression<String>? judul,
+    Expression<String>? isi,
+    Expression<int>? blokId,
+    Expression<bool>? disematkan,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (judul != null) 'judul': judul,
+      if (isi != null) 'isi': isi,
+      if (blokId != null) 'blok_id': blokId,
+      if (disematkan != null) 'disematkan': disematkan,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  CatatanBebasCompanion copyWith({
+    Value<int>? id,
+    Value<String>? judul,
+    Value<String>? isi,
+    Value<int?>? blokId,
+    Value<bool>? disematkan,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return CatatanBebasCompanion(
+      id: id ?? this.id,
+      judul: judul ?? this.judul,
+      isi: isi ?? this.isi,
+      blokId: blokId ?? this.blokId,
+      disematkan: disematkan ?? this.disematkan,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (judul.present) {
+      map['judul'] = Variable<String>(judul.value);
+    }
+    if (isi.present) {
+      map['isi'] = Variable<String>(isi.value);
+    }
+    if (blokId.present) {
+      map['blok_id'] = Variable<int>(blokId.value);
+    }
+    if (disematkan.present) {
+      map['disematkan'] = Variable<bool>(disematkan.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatatanBebasCompanion(')
+          ..write('id: $id, ')
+          ..write('judul: $judul, ')
+          ..write('isi: $isi, ')
+          ..write('blokId: $blokId, ')
+          ..write('disematkan: $disematkan, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3484,9 +3942,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LogPanenTable logPanen = $LogPanenTable(this);
   late final $PotonganPanenTable potonganPanen = $PotonganPanenTable(this);
   late final $PanenBlokTable panenBlok = $PanenBlokTable(this);
+  late final $CatatanBebasTable catatanBebas = $CatatanBebasTable(this);
   late final BlokLahanDao blokLahanDao = BlokLahanDao(this as AppDatabase);
   late final PerawatanDao perawatanDao = PerawatanDao(this as AppDatabase);
   late final PanenDao panenDao = PanenDao(this as AppDatabase);
+  late final CatatanDao catatanDao = CatatanDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3500,6 +3960,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     logPanen,
     potonganPanen,
     panenBlok,
+    catatanBebas,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3558,6 +4019,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('panen_blok', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'blok_lahan',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('catatan_bebas', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -3656,6 +4124,24 @@ final class $$BlokLahanTableReferences
     ).filter((f) => f.blokId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_panenBlokRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CatatanBebasTable, List<CatatanBebasData>>
+  _catatanBebasRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.catatanBebas,
+    aliasName: 'blok_lahan__id__catatan_bebas__blok_id',
+  );
+
+  $$CatatanBebasTableProcessedTableManager get catatanBebasRefs {
+    final manager = $$CatatanBebasTableTableManager(
+      $_db,
+      $_db.catatanBebas,
+    ).filter((f) => f.blokId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_catatanBebasRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -3792,6 +4278,31 @@ class $$BlokLahanTableFilterComposer
           }) => $$PanenBlokTableFilterComposer(
             $db: $db,
             $table: $db.panenBlok,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> catatanBebasRefs(
+    Expression<bool> Function($$CatatanBebasTableFilterComposer f) f,
+  ) {
+    final $$CatatanBebasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.catatanBebas,
+      getReferencedColumn: (t) => t.blokId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatatanBebasTableFilterComposer(
+            $db: $db,
+            $table: $db.catatanBebas,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3975,6 +4486,31 @@ class $$BlokLahanTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> catatanBebasRefs<T extends Object>(
+    Expression<T> Function($$CatatanBebasTableAnnotationComposer a) f,
+  ) {
+    final $$CatatanBebasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.catatanBebas,
+      getReferencedColumn: (t) => t.blokId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CatatanBebasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.catatanBebas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BlokLahanTableTableManager
@@ -3995,6 +4531,7 @@ class $$BlokLahanTableTableManager
             bool jadwalRotasiRefs,
             bool logPanenRefs,
             bool panenBlokRefs,
+            bool catatanBebasRefs,
           })
         > {
   $$BlokLahanTableTableManager(_$AppDatabase db, $BlokLahanTable table)
@@ -4054,6 +4591,7 @@ class $$BlokLahanTableTableManager
                 jadwalRotasiRefs = false,
                 logPanenRefs = false,
                 panenBlokRefs = false,
+                catatanBebasRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4062,6 +4600,7 @@ class $$BlokLahanTableTableManager
                     if (jadwalRotasiRefs) db.jadwalRotasi,
                     if (logPanenRefs) db.logPanen,
                     if (panenBlokRefs) db.panenBlok,
+                    if (catatanBebasRefs) db.catatanBebas,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4146,6 +4685,26 @@ class $$BlokLahanTableTableManager
                           referencedColumn: 'blok_id',
                           typedResults: items,
                         ),
+                      if (catatanBebasRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BlokLahanData,
+                          $BlokLahanTable,
+                          CatatanBebasData,
+                          $CatatanBebasTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BlokLahanTableReferences
+                              ._catatanBebasRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BlokLahanTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).catatanBebasRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'blok_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4171,6 +4730,7 @@ typedef $$BlokLahanTableProcessedTableManager =
         bool jadwalRotasiRefs,
         bool logPanenRefs,
         bool panenBlokRefs,
+        bool catatanBebasRefs,
       })
     >;
 typedef $$AktivitasPerawatanTableCreateCompanionBuilder =
@@ -7001,6 +7561,356 @@ typedef $$PanenBlokTableProcessedTableManager =
       PanenBlokData,
       PrefetchHooks Function({bool panenId, bool blokId})
     >;
+typedef $$CatatanBebasTableCreateCompanionBuilder =
+    CatatanBebasCompanion Function({
+      Value<int> id,
+      Value<String> judul,
+      required String isi,
+      Value<int?> blokId,
+      Value<bool> disematkan,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$CatatanBebasTableUpdateCompanionBuilder =
+    CatatanBebasCompanion Function({
+      Value<int> id,
+      Value<String> judul,
+      Value<String> isi,
+      Value<int?> blokId,
+      Value<bool> disematkan,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$CatatanBebasTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $CatatanBebasTable, CatatanBebasData> {
+  $$CatatanBebasTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BlokLahanTable _blokIdTable(_$AppDatabase db) =>
+      db.blokLahan.createAlias('catatan_bebas__blok_id__blok_lahan__id');
+
+  $$BlokLahanTableProcessedTableManager? get blokId {
+    final $_column = $_itemColumn<int>('blok_id');
+    if ($_column == null) return null;
+    final manager = $$BlokLahanTableTableManager(
+      $_db,
+      $_db.blokLahan,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_blokIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CatatanBebasTableFilterComposer
+    extends Composer<_$AppDatabase, $CatatanBebasTable> {
+  $$CatatanBebasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get judul => $composableBuilder(
+    column: $table.judul,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get isi => $composableBuilder(
+    column: $table.isi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get disematkan => $composableBuilder(
+    column: $table.disematkan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BlokLahanTableFilterComposer get blokId {
+    final $$BlokLahanTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableFilterComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CatatanBebasTableOrderingComposer
+    extends Composer<_$AppDatabase, $CatatanBebasTable> {
+  $$CatatanBebasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get judul => $composableBuilder(
+    column: $table.judul,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get isi => $composableBuilder(
+    column: $table.isi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get disematkan => $composableBuilder(
+    column: $table.disematkan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BlokLahanTableOrderingComposer get blokId {
+    final $$BlokLahanTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableOrderingComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CatatanBebasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CatatanBebasTable> {
+  $$CatatanBebasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get judul =>
+      $composableBuilder(column: $table.judul, builder: (column) => column);
+
+  GeneratedColumn<String> get isi =>
+      $composableBuilder(column: $table.isi, builder: (column) => column);
+
+  GeneratedColumn<bool> get disematkan => $composableBuilder(
+    column: $table.disematkan,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$BlokLahanTableAnnotationComposer get blokId {
+    final $$BlokLahanTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableAnnotationComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CatatanBebasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CatatanBebasTable,
+          CatatanBebasData,
+          $$CatatanBebasTableFilterComposer,
+          $$CatatanBebasTableOrderingComposer,
+          $$CatatanBebasTableAnnotationComposer,
+          $$CatatanBebasTableCreateCompanionBuilder,
+          $$CatatanBebasTableUpdateCompanionBuilder,
+          (CatatanBebasData, $$CatatanBebasTableReferences),
+          CatatanBebasData,
+          PrefetchHooks Function({bool blokId})
+        > {
+  $$CatatanBebasTableTableManager(_$AppDatabase db, $CatatanBebasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CatatanBebasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CatatanBebasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CatatanBebasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> judul = const Value.absent(),
+                Value<String> isi = const Value.absent(),
+                Value<int?> blokId = const Value.absent(),
+                Value<bool> disematkan = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => CatatanBebasCompanion(
+                id: id,
+                judul: judul,
+                isi: isi,
+                blokId: blokId,
+                disematkan: disematkan,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> judul = const Value.absent(),
+                required String isi,
+                Value<int?> blokId = const Value.absent(),
+                Value<bool> disematkan = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => CatatanBebasCompanion.insert(
+                id: id,
+                judul: judul,
+                isi: isi,
+                blokId: blokId,
+                disematkan: disematkan,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CatatanBebasTable, CatatanBebasData>(table),
+                  $$CatatanBebasTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({blokId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (blokId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.blokId,
+                        referencedTable: $$CatatanBebasTableReferences
+                            ._blokIdTable(db),
+                        referencedColumn: $$CatatanBebasTableReferences
+                            ._blokIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CatatanBebasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CatatanBebasTable,
+      CatatanBebasData,
+      $$CatatanBebasTableFilterComposer,
+      $$CatatanBebasTableOrderingComposer,
+      $$CatatanBebasTableAnnotationComposer,
+      $$CatatanBebasTableCreateCompanionBuilder,
+      $$CatatanBebasTableUpdateCompanionBuilder,
+      (CatatanBebasData, $$CatatanBebasTableReferences),
+      CatatanBebasData,
+      PrefetchHooks Function({bool blokId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7021,4 +7931,6 @@ class $AppDatabaseManager {
       $$PotonganPanenTableTableManager(_db, _db.potonganPanen);
   $$PanenBlokTableTableManager get panenBlok =>
       $$PanenBlokTableTableManager(_db, _db.panenBlok);
+  $$CatatanBebasTableTableManager get catatanBebas =>
+      $$CatatanBebasTableTableManager(_db, _db.catatanBebas);
 }
