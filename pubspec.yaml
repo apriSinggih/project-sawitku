@@ -1,7 +1,7 @@
 name: sawitku
-description: "Aplikasi Flutter Android offline-first untuk manajemen kebun kelapa sawit (blok lahan, perawatan, jadwal rotasi, dan panen TBS)."
+description: "Aplikasi Flutter Android offline-first untuk manajemen kebun kelapa sawit (blok lahan, perawatan, jadwal rotasi, panen TBS, catatan lapangan, dan tabungan mandiri)."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+4
 
 environment:
   sdk: ^3.13.7

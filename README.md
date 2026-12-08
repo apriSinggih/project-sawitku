@@ -29,11 +29,12 @@
 
 ## Fitur Utama
 
-- **Dashboard Analitik** — filter periode (*Bulan Ini*, *3 Bulan*, *Tahun Ini*, *Semua*) dan filter per blok; kartu **Estimasi Profit Bersih** lengkap dengan rasio arus kas, pendapatan panen, biaya perawatan, tonase TBS, pengingat jadwal 7 hari ke depan, serta grafik tren 6 bulan (*pengeluaran vs pemasukan*).
+- **Dashboard Analitik** — filter periode (*Bulan Ini*, *3 Bulan*, *Tahun Ini*, *Semua*) dan filter per blok; top bar kaca mengambang saat *scroll* dengan tombol **Sembunyikan Nominal Penghasilan** dan pintasan **Catatan Cepat**; kartu **Estimasi Profit Bersih** lengkap dengan rasio arus kas, pendapatan panen, biaya perawatan, biaya transport rotasi, tonase TBS, pengingat jadwal 7 hari ke depan, serta grafik tren 6 bulan (*pengeluaran vs pemasukan*).
 - **Manajemen Blok Lahan** — tambah, edit, dan hapus blok kebun (luas ha, jumlah pokok, tahun tanam, estimasi kerapatan pokok/ha), serta halaman detail blok berisi jadwal rotasi dan riwayat perawatan/panen.
-- **Perawatan & Kalkulator Pupuk** — pencatatan pemupukan, semprot gulma, pruning, dan aktivitas lainnya; input multi-material dengan *preset* bahan umum; kalkulator dosis otomatis (`dosis/pokok × jumlah pokok`) dan estimasi sak 50 kg; serta pembaruan otomatis jadwal rotasi dalam satu transaksi database.
-- **Pencatatan Panen TBS** — input jumlah janjang, berat timbangan (kg), harga TBS per kg, dan biaya panen/langsir dengan kalkulasi langsung BJR (*Berat Janjang Rata-rata*), tonase, pendapatan, dan profit bersih.
-- **Desain Eucalyptus & Translucent Glassmorphism** — antarmuka kontras tinggi yang nyaman di lapangan, *floating frosted glass dock*, *frosted glass picker sheet* untuk pemilih blok/satuan/aksi, serta animasi halus yang menghormati pengaturan *reduce motion*.
+- **Perawatan & Jadwal Rotasi** — CRUD penuh untuk histori perawatan dan jadwal rotasi (pemupukan, semprot gulma, pruning, dan aktivitas lainnya); input multi-material dengan *preset* bahan umum; kalkulator dosis otomatis (`dosis/pokok × jumlah pokok`) dan estimasi sak 50 kg; serta pembaruan otomatis jadwal rotasi dalam satu transaksi database.
+- **Pencatatan Panen TBS Lengkap** — CRUD penuh riwayat panen dengan **Berat Nett 1**, **Grading (%)**, dan **Nett 2 (Dibayar)**; **Potongan Lain** dinamis setelah grading (`kg` / `%`) maupun setelah Nett 2 (`Rp`); mode **Panen Gabungan** lintas dua blok atau lebih saat ditimbang bersamaan; perhitungan **Biaya Panen per kg (Nett 1)** (dengan opsi switch ke Total Rp); serta **Rotasi Panen** untuk mencatat biaya transport total lintas blok dan tanggal panen.
+- **Catatan Bebas & Tabungan Mandiri** — tab **Catatan** untuk mencatat cepat temuan lapangan/pengingat (lengkap dengan pencarian, pin/sematkan, dan tautan blok opsional) serta sub-tab **Tabungan** (`Setor (+)` / `Tarik (-)`) yang bersifat catatan pribadi terpisah dan tidak memengaruhi data penghasilan kebun.
+- **Desain Eucalyptus & Translucent Glassmorphism** — antarmuka kontras tinggi yang nyaman di lapangan, *floating frosted glass dock*, tombol aksi mengambang dengan ruang aman di atas navbar, *frosted glass picker sheet*, toggle privasi nominal tersimpan lokal, serta animasi halus yang menghormati pengaturan *reduce motion*.
 
 ## Tech Stack
 
@@ -54,16 +55,18 @@
 ├── assets/icon/               # Master ikon aplikasi (SVG & PNG 1024px)
 ├── lib/
 │   ├── core/
-│   │   ├── database/          # Skema Drift, DAO, dan Riverpod provider database
+│   │   ├── database/          # Skema Drift (v9), DAO, dan Riverpod provider database
 │   │   ├── models/            # Model domain untuk lapisan UI
+│   │   ├── providers/         # Provider global (privasi nominal tersimpan lokal)
 │   │   ├── theme/             # Token warna Eucalyptus, radius, dan motion primitives
-│   │   ├── utils/             # Formatter rupiah/tanggal/angka & kategori perawatan
-│   │   └── widgets/           # GlassSurface, GlassAppBar, GlassSelectFormField, dll.
+│   │   ├── utils/             # Formatter rupiah/privasi/tanggal/angka & kategori perawatan
+│   │   └── widgets/           # GlassSurface, GlassAppBar, NominalPrivacyButton, dll.
 │   ├── features/
-│   │   ├── dashboard/         # Analitik KPI, pengingat jadwal, grafik tren 6 bulan
+│   │   ├── dashboard/         # Analitik KPI, floating header bar, pengingat jadwal, grafik tren
 │   │   ├── blok_lahan/        # CRUD blok lahan dan detail riwayat per blok
-│   │   ├── perawatan/         # Pencatatan perawatan, multi-material, jadwal rotasi
-│   │   └── panen/             # Pencatatan hasil panen TBS & ringkasan profit
+│   │   ├── perawatan/         # CRUD perawatan, multi-material, dan jadwal rotasi
+│   │   ├── panen/             # CRUD panen (Nett 1/2, grading, potongan, gabungan, rotasi transport)
+│   │   └── catatan/           # Catatan bebas (memo) dan catatan tabungan mandiri
 │   └── main.dart              # Shell navigasi & floating frosted glass dock
 └── test/                      # Unit test DAO, logika dashboard, dan widget test UI
 ```
@@ -97,11 +100,11 @@ flutter build apk --release
 ## Pengujian & Analisis
 
 ```sh
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 ```
 
-Suite pengujian mencakup integritas *cascade delete* database Drift, perhitungan KPI/filter/alert dashboard, navigasi empat tab utama, serta validasi form blok lahan.
+Suite pengujian mencakup integritas *cascade delete* & migrasi database Drift, perhitungan KPI/filter/potongan/panen gabungan/rotasi transport dashboard, privasi nominal, navigasi lima tab utama, serta validasi & CRUD seluruh form.
 
 ## Unduh & Instalasi APK
 
@@ -119,7 +122,3 @@ Unduh file APK langsung dari rilis terbaru di GitHub tanpa perlu melakukan build
 2. Ketuk file `.apk` yang selesai diunduh.
 3. Izinkan instalasi aplikasi dari sumber tidak dikenal (*Install unknown apps*) jika diminta oleh sistem Android.
 4. Pasang dan buka aplikasi **Sawitku**.
-
-Untuk membuat rilis versi baru secara otomatis melalui GitHub Actions (`Release APK`):
-- Push tag versi berawalan `v` (contoh: `git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0`), atau
-- Jalankan workflow **Release APK** secara manual dari tab **Actions** di GitHub dengan mengisi input tag versi.
