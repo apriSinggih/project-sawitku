@@ -36,6 +36,7 @@ class DashboardKpi {
   const DashboardKpi({
     required this.totalBiayaPerawatan,
     required this.totalBiayaPanen,
+    this.totalBiayaTransport = 0,
     required this.totalPendapatan,
     required this.totalTonase,
     required this.jumlahAktivitas,
@@ -44,12 +45,14 @@ class DashboardKpi {
 
   final double totalBiayaPerawatan;
   final double totalBiayaPanen;
+  final double totalBiayaTransport;
   final double totalPendapatan;
   final double totalTonase;
   final int jumlahAktivitas;
   final int jumlahPanen;
 
-  double get totalPengeluaran => totalBiayaPerawatan + totalBiayaPanen;
+  double get totalPengeluaran =>
+      totalBiayaPerawatan + totalBiayaPanen + totalBiayaTransport;
 
   double get estimasiProfit => totalPendapatan - totalPengeluaran;
 }
@@ -129,6 +132,7 @@ bool _dalamRentang(
 DashboardData hitungDashboard({
   required List<Aktivitas> aktivitas,
   required List<CatatanPanen> panen,
+  List<RotasiPanenItem> rotasiPanen = const [],
   required List<JadwalPerawatan> jadwal,
   required DashboardFilterState filter,
   DateTime? sekarang,
@@ -148,6 +152,13 @@ DashboardData hitungDashboard({
     return _dalamRentang(row.tanggal, rentang);
   }).toList();
 
+  final rotasiTerfilter = rotasiPanen.where((row) {
+    if (filter.blokId != null && !row.mencakupBlok(filter.blokId!)) {
+      return false;
+    }
+    return _dalamRentang(row.tanggalMulai, rentang);
+  }).toList();
+
   var biayaPerawatan = 0.0;
   for (final row in aktivitasTerfilter) {
     biayaPerawatan += row.totalBiaya;
@@ -162,9 +173,15 @@ DashboardData hitungDashboard({
     beratTotal += row.beratNett2Kg;
   }
 
+  var biayaTransport = 0.0;
+  for (final row in rotasiTerfilter) {
+    biayaTransport += row.biayaTransport;
+  }
+
   final kpi = DashboardKpi(
     totalBiayaPerawatan: biayaPerawatan,
     totalBiayaPanen: biayaPanen,
+    totalBiayaTransport: biayaTransport,
     totalPendapatan: pendapatan,
     totalTonase: beratTotal / 1000,
     jumlahAktivitas: aktivitasTerfilter.length,
@@ -181,6 +198,12 @@ DashboardData hitungDashboard({
       if (filter.blokId != null && row.blok.id != filter.blokId) continue;
       if (_dalamRentang(row.tanggal, (mulai: mulai, selesai: selesai))) {
         pengeluaranBulan += row.totalBiaya;
+      }
+    }
+    for (final row in rotasiPanen) {
+      if (filter.blokId != null && !row.mencakupBlok(filter.blokId!)) continue;
+      if (_dalamRentang(row.tanggalMulai, (mulai: mulai, selesai: selesai))) {
+        pengeluaranBulan += row.biayaTransport;
       }
     }
 

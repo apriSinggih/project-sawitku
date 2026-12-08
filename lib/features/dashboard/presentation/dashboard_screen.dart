@@ -596,7 +596,7 @@ class _RingkasanKinerja extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surplus = kpi.estimasiProfit >= 0;
-    final totalKeluar = kpi.totalBiayaPerawatan + kpi.totalBiayaPanen;
+    final totalKeluar = kpi.totalPengeluaran;
     final totalArus = kpi.totalPendapatan + totalKeluar;
     final rasioMasuk = totalArus > 0
         ? (kpi.totalPendapatan / totalArus).clamp(0.0, 1.0)
@@ -758,9 +758,11 @@ class _RingkasanKinerja extends StatelessWidget {
               child: _SupportingMetricCard(
                 icon: Icons.receipt_long_rounded,
                 label: 'Biaya Panen',
-                value: kpi.totalBiayaPanen,
+                value: kpi.totalBiayaPanen + kpi.totalBiayaTransport,
                 formatter: formatRupiahCompact,
-                footer: 'Upah & langsir',
+                footer: kpi.totalBiayaTransport > 0
+                    ? 'Termasuk transport ${formatRupiahCompact(kpi.totalBiayaTransport)}'
+                    : 'Upah & langsir',
                 color: AppColors.accent,
               ),
             ),

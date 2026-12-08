@@ -210,6 +210,8 @@ class CatatanPanen {
   const CatatanPanen({
     required this.id,
     required this.blokId,
+    this.rotasiId,
+    this.namaRotasi,
     required this.tanggal,
     required this.jumlahJanjang,
     required this.beratKg,
@@ -223,6 +225,8 @@ class CatatanPanen {
 
   final int id;
   final int blokId;
+  final int? rotasiId;
+  final String? namaRotasi;
   final DateTime tanggal;
   final int jumlahJanjang;
   final double beratKg;
@@ -238,6 +242,8 @@ class CatatanPanen {
     return CatatanPanen(
       id: row.panen.id,
       blokId: row.panen.blokId,
+      rotasiId: row.panen.rotasiId,
+      namaRotasi: row.rotasi?.nama,
       tanggal: row.panen.tanggal,
       jumlahJanjang: row.panen.jumlahJanjang,
       beratKg: row.panen.beratKg,
@@ -249,6 +255,8 @@ class CatatanPanen {
       potonganLain: row.potongan.map(PotonganPanenItem.fromRow).toList(),
     );
   }
+
+  bool get masukRotasi => rotasiId != null;
 
   List<BlokKebun> get semuaBlok => daftarBlok.isEmpty ? [blok] : daftarBlok;
 
@@ -311,4 +319,118 @@ class CatatanPanen {
   bool get adaPotonganBeratLain => totalPotonganBeratLainKg > 0;
 
   bool get adaPotonganNominalLain => totalPotonganNominalRp > 0;
+}
+
+/// Satu rotasi panen yang merangkum beberapa catatan panen (lintas blok & tanggal)
+/// dengan satu biaya transport total.
+class RotasiPanenItem {
+  const RotasiPanenItem({
+    required this.id,
+    required this.nama,
+    required this.tanggalMulai,
+    this.tanggalSelesai,
+    required this.biayaTransport,
+    this.catatan,
+    this.daftarPanen = const [],
+  });
+
+  final int id;
+  final String nama;
+  final DateTime tanggalMulai;
+  final DateTime? tanggalSelesai;
+  final double biayaTransport;
+  final String? catatan;
+  final List<CatatanPanen> daftarPanen;
+
+  factory RotasiPanenItem.fromData(
+    RotasiPanenData row, {
+    List<CatatanPanen> daftarPanen = const [],
+  }) {
+    return RotasiPanenItem(
+      id: row.id,
+      nama: row.nama,
+      tanggalMulai: row.tanggalMulai,
+      tanggalSelesai: row.tanggalSelesai,
+      biayaTransport: row.biayaTransport,
+      catatan: row.catatan,
+      daftarPanen: daftarPanen,
+    );
+  }
+
+  List<BlokKebun> get semuaBlok {
+    final byId = <int, BlokKebun>{};
+    for (final panen in daftarPanen) {
+      for (final blok in panen.semuaBlok) {
+        byId[blok.id] = blok;
+      }
+    }
+    return byId.values.toList()
+      ..sort(
+        (a, b) => a.namaBlok.toLowerCase().compareTo(b.namaBlok.toLowerCase()),
+      );
+  }
+
+  bool mencakupBlok(int blokId) =>
+      daftarPanen.any((item) => item.mencakupBlok(blokId));
+
+  String get labelBlok {
+    final list = semuaBlok;
+    if (list.isEmpty) return 'Belum ada catatan panen';
+    if (list.length == 1) return list.first.namaBlok;
+    if (list.length == 2) return '${list[0].namaBlok} + ${list[1].namaBlok}';
+    return '${list[0].namaBlok} + ${list[1].namaBlok} +${list.length - 2} blok';
+  }
+
+  String get labelBlokLengkap =>
+      semuaBlok.map((item) => item.namaBlok).join(', ');
+
+  DateTime get tanggalAwalEfektif {
+    if (daftarPanen.isEmpty) return tanggalMulai;
+    var earliest = daftarPanen.first.tanggal;
+    for (final item in daftarPanen) {
+      if (item.tanggal.isBefore(earliest)) earliest = item.tanggal;
+    }
+    return earliest;
+  }
+
+  DateTime get tanggalAkhirEfektif {
+    if (daftarPanen.isEmpty) return tanggalSelesai ?? tanggalMulai;
+    var latest = daftarPanen.first.tanggal;
+    for (final item in daftarPanen) {
+      if (item.tanggal.isAfter(latest)) latest = item.tanggal;
+    }
+    return latest;
+  }
+
+  int get jumlahTanggalPanen {
+    final dates = <DateTime>{};
+    for (final item in daftarPanen) {
+      dates.add(DateTime(item.tanggal.year, item.tanggal.month, item.tanggal.day));
+    }
+    return dates.length;
+  }
+
+  double get totalBeratNett1Kg =>
+      daftarPanen.fold<double>(0, (sum, item) => sum + item.beratNett1Kg);
+
+  double get totalBeratNett2Kg =>
+      daftarPanen.fold<double>(0, (sum, item) => sum + item.beratNett2Kg);
+
+  double get totalTonase => totalBeratNett2Kg / 1000;
+
+  int get totalJanjang =>
+      daftarPanen.fold<int>(0, (sum, item) => sum + item.jumlahJanjang);
+
+  double get totalPendapatan =>
+      daftarPanen.fold<double>(0, (sum, item) => sum + item.pendapatan);
+
+  double get totalBiayaPanen =>
+      daftarPanen.fold<double>(0, (sum, item) => sum + item.biayaPanen);
+
+  double get totalBiaya => totalBiayaPanen + biayaTransport;
+
+  double get profitBersih => totalPendapatan - totalBiaya;
+
+  double get biayaTransportPerKg =>
+      totalBeratNett2Kg > 0 ? biayaTransport / totalBeratNett2Kg : 0;
 }

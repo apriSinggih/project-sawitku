@@ -5,6 +5,7 @@ part of 'app_database.dart';
 // ignore_for_file: type=lint
 mixin _$BlokLahanDaoMixin on DatabaseAccessor<AppDatabase> {
   $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
+  $RotasiPanenTable get rotasiPanen => attachedDatabase.rotasiPanen;
   $LogPanenTable get logPanen => attachedDatabase.logPanen;
   $PanenBlokTable get panenBlok => attachedDatabase.panenBlok;
   BlokLahanDaoManager get managers => BlokLahanDaoManager(this);
@@ -15,6 +16,8 @@ class BlokLahanDaoManager {
   BlokLahanDaoManager(this._db);
   $$BlokLahanTableTableManager get blokLahan =>
       $$BlokLahanTableTableManager(_db.attachedDatabase, _db.blokLahan);
+  $$RotasiPanenTableTableManager get rotasiPanen =>
+      $$RotasiPanenTableTableManager(_db.attachedDatabase, _db.rotasiPanen);
   $$LogPanenTableTableManager get logPanen =>
       $$LogPanenTableTableManager(_db.attachedDatabase, _db.logPanen);
   $$PanenBlokTableTableManager get panenBlok =>
@@ -51,6 +54,7 @@ class PerawatanDaoManager {
 
 mixin _$PanenDaoMixin on DatabaseAccessor<AppDatabase> {
   $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
+  $RotasiPanenTable get rotasiPanen => attachedDatabase.rotasiPanen;
   $LogPanenTable get logPanen => attachedDatabase.logPanen;
   $PotonganPanenTable get potonganPanen => attachedDatabase.potonganPanen;
   $PanenBlokTable get panenBlok => attachedDatabase.panenBlok;
@@ -62,6 +66,8 @@ class PanenDaoManager {
   PanenDaoManager(this._db);
   $$BlokLahanTableTableManager get blokLahan =>
       $$BlokLahanTableTableManager(_db.attachedDatabase, _db.blokLahan);
+  $$RotasiPanenTableTableManager get rotasiPanen =>
+      $$RotasiPanenTableTableManager(_db.attachedDatabase, _db.rotasiPanen);
   $$LogPanenTableTableManager get logPanen =>
       $$LogPanenTableTableManager(_db.attachedDatabase, _db.logPanen);
   $$PotonganPanenTableTableManager get potonganPanen =>
@@ -1854,6 +1860,428 @@ class JadwalRotasiCompanion extends UpdateCompanion<JadwalRotasiData> {
   }
 }
 
+class $RotasiPanenTable extends RotasiPanen
+    with TableInfo<$RotasiPanenTable, RotasiPanenData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RotasiPanenTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _namaMeta = const VerificationMeta('nama');
+  @override
+  late final GeneratedColumn<String> nama = GeneratedColumn<String>(
+    'nama',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tanggalMulaiMeta = const VerificationMeta(
+    'tanggalMulai',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tanggalMulai = GeneratedColumn<DateTime>(
+    'tanggal_mulai',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tanggalSelesaiMeta = const VerificationMeta(
+    'tanggalSelesai',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tanggalSelesai =
+      GeneratedColumn<DateTime>(
+        'tanggal_selesai',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _biayaTransportMeta = const VerificationMeta(
+    'biayaTransport',
+  );
+  @override
+  late final GeneratedColumn<double> biayaTransport = GeneratedColumn<double>(
+    'biaya_transport',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _catatanMeta = const VerificationMeta(
+    'catatan',
+  );
+  @override
+  late final GeneratedColumn<String> catatan = GeneratedColumn<String>(
+    'catatan',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    nama,
+    tanggalMulai,
+    tanggalSelesai,
+    biayaTransport,
+    catatan,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'rotasi_panen';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RotasiPanenData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('nama')) {
+      context.handle(
+        _namaMeta,
+        nama.isAcceptableOrUnknown(data['nama']!, _namaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_namaMeta);
+    }
+    if (data.containsKey('tanggal_mulai')) {
+      context.handle(
+        _tanggalMulaiMeta,
+        tanggalMulai.isAcceptableOrUnknown(
+          data['tanggal_mulai']!,
+          _tanggalMulaiMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_tanggalMulaiMeta);
+    }
+    if (data.containsKey('tanggal_selesai')) {
+      context.handle(
+        _tanggalSelesaiMeta,
+        tanggalSelesai.isAcceptableOrUnknown(
+          data['tanggal_selesai']!,
+          _tanggalSelesaiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('biaya_transport')) {
+      context.handle(
+        _biayaTransportMeta,
+        biayaTransport.isAcceptableOrUnknown(
+          data['biaya_transport']!,
+          _biayaTransportMeta,
+        ),
+      );
+    }
+    if (data.containsKey('catatan')) {
+      context.handle(
+        _catatanMeta,
+        catatan.isAcceptableOrUnknown(data['catatan']!, _catatanMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RotasiPanenData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RotasiPanenData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      nama: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nama'],
+      )!,
+      tanggalMulai: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tanggal_mulai'],
+      )!,
+      tanggalSelesai: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tanggal_selesai'],
+      ),
+      biayaTransport: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}biaya_transport'],
+      )!,
+      catatan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catatan'],
+      ),
+    );
+  }
+
+  @override
+  $RotasiPanenTable createAlias(String alias) {
+    return $RotasiPanenTable(attachedDatabase, alias);
+  }
+}
+
+class RotasiPanenData extends DataClass implements Insertable<RotasiPanenData> {
+  final int id;
+  final String nama;
+  final DateTime tanggalMulai;
+  final DateTime? tanggalSelesai;
+  final double biayaTransport;
+  final String? catatan;
+  const RotasiPanenData({
+    required this.id,
+    required this.nama,
+    required this.tanggalMulai,
+    this.tanggalSelesai,
+    required this.biayaTransport,
+    this.catatan,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['nama'] = Variable<String>(nama);
+    map['tanggal_mulai'] = Variable<DateTime>(tanggalMulai);
+    if (!nullToAbsent || tanggalSelesai != null) {
+      map['tanggal_selesai'] = Variable<DateTime>(tanggalSelesai);
+    }
+    map['biaya_transport'] = Variable<double>(biayaTransport);
+    if (!nullToAbsent || catatan != null) {
+      map['catatan'] = Variable<String>(catatan);
+    }
+    return map;
+  }
+
+  RotasiPanenCompanion toCompanion(bool nullToAbsent) {
+    return RotasiPanenCompanion(
+      id: Value(id),
+      nama: Value(nama),
+      tanggalMulai: Value(tanggalMulai),
+      tanggalSelesai: tanggalSelesai == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tanggalSelesai),
+      biayaTransport: Value(biayaTransport),
+      catatan: catatan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catatan),
+    );
+  }
+
+  factory RotasiPanenData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RotasiPanenData(
+      id: serializer.fromJson<int>(json['id']),
+      nama: serializer.fromJson<String>(json['nama']),
+      tanggalMulai: serializer.fromJson<DateTime>(json['tanggalMulai']),
+      tanggalSelesai: serializer.fromJson<DateTime?>(json['tanggalSelesai']),
+      biayaTransport: serializer.fromJson<double>(json['biayaTransport']),
+      catatan: serializer.fromJson<String?>(json['catatan']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'nama': serializer.toJson<String>(nama),
+      'tanggalMulai': serializer.toJson<DateTime>(tanggalMulai),
+      'tanggalSelesai': serializer.toJson<DateTime?>(tanggalSelesai),
+      'biayaTransport': serializer.toJson<double>(biayaTransport),
+      'catatan': serializer.toJson<String?>(catatan),
+    };
+  }
+
+  RotasiPanenData copyWith({
+    int? id,
+    String? nama,
+    DateTime? tanggalMulai,
+    Value<DateTime?> tanggalSelesai = const Value.absent(),
+    double? biayaTransport,
+    Value<String?> catatan = const Value.absent(),
+  }) => RotasiPanenData(
+    id: id ?? this.id,
+    nama: nama ?? this.nama,
+    tanggalMulai: tanggalMulai ?? this.tanggalMulai,
+    tanggalSelesai: tanggalSelesai.present
+        ? tanggalSelesai.value
+        : this.tanggalSelesai,
+    biayaTransport: biayaTransport ?? this.biayaTransport,
+    catatan: catatan.present ? catatan.value : this.catatan,
+  );
+  RotasiPanenData copyWithCompanion(RotasiPanenCompanion data) {
+    return RotasiPanenData(
+      id: data.id.present ? data.id.value : this.id,
+      nama: data.nama.present ? data.nama.value : this.nama,
+      tanggalMulai: data.tanggalMulai.present
+          ? data.tanggalMulai.value
+          : this.tanggalMulai,
+      tanggalSelesai: data.tanggalSelesai.present
+          ? data.tanggalSelesai.value
+          : this.tanggalSelesai,
+      biayaTransport: data.biayaTransport.present
+          ? data.biayaTransport.value
+          : this.biayaTransport,
+      catatan: data.catatan.present ? data.catatan.value : this.catatan,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RotasiPanenData(')
+          ..write('id: $id, ')
+          ..write('nama: $nama, ')
+          ..write('tanggalMulai: $tanggalMulai, ')
+          ..write('tanggalSelesai: $tanggalSelesai, ')
+          ..write('biayaTransport: $biayaTransport, ')
+          ..write('catatan: $catatan')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    nama,
+    tanggalMulai,
+    tanggalSelesai,
+    biayaTransport,
+    catatan,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RotasiPanenData &&
+          other.id == this.id &&
+          other.nama == this.nama &&
+          other.tanggalMulai == this.tanggalMulai &&
+          other.tanggalSelesai == this.tanggalSelesai &&
+          other.biayaTransport == this.biayaTransport &&
+          other.catatan == this.catatan);
+}
+
+class RotasiPanenCompanion extends UpdateCompanion<RotasiPanenData> {
+  final Value<int> id;
+  final Value<String> nama;
+  final Value<DateTime> tanggalMulai;
+  final Value<DateTime?> tanggalSelesai;
+  final Value<double> biayaTransport;
+  final Value<String?> catatan;
+  const RotasiPanenCompanion({
+    this.id = const Value.absent(),
+    this.nama = const Value.absent(),
+    this.tanggalMulai = const Value.absent(),
+    this.tanggalSelesai = const Value.absent(),
+    this.biayaTransport = const Value.absent(),
+    this.catatan = const Value.absent(),
+  });
+  RotasiPanenCompanion.insert({
+    this.id = const Value.absent(),
+    required String nama,
+    required DateTime tanggalMulai,
+    this.tanggalSelesai = const Value.absent(),
+    this.biayaTransport = const Value.absent(),
+    this.catatan = const Value.absent(),
+  }) : nama = Value(nama),
+       tanggalMulai = Value(tanggalMulai);
+  static Insertable<RotasiPanenData> custom({
+    Expression<int>? id,
+    Expression<String>? nama,
+    Expression<DateTime>? tanggalMulai,
+    Expression<DateTime>? tanggalSelesai,
+    Expression<double>? biayaTransport,
+    Expression<String>? catatan,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (nama != null) 'nama': nama,
+      if (tanggalMulai != null) 'tanggal_mulai': tanggalMulai,
+      if (tanggalSelesai != null) 'tanggal_selesai': tanggalSelesai,
+      if (biayaTransport != null) 'biaya_transport': biayaTransport,
+      if (catatan != null) 'catatan': catatan,
+    });
+  }
+
+  RotasiPanenCompanion copyWith({
+    Value<int>? id,
+    Value<String>? nama,
+    Value<DateTime>? tanggalMulai,
+    Value<DateTime?>? tanggalSelesai,
+    Value<double>? biayaTransport,
+    Value<String?>? catatan,
+  }) {
+    return RotasiPanenCompanion(
+      id: id ?? this.id,
+      nama: nama ?? this.nama,
+      tanggalMulai: tanggalMulai ?? this.tanggalMulai,
+      tanggalSelesai: tanggalSelesai ?? this.tanggalSelesai,
+      biayaTransport: biayaTransport ?? this.biayaTransport,
+      catatan: catatan ?? this.catatan,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (nama.present) {
+      map['nama'] = Variable<String>(nama.value);
+    }
+    if (tanggalMulai.present) {
+      map['tanggal_mulai'] = Variable<DateTime>(tanggalMulai.value);
+    }
+    if (tanggalSelesai.present) {
+      map['tanggal_selesai'] = Variable<DateTime>(tanggalSelesai.value);
+    }
+    if (biayaTransport.present) {
+      map['biaya_transport'] = Variable<double>(biayaTransport.value);
+    }
+    if (catatan.present) {
+      map['catatan'] = Variable<String>(catatan.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RotasiPanenCompanion(')
+          ..write('id: $id, ')
+          ..write('nama: $nama, ')
+          ..write('tanggalMulai: $tanggalMulai, ')
+          ..write('tanggalSelesai: $tanggalSelesai, ')
+          ..write('biayaTransport: $biayaTransport, ')
+          ..write('catatan: $catatan')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LogPanenTable extends LogPanen
     with TableInfo<$LogPanenTable, LogPanenData> {
   @override
@@ -1883,6 +2311,20 @@ class $LogPanenTable extends LogPanen
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES blok_lahan (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _rotasiIdMeta = const VerificationMeta(
+    'rotasiId',
+  );
+  @override
+  late final GeneratedColumn<int> rotasiId = GeneratedColumn<int>(
+    'rotasi_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES rotasi_panen (id) ON DELETE SET NULL',
     ),
   );
   static const VerificationMeta _tanggalMeta = const VerificationMeta(
@@ -1956,6 +2398,7 @@ class $LogPanenTable extends LogPanen
   List<GeneratedColumn> get $columns => [
     id,
     blokId,
+    rotasiId,
     tanggal,
     jumlahJanjang,
     beratKg,
@@ -1985,6 +2428,12 @@ class $LogPanenTable extends LogPanen
       );
     } else if (isInserting) {
       context.missing(_blokIdMeta);
+    }
+    if (data.containsKey('rotasi_id')) {
+      context.handle(
+        _rotasiIdMeta,
+        rotasiId.isAcceptableOrUnknown(data['rotasi_id']!, _rotasiIdMeta),
+      );
     }
     if (data.containsKey('tanggal')) {
       context.handle(
@@ -2058,6 +2507,10 @@ class $LogPanenTable extends LogPanen
         DriftSqlType.int,
         data['${effectivePrefix}blok_id'],
       )!,
+      rotasiId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rotasi_id'],
+      ),
       tanggal: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}tanggal'],
@@ -2094,6 +2547,7 @@ class $LogPanenTable extends LogPanen
 class LogPanenData extends DataClass implements Insertable<LogPanenData> {
   final int id;
   final int blokId;
+  final int? rotasiId;
   final DateTime tanggal;
   final int jumlahJanjang;
   final double beratKg;
@@ -2103,6 +2557,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
   const LogPanenData({
     required this.id,
     required this.blokId,
+    this.rotasiId,
     required this.tanggal,
     required this.jumlahJanjang,
     required this.beratKg,
@@ -2115,6 +2570,9 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['blok_id'] = Variable<int>(blokId);
+    if (!nullToAbsent || rotasiId != null) {
+      map['rotasi_id'] = Variable<int>(rotasiId);
+    }
     map['tanggal'] = Variable<DateTime>(tanggal);
     map['jumlah_janjang'] = Variable<int>(jumlahJanjang);
     map['berat_kg'] = Variable<double>(beratKg);
@@ -2128,6 +2586,9 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     return LogPanenCompanion(
       id: Value(id),
       blokId: Value(blokId),
+      rotasiId: rotasiId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rotasiId),
       tanggal: Value(tanggal),
       jumlahJanjang: Value(jumlahJanjang),
       beratKg: Value(beratKg),
@@ -2145,6 +2606,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     return LogPanenData(
       id: serializer.fromJson<int>(json['id']),
       blokId: serializer.fromJson<int>(json['blokId']),
+      rotasiId: serializer.fromJson<int?>(json['rotasiId']),
       tanggal: serializer.fromJson<DateTime>(json['tanggal']),
       jumlahJanjang: serializer.fromJson<int>(json['jumlahJanjang']),
       beratKg: serializer.fromJson<double>(json['beratKg']),
@@ -2159,6 +2621,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'blokId': serializer.toJson<int>(blokId),
+      'rotasiId': serializer.toJson<int?>(rotasiId),
       'tanggal': serializer.toJson<DateTime>(tanggal),
       'jumlahJanjang': serializer.toJson<int>(jumlahJanjang),
       'beratKg': serializer.toJson<double>(beratKg),
@@ -2171,6 +2634,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
   LogPanenData copyWith({
     int? id,
     int? blokId,
+    Value<int?> rotasiId = const Value.absent(),
     DateTime? tanggal,
     int? jumlahJanjang,
     double? beratKg,
@@ -2180,6 +2644,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
   }) => LogPanenData(
     id: id ?? this.id,
     blokId: blokId ?? this.blokId,
+    rotasiId: rotasiId.present ? rotasiId.value : this.rotasiId,
     tanggal: tanggal ?? this.tanggal,
     jumlahJanjang: jumlahJanjang ?? this.jumlahJanjang,
     beratKg: beratKg ?? this.beratKg,
@@ -2191,6 +2656,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     return LogPanenData(
       id: data.id.present ? data.id.value : this.id,
       blokId: data.blokId.present ? data.blokId.value : this.blokId,
+      rotasiId: data.rotasiId.present ? data.rotasiId.value : this.rotasiId,
       tanggal: data.tanggal.present ? data.tanggal.value : this.tanggal,
       jumlahJanjang: data.jumlahJanjang.present
           ? data.jumlahJanjang.value
@@ -2213,6 +2679,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     return (StringBuffer('LogPanenData(')
           ..write('id: $id, ')
           ..write('blokId: $blokId, ')
+          ..write('rotasiId: $rotasiId, ')
           ..write('tanggal: $tanggal, ')
           ..write('jumlahJanjang: $jumlahJanjang, ')
           ..write('beratKg: $beratKg, ')
@@ -2227,6 +2694,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
   int get hashCode => Object.hash(
     id,
     blokId,
+    rotasiId,
     tanggal,
     jumlahJanjang,
     beratKg,
@@ -2240,6 +2708,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
       (other is LogPanenData &&
           other.id == this.id &&
           other.blokId == this.blokId &&
+          other.rotasiId == this.rotasiId &&
           other.tanggal == this.tanggal &&
           other.jumlahJanjang == this.jumlahJanjang &&
           other.beratKg == this.beratKg &&
@@ -2251,6 +2720,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
 class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
   final Value<int> id;
   final Value<int> blokId;
+  final Value<int?> rotasiId;
   final Value<DateTime> tanggal;
   final Value<int> jumlahJanjang;
   final Value<double> beratKg;
@@ -2260,6 +2730,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
   const LogPanenCompanion({
     this.id = const Value.absent(),
     this.blokId = const Value.absent(),
+    this.rotasiId = const Value.absent(),
     this.tanggal = const Value.absent(),
     this.jumlahJanjang = const Value.absent(),
     this.beratKg = const Value.absent(),
@@ -2270,6 +2741,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
   LogPanenCompanion.insert({
     this.id = const Value.absent(),
     required int blokId,
+    this.rotasiId = const Value.absent(),
     required DateTime tanggal,
     required int jumlahJanjang,
     required double beratKg,
@@ -2285,6 +2757,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
   static Insertable<LogPanenData> custom({
     Expression<int>? id,
     Expression<int>? blokId,
+    Expression<int>? rotasiId,
     Expression<DateTime>? tanggal,
     Expression<int>? jumlahJanjang,
     Expression<double>? beratKg,
@@ -2295,6 +2768,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (blokId != null) 'blok_id': blokId,
+      if (rotasiId != null) 'rotasi_id': rotasiId,
       if (tanggal != null) 'tanggal': tanggal,
       if (jumlahJanjang != null) 'jumlah_janjang': jumlahJanjang,
       if (beratKg != null) 'berat_kg': beratKg,
@@ -2307,6 +2781,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
   LogPanenCompanion copyWith({
     Value<int>? id,
     Value<int>? blokId,
+    Value<int?>? rotasiId,
     Value<DateTime>? tanggal,
     Value<int>? jumlahJanjang,
     Value<double>? beratKg,
@@ -2317,6 +2792,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     return LogPanenCompanion(
       id: id ?? this.id,
       blokId: blokId ?? this.blokId,
+      rotasiId: rotasiId ?? this.rotasiId,
       tanggal: tanggal ?? this.tanggal,
       jumlahJanjang: jumlahJanjang ?? this.jumlahJanjang,
       beratKg: beratKg ?? this.beratKg,
@@ -2334,6 +2810,9 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     }
     if (blokId.present) {
       map['blok_id'] = Variable<int>(blokId.value);
+    }
+    if (rotasiId.present) {
+      map['rotasi_id'] = Variable<int>(rotasiId.value);
     }
     if (tanggal.present) {
       map['tanggal'] = Variable<DateTime>(tanggal.value);
@@ -2361,6 +2840,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     return (StringBuffer('LogPanenCompanion(')
           ..write('id: $id, ')
           ..write('blokId: $blokId, ')
+          ..write('rotasiId: $rotasiId, ')
           ..write('tanggal: $tanggal, ')
           ..write('jumlahJanjang: $jumlahJanjang, ')
           ..write('beratKg: $beratKg, ')
@@ -2944,6 +3424,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $AktivitasPerawatanTable(this);
   late final $DetailMaterialTable detailMaterial = $DetailMaterialTable(this);
   late final $JadwalRotasiTable jadwalRotasi = $JadwalRotasiTable(this);
+  late final $RotasiPanenTable rotasiPanen = $RotasiPanenTable(this);
   late final $LogPanenTable logPanen = $LogPanenTable(this);
   late final $PotonganPanenTable potonganPanen = $PotonganPanenTable(this);
   late final $PanenBlokTable panenBlok = $PanenBlokTable(this);
@@ -2959,6 +3440,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     aktivitasPerawatan,
     detailMaterial,
     jadwalRotasi,
+    rotasiPanen,
     logPanen,
     potonganPanen,
     panenBlok,
@@ -2992,6 +3474,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('log_panen', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'rotasi_panen',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('log_panen', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -4789,9 +5278,331 @@ typedef $$JadwalRotasiTableProcessedTableManager =
       JadwalRotasiData,
       PrefetchHooks Function({bool blokId})
     >;
+typedef $$RotasiPanenTableCreateCompanionBuilder =
+    RotasiPanenCompanion Function({
+      Value<int> id,
+      required String nama,
+      required DateTime tanggalMulai,
+      Value<DateTime?> tanggalSelesai,
+      Value<double> biayaTransport,
+      Value<String?> catatan,
+    });
+typedef $$RotasiPanenTableUpdateCompanionBuilder =
+    RotasiPanenCompanion Function({
+      Value<int> id,
+      Value<String> nama,
+      Value<DateTime> tanggalMulai,
+      Value<DateTime?> tanggalSelesai,
+      Value<double> biayaTransport,
+      Value<String?> catatan,
+    });
+
+final class $$RotasiPanenTableReferences
+    extends BaseReferences<_$AppDatabase, $RotasiPanenTable, RotasiPanenData> {
+  $$RotasiPanenTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$LogPanenTable, List<LogPanenData>>
+  _logPanenRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.logPanen,
+    aliasName: 'rotasi_panen__id__log_panen__rotasi_id',
+  );
+
+  $$LogPanenTableProcessedTableManager get logPanenRefs {
+    final manager = $$LogPanenTableTableManager(
+      $_db,
+      $_db.logPanen,
+    ).filter((f) => f.rotasiId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_logPanenRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$RotasiPanenTableFilterComposer
+    extends Composer<_$AppDatabase, $RotasiPanenTable> {
+  $$RotasiPanenTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nama => $composableBuilder(
+    column: $table.nama,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tanggalMulai => $composableBuilder(
+    column: $table.tanggalMulai,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tanggalSelesai => $composableBuilder(
+    column: $table.tanggalSelesai,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get biayaTransport => $composableBuilder(
+    column: $table.biayaTransport,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> logPanenRefs(
+    Expression<bool> Function($$LogPanenTableFilterComposer f) f,
+  ) {
+    final $$LogPanenTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.rotasiId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableFilterComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$RotasiPanenTableOrderingComposer
+    extends Composer<_$AppDatabase, $RotasiPanenTable> {
+  $$RotasiPanenTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nama => $composableBuilder(
+    column: $table.nama,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tanggalMulai => $composableBuilder(
+    column: $table.tanggalMulai,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tanggalSelesai => $composableBuilder(
+    column: $table.tanggalSelesai,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get biayaTransport => $composableBuilder(
+    column: $table.biayaTransport,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RotasiPanenTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RotasiPanenTable> {
+  $$RotasiPanenTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nama =>
+      $composableBuilder(column: $table.nama, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get tanggalMulai => $composableBuilder(
+    column: $table.tanggalMulai,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get tanggalSelesai => $composableBuilder(
+    column: $table.tanggalSelesai,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get biayaTransport => $composableBuilder(
+    column: $table.biayaTransport,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get catatan =>
+      $composableBuilder(column: $table.catatan, builder: (column) => column);
+
+  Expression<T> logPanenRefs<T extends Object>(
+    Expression<T> Function($$LogPanenTableAnnotationComposer a) f,
+  ) {
+    final $$LogPanenTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.rotasiId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableAnnotationComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$RotasiPanenTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RotasiPanenTable,
+          RotasiPanenData,
+          $$RotasiPanenTableFilterComposer,
+          $$RotasiPanenTableOrderingComposer,
+          $$RotasiPanenTableAnnotationComposer,
+          $$RotasiPanenTableCreateCompanionBuilder,
+          $$RotasiPanenTableUpdateCompanionBuilder,
+          (RotasiPanenData, $$RotasiPanenTableReferences),
+          RotasiPanenData,
+          PrefetchHooks Function({bool logPanenRefs})
+        > {
+  $$RotasiPanenTableTableManager(_$AppDatabase db, $RotasiPanenTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RotasiPanenTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RotasiPanenTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RotasiPanenTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> nama = const Value.absent(),
+                Value<DateTime> tanggalMulai = const Value.absent(),
+                Value<DateTime?> tanggalSelesai = const Value.absent(),
+                Value<double> biayaTransport = const Value.absent(),
+                Value<String?> catatan = const Value.absent(),
+              }) => RotasiPanenCompanion(
+                id: id,
+                nama: nama,
+                tanggalMulai: tanggalMulai,
+                tanggalSelesai: tanggalSelesai,
+                biayaTransport: biayaTransport,
+                catatan: catatan,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String nama,
+                required DateTime tanggalMulai,
+                Value<DateTime?> tanggalSelesai = const Value.absent(),
+                Value<double> biayaTransport = const Value.absent(),
+                Value<String?> catatan = const Value.absent(),
+              }) => RotasiPanenCompanion.insert(
+                id: id,
+                nama: nama,
+                tanggalMulai: tanggalMulai,
+                tanggalSelesai: tanggalSelesai,
+                biayaTransport: biayaTransport,
+                catatan: catatan,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RotasiPanenTable, RotasiPanenData>(table),
+                  $$RotasiPanenTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({logPanenRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (logPanenRefs) db.logPanen],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (logPanenRefs)
+                    await $_getPrefetchedDataByColumns<
+                      RotasiPanenData,
+                      $RotasiPanenTable,
+                      LogPanenData,
+                      $LogPanenTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$RotasiPanenTableReferences
+                          ._logPanenRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$RotasiPanenTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).logPanenRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'rotasi_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RotasiPanenTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RotasiPanenTable,
+      RotasiPanenData,
+      $$RotasiPanenTableFilterComposer,
+      $$RotasiPanenTableOrderingComposer,
+      $$RotasiPanenTableAnnotationComposer,
+      $$RotasiPanenTableCreateCompanionBuilder,
+      $$RotasiPanenTableUpdateCompanionBuilder,
+      (RotasiPanenData, $$RotasiPanenTableReferences),
+      RotasiPanenData,
+      PrefetchHooks Function({bool logPanenRefs})
+    >;
 typedef $$LogPanenTableCreateCompanionBuilder = LogPanenCompanion Function({
   Value<int> id,
   required int blokId,
+  Value<int?> rotasiId,
   required DateTime tanggal,
   required int jumlahJanjang,
   required double beratKg,
@@ -4802,6 +5613,7 @@ typedef $$LogPanenTableCreateCompanionBuilder = LogPanenCompanion Function({
 typedef $$LogPanenTableUpdateCompanionBuilder = LogPanenCompanion Function({
   Value<int> id,
   Value<int> blokId,
+  Value<int?> rotasiId,
   Value<DateTime> tanggal,
   Value<int> jumlahJanjang,
   Value<double> beratKg,
@@ -4825,6 +5637,23 @@ final class $$LogPanenTableReferences
       $_db.blokLahan,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_blokIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RotasiPanenTable _rotasiIdTable(_$AppDatabase db) =>
+      db.rotasiPanen.createAlias('log_panen__rotasi_id__rotasi_panen__id');
+
+  $$RotasiPanenTableProcessedTableManager? get rotasiId {
+    final $_column = $_itemColumn<int>('rotasi_id');
+    if ($_column == null) return null;
+    final manager = $$RotasiPanenTableTableManager(
+      $_db,
+      $_db.rotasiPanen,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_rotasiIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -4926,6 +5755,29 @@ class $$LogPanenTableFilterComposer
           }) => $$BlokLahanTableFilterComposer(
             $db: $db,
             $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RotasiPanenTableFilterComposer get rotasiId {
+    final $$RotasiPanenTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rotasiId,
+      referencedTable: $db.rotasiPanen,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RotasiPanenTableFilterComposer(
+            $db: $db,
+            $table: $db.rotasiPanen,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5052,6 +5904,29 @@ class $$LogPanenTableOrderingComposer
     );
     return composer;
   }
+
+  $$RotasiPanenTableOrderingComposer get rotasiId {
+    final $$RotasiPanenTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rotasiId,
+      referencedTable: $db.rotasiPanen,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RotasiPanenTableOrderingComposer(
+            $db: $db,
+            $table: $db.rotasiPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$LogPanenTableAnnotationComposer
@@ -5106,6 +5981,29 @@ class $$LogPanenTableAnnotationComposer
           }) => $$BlokLahanTableAnnotationComposer(
             $db: $db,
             $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RotasiPanenTableAnnotationComposer get rotasiId {
+    final $$RotasiPanenTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rotasiId,
+      referencedTable: $db.rotasiPanen,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RotasiPanenTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rotasiPanen,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5181,6 +6079,7 @@ class $$LogPanenTableTableManager
           LogPanenData,
           PrefetchHooks Function({
             bool blokId,
+            bool rotasiId,
             bool potonganPanenRefs,
             bool panenBlokRefs,
           })
@@ -5200,6 +6099,7 @@ class $$LogPanenTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> blokId = const Value.absent(),
+                Value<int?> rotasiId = const Value.absent(),
                 Value<DateTime> tanggal = const Value.absent(),
                 Value<int> jumlahJanjang = const Value.absent(),
                 Value<double> beratKg = const Value.absent(),
@@ -5209,6 +6109,7 @@ class $$LogPanenTableTableManager
               }) => LogPanenCompanion(
                 id: id,
                 blokId: blokId,
+                rotasiId: rotasiId,
                 tanggal: tanggal,
                 jumlahJanjang: jumlahJanjang,
                 beratKg: beratKg,
@@ -5220,6 +6121,7 @@ class $$LogPanenTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int blokId,
+                Value<int?> rotasiId = const Value.absent(),
                 required DateTime tanggal,
                 required int jumlahJanjang,
                 required double beratKg,
@@ -5229,6 +6131,7 @@ class $$LogPanenTableTableManager
               }) => LogPanenCompanion.insert(
                 id: id,
                 blokId: blokId,
+                rotasiId: rotasiId,
                 tanggal: tanggal,
                 jumlahJanjang: jumlahJanjang,
                 beratKg: beratKg,
@@ -5247,6 +6150,7 @@ class $$LogPanenTableTableManager
           prefetchHooksCallback:
               ({
                 blokId = false,
+                rotasiId = false,
                 potonganPanenRefs = false,
                 panenBlokRefs = false,
               }) {
@@ -5280,6 +6184,17 @@ class $$LogPanenTableTableManager
                                 ._blokIdTable(db),
                             referencedColumn: $$LogPanenTableReferences
                                 ._blokIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (rotasiId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.rotasiId,
+                            referencedTable: $$LogPanenTableReferences
+                                ._rotasiIdTable(db),
+                            referencedColumn: $$LogPanenTableReferences
+                                ._rotasiIdTable(db)
                                 .id,
                           ) as T;
                         }
@@ -5350,6 +6265,7 @@ typedef $$LogPanenTableProcessedTableManager =
       LogPanenData,
       PrefetchHooks Function({
         bool blokId,
+        bool rotasiId,
         bool potonganPanenRefs,
         bool panenBlokRefs,
       })
@@ -6020,6 +6936,8 @@ class $AppDatabaseManager {
       $$DetailMaterialTableTableManager(_db, _db.detailMaterial);
   $$JadwalRotasiTableTableManager get jadwalRotasi =>
       $$JadwalRotasiTableTableManager(_db, _db.jadwalRotasi);
+  $$RotasiPanenTableTableManager get rotasiPanen =>
+      $$RotasiPanenTableTableManager(_db, _db.rotasiPanen);
   $$LogPanenTableTableManager get logPanen =>
       $$LogPanenTableTableManager(_db, _db.logPanen);
   $$PotonganPanenTableTableManager get potonganPanen =>

@@ -438,4 +438,91 @@ void main() {
       ['Blok Beta', 'Blok Gamma'],
     );
   });
+
+  test(
+    'panenDao supports rotasi panen with multi-block/date transport and safe deletion',
+    () async {
+      final blokA = await database.blokLahanDao.insertBlok(
+        BlokLahanCompanion.insert(
+          namaBlok: 'Blok R1',
+          luasHektar: 2,
+          jumlahPokok: 200,
+          tahunTanam: 2019,
+        ),
+      );
+      final blokB = await database.blokLahanDao.insertBlok(
+        BlokLahanCompanion.insert(
+          namaBlok: 'Blok R2',
+          luasHektar: 3,
+          jumlahPokok: 300,
+          tahunTanam: 2020,
+        ),
+      );
+
+      final panen1 = await database.panenDao.simpanPanen(
+        LogPanenCompanion.insert(
+          blokId: blokA,
+          tanggal: DateTime(2026, 12, 1),
+          jumlahJanjang: 50,
+          beratKg: 1000,
+          hargaPerKg: 2500,
+          biayaPanen: 100000,
+        ),
+        const [],
+      );
+      final panen2 = await database.panenDao.simpanPanen(
+        LogPanenCompanion.insert(
+          blokId: blokB,
+          tanggal: DateTime(2026, 12, 3),
+          jumlahJanjang: 25,
+          beratKg: 500,
+          hargaPerKg: 2500,
+          biayaPanen: 50000,
+        ),
+        const [],
+      );
+
+      final rotasiId = await database.panenDao.simpanRotasiPanen(
+        RotasiPanenCompanion.insert(
+          nama: 'Rotasi Des 1',
+          tanggalMulai: DateTime(2026, 12, 1),
+          biayaTransport: const Value(450000),
+        ),
+        panenIds: [panen1, panen2],
+      );
+
+      final rotasiRows = await database.panenDao.watchRotasiPanen().first;
+      expect(rotasiRows, hasLength(1));
+      expect(rotasiRows.single.biayaTransport, 450000);
+
+      final ringkas = await database.panenDao.watchPanenRingkas().first;
+      expect(ringkas, hasLength(2));
+      expect(ringkas.every((row) => row.rotasi?.id == rotasiId), isTrue);
+
+      await database.panenDao.perbaruiRotasiPanen(
+        RotasiPanenData(
+          id: rotasiId,
+          nama: 'Rotasi Des 1 Rev',
+          tanggalMulai: DateTime(2026, 12, 1),
+          tanggalSelesai: DateTime(2026, 12, 3),
+          biayaTransport: 500000,
+          catatan: 'Truk 2 rit',
+        ),
+        panenIds: [panen1],
+      );
+
+      final afterUpdate = await database.panenDao.watchPanenRingkas().first;
+      final row1 = afterUpdate.firstWhere((row) => row.panen.id == panen1);
+      final row2 = afterUpdate.firstWhere((row) => row.panen.id == panen2);
+      expect(row1.rotasi?.nama, 'Rotasi Des 1 Rev');
+      expect(row2.rotasi, isNull);
+
+      await database.panenDao.deleteRotasiPanen(rotasiId);
+      expect(await database.panenDao.watchRotasiPanen().first, isEmpty);
+
+      final afterDelete = await database.panenDao.watchPanenRingkas().first;
+      expect(afterDelete, hasLength(2));
+      expect(afterDelete.every((row) => row.rotasi == null), isTrue);
+    },
+  );
 }

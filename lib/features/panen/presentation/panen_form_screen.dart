@@ -14,6 +14,7 @@ import '../../../core/widgets/glass_dropdown.dart';
 import '../../../core/widgets/glass_widgets.dart';
 import '../../blok_lahan/presentation/blok_form_screen.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
+import '../providers/panen_providers.dart';
 
 class PanenFormScreen extends ConsumerStatefulWidget {
   const PanenFormScreen({super.key, this.blokAwal, this.panen});
@@ -46,6 +47,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
   late DateTime _tanggal;
   bool _modeGabungan = false;
   final Set<int> _selectedBlokIds = {};
+  int? _rotasiId;
   bool _menyimpan = false;
 
   bool get _modeEdit => widget.panen != null;
@@ -57,6 +59,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
     if (panen != null) {
       _selectedBlokIds.addAll(panen.semuaBlok.map((item) => item.id));
       _modeGabungan = panen.isGabungan;
+      _rotasiId = panen.rotasiId;
       _tanggal = dateOnly(panen.tanggal);
       _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
       _janjang.text = '${panen.jumlahJanjang}';
@@ -208,6 +211,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
           LogPanenData(
             id: widget.panen!.id,
             blokId: primaryBlokId,
+            rotasiId: _rotasiId,
             tanggal: _tanggal,
             jumlahJanjang: _jumlahJanjang,
             beratKg: _beratKg,
@@ -222,6 +226,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
         await dao.simpanPanen(
           LogPanenCompanion.insert(
             blokId: primaryBlokId,
+            rotasiId: Value(_rotasiId),
             tanggal: _tanggal,
             jumlahJanjang: _jumlahJanjang,
             beratKg: _beratKg,
@@ -252,6 +257,11 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
   Widget build(BuildContext context) {
     final blokAsync = ref.watch(daftarBlokProvider);
     final blok = blokAsync.value ?? const <BlokKebun>[];
+    final rotasiList =
+        ref.watch(rotasiPanenRawProvider).value ?? const <RotasiPanenItem>[];
+    final rotasiIdTerpilih = rotasiList.any((item) => item.id == _rotasiId)
+        ? _rotasiId
+        : null;
     final validBlokTerpilih = [
       for (final item in blok)
         if (_selectedBlokIds.contains(item.id)) item,
@@ -452,6 +462,37 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                           ),
                         ),
                       ),
+                      if (rotasiList.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        GlassSelectFormField<int?>(
+                          value: rotasiIdTerpilih,
+                          label: 'Rotasi panen (opsional)',
+                          hint: 'Tanpa rotasi',
+                          icon: Icons.local_shipping_rounded,
+                          sheetTitle: 'Pilih Rotasi Panen',
+                          sheetSubtitle:
+                              'Kelompokkan ke rotasi untuk berbagi biaya transport total',
+                          options: [
+                            const GlassSelectOption<int?>(
+                              value: null,
+                              label: 'Tanpa rotasi',
+                              subtitle: 'Biaya transport tidak digabung ke rotasi',
+                              icon: Icons.remove_circle_outline_rounded,
+                            ),
+                            for (final rotasi in rotasiList)
+                              GlassSelectOption<int?>(
+                                value: rotasi.id,
+                                label: rotasi.nama,
+                                subtitle:
+                                    '${formatTanggalPendek(rotasi.tanggalMulai)} • '
+                                    'Transport ${formatRupiah(rotasi.biayaTransport)}',
+                                icon: Icons.local_shipping_rounded,
+                              ),
+                          ],
+                          onChanged: (value) =>
+                              setState(() => _rotasiId = value),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -622,6 +663,20 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                         ),
                       ],
                     ),
+                    if (rotasiIdTerpilih != null) ...[
+                      const SizedBox(height: 10),
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Biaya transport dihitung total di rotasi panen terpilih.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

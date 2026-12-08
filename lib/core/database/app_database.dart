@@ -51,10 +51,25 @@ class JadwalRotasi extends Table {
   DateTimeColumn get tanggalBerikutnya => dateTime()();
 }
 
+/// Pengelompokan satu rotasi panen lintas blok dan tanggal untuk biaya transport total.
+class RotasiPanen extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get nama => text()();
+  DateTimeColumn get tanggalMulai => dateTime()();
+  DateTimeColumn get tanggalSelesai => dateTime().nullable()();
+  RealColumn get biayaTransport => real().withDefault(const Constant(0.0))();
+  TextColumn get catatan => text().nullable()();
+}
+
 class LogPanen extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get blokId =>
       integer().references(BlokLahan, #id, onDelete: KeyAction.cascade)();
+  IntColumn get rotasiId => integer().nullable().references(
+    RotasiPanen,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   DateTimeColumn get tanggal => dateTime()();
   IntColumn get jumlahJanjang => integer()();
   RealColumn get beratKg => real()();
@@ -427,7 +442,7 @@ class PerawatanDao extends DatabaseAccessor<AppDatabase>
   }
 }
 
-@DriftAccessor(tables: [LogPanen, PotonganPanen, PanenBlok])
+@DriftAccessor(tables: [LogPanen, PotonganPanen, PanenBlok, RotasiPanen])
 class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
   PanenDao(super.db);
 
@@ -450,6 +465,7 @@ class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
     final blokGabungan = alias(blokLahan, 'blok_gabungan');
     final query = select(logPanen).join([
       innerJoin(blokLahan, blokLahan.id.equalsExp(logPanen.blokId)),
+      leftOuterJoin(rotasiPanen, rotasiPanen.id.equalsExp(logPanen.rotasiId)),
       leftOuterJoin(panenBlok, panenBlok.panenId.equalsExp(logPanen.id)),
       leftOuterJoin(
         blokGabungan,
@@ -466,12 +482,14 @@ class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
       final grouped = <int, ({
         LogPanenData panen,
         BlokLahanData blok,
+        RotasiPanenData? rotasi,
         Map<int, BlokLahanData> blokMap,
         Map<int, PotonganPanenData> potonganMap,
       })>{};
       for (final row in rows) {
         final panen = row.readTable(logPanen);
         final blok = row.readTable(blokLahan);
+        final rotasi = row.readTableOrNull(rotasiPanen);
         final blokEkstra = row.readTableOrNull(blokGabungan);
         final item = row.readTableOrNull(potonganPanen);
         final entry = grouped.putIfAbsent(
@@ -479,6 +497,7 @@ class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
           () => (
             panen: panen,
             blok: blok,
+            rotasi: rotasi,
             blokMap: <int, BlokLahanData>{},
             potonganMap: <int, PotonganPanenData>{},
           ),
@@ -509,11 +528,49 @@ class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
           blok: blokList.first,
           blokList: blokList,
           potongan: entry.potonganMap.values.toList(),
+          rotasi: entry.rotasi,
         ));
       }
       return hasil;
     });
   }
+
+  Stream<List<RotasiPanenData>> watchRotasiPanen() =>
+      (select(rotasiPanen)..orderBy([
+            (row) => OrderingTerm.desc(row.tanggalMulai),
+            (row) => OrderingTerm.desc(row.id),
+          ]))
+          .watch();
+
+  Future<int> simpanRotasiPanen(
+    RotasiPanenCompanion data, {
+    List<int> panenIds = const [],
+  }) => transaction(() async {
+    final id = await into(rotasiPanen).insert(data);
+    if (panenIds.isNotEmpty) {
+      await (update(logPanen)..where((row) => row.id.isIn(panenIds))).write(
+        LogPanenCompanion(rotasiId: Value(id)),
+      );
+    }
+    return id;
+  });
+
+  Future<void> perbaruiRotasiPanen(
+    RotasiPanenData data, {
+    required List<int> panenIds,
+  }) => transaction(() async {
+    await update(rotasiPanen).replace(data);
+    await (update(logPanen)..where((row) => row.rotasiId.equals(data.id)))
+        .write(const LogPanenCompanion(rotasiId: Value(null)));
+    if (panenIds.isNotEmpty) {
+      await (update(logPanen)..where((row) => row.id.isIn(panenIds))).write(
+        LogPanenCompanion(rotasiId: Value(data.id)),
+      );
+    }
+  });
+
+  Future<int> deleteRotasiPanen(int id) =>
+      (delete(rotasiPanen)..where((row) => row.id.equals(id))).go();
 
   Future<List<PotonganPanenData>> getPotonganUntukPanen(int panenId) =>
       (select(potonganPanen)
@@ -611,6 +668,7 @@ class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
     AktivitasPerawatan,
     DetailMaterial,
     JadwalRotasi,
+    RotasiPanen,
     LogPanen,
     PotonganPanen,
     PanenBlok,
@@ -624,7 +682,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -642,6 +700,10 @@ class AppDatabase extends _$AppDatabase {
           'INSERT OR IGNORE INTO panen_blok (panen_id, blok_id) '
           'SELECT id, blok_id FROM log_panen',
         );
+      }
+      if (from < 5) {
+        await migrator.createTable(rotasiPanen);
+        await migrator.addColumn(logPanen, logPanen.rotasiId);
       }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
@@ -666,12 +728,13 @@ typedef AktivitasRingkas = ({
   BlokLahanData blok,
 });
 
-/// Baris log panen beserta daftar blok dan potongan tambahannya (hasil join).
+/// Baris log panen beserta daftar blok, potongan tambahan, dan rotasinya (hasil join).
 typedef PanenRingkas = ({
   LogPanenData panen,
   BlokLahanData blok,
   List<BlokLahanData> blokList,
   List<PotonganPanenData> potongan,
+  RotasiPanenData? rotasi,
 });
 
 /// Baris jadwal rotasi beserta data bloknya (hasil join).

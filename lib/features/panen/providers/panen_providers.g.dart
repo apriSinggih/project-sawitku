@@ -126,3 +126,85 @@ final class PanenUntukBlokFamily extends $Family
   @override
   String toString() => r'panenUntukBlokProvider';
 }
+
+@ProviderFor(rotasiPanenRaw)
+final rotasiPanenRawProvider = RotasiPanenRawProvider._();
+
+final class RotasiPanenRawProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<RotasiPanenItem>>,
+          List<RotasiPanenItem>,
+          Stream<List<RotasiPanenItem>>
+        >
+    with
+        $FutureModifier<List<RotasiPanenItem>>,
+        $StreamProvider<List<RotasiPanenItem>> {
+  RotasiPanenRawProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'rotasiPanenRawProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$rotasiPanenRawHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<RotasiPanenItem>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<RotasiPanenItem>> create(Ref ref) {
+    return rotasiPanenRaw(ref);
+  }
+}
+
+String _$rotasiPanenRawHash() => r'746ba09d3632bbf1bef2ca5606bec8ade13e171c';
+
+@ProviderFor(rotasiPanenList)
+final rotasiPanenListProvider = RotasiPanenListProvider._();
+
+final class RotasiPanenListProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<RotasiPanenItem>>,
+          List<RotasiPanenItem>,
+          FutureOr<List<RotasiPanenItem>>
+        >
+    with
+        $FutureModifier<List<RotasiPanenItem>>,
+        $FutureProvider<List<RotasiPanenItem>> {
+  RotasiPanenListProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'rotasiPanenListProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$rotasiPanenListHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<RotasiPanenItem>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<RotasiPanenItem>> create(Ref ref) {
+    return rotasiPanenList(ref);
+  }
+}
+
+String _$rotasiPanenListHash() => r'988f26cf85c765d4c90c8a726fbb8feae2a19184';

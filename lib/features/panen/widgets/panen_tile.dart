@@ -172,6 +172,31 @@ class PanenTile extends StatelessWidget {
               ),
             ),
           ],
+          if (panen.namaRotasi != null) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(
+                  Icons.local_shipping_rounded,
+                  size: 13,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    'Rotasi: ${panen.namaRotasi}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -328,6 +353,14 @@ class _PanenSheet extends ConsumerWidget {
                           InfoRow(
                             label: 'Total luas blok',
                             value: '${formatAngka(panen.totalLuasHektar)} ha',
+                          ),
+                          const Divider(),
+                        ],
+                        if (panen.namaRotasi != null) ...[
+                          InfoRow(
+                            label: 'Rotasi panen',
+                            value: panen.namaRotasi!,
+                            valueColor: AppColors.primary,
                           ),
                           const Divider(),
                         ],

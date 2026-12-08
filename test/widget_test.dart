@@ -444,4 +444,108 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
+
+  testWidgets('rotasi panen dan biaya transport total lintas blok di tab Panen', (
+    tester,
+  ) async {
+    final blokA = await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok A',
+        luasHektar: 2,
+        jumlahPokok: 250,
+        tahunTanam: 2019,
+      ),
+    );
+    final blokB = await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok B',
+        luasHektar: 3,
+        jumlahPokok: 350,
+        tahunTanam: 2020,
+      ),
+    );
+    await database.panenDao.simpanPanen(
+      LogPanenCompanion.insert(
+        blokId: blokA,
+        tanggal: DateTime(2026, 12, 1),
+        jumlahJanjang: 50,
+        beratKg: 1000,
+        hargaPerKg: 2500,
+        biayaPanen: 100000,
+      ),
+      const [],
+    );
+    await database.panenDao.simpanPanen(
+      LogPanenCompanion.insert(
+        blokId: blokB,
+        tanggal: DateTime(2026, 12, 3),
+        jumlahJanjang: 25,
+        beratKg: 500,
+        hargaPerKg: 2500,
+        biayaPanen: 50000,
+      ),
+      const [],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const SawitkuApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Panen').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Rotasi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada rotasi panen'), findsOneWidget);
+
+    await tester.tap(find.text('Buat Rotasi').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Buat Rotasi Panen'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nama rotasi'),
+      'Rotasi Des 1',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Biaya transport total'),
+      '500000',
+    );
+
+    await tester.ensureVisible(find.textContaining('Blok A •'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Blok A •'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.textContaining('Blok B •'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Blok B •'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Simpan Rotasi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rotasi Des 1'), findsOneWidget);
+    expect(find.text('2 panen'), findsOneWidget);
+    expect(find.textContaining('Blok A + Blok B'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Rotasi Des 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Biaya transport total rotasi'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Edit Rotasi & Transport'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Rotasi & Transport'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
 }

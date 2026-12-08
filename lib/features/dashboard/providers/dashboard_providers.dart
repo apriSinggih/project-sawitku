@@ -30,19 +30,23 @@ Future<DashboardData> dashboardData(Ref ref) async {
   // mengirim data baru (bukan hanya nilai pertama).
   final aktivitasAsync = ref.watch(aktivitasListProvider);
   final panenAsync = ref.watch(panenListProvider);
+  final rotasiAsync = ref.watch(rotasiPanenListProvider);
   final jadwalAsync = ref.watch(jadwalListProvider);
 
   final aktivitasFuture = ref.watch(aktivitasListProvider.future);
   final panenFuture = ref.watch(panenListProvider.future);
+  final rotasiFuture = ref.watch(rotasiPanenListProvider.future);
   final jadwalFuture = ref.watch(jadwalListProvider.future);
 
   final aktivitas = aktivitasAsync.value ?? await aktivitasFuture;
   final panen = panenAsync.value ?? await panenFuture;
+  final rotasi = rotasiAsync.value ?? await rotasiFuture;
   final jadwal = jadwalAsync.value ?? await jadwalFuture;
 
   return hitungDashboard(
     aktivitas: aktivitas,
     panen: panen,
+    rotasiPanen: rotasi,
     jadwal: jadwal,
     filter: filter,
   );

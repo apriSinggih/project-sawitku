@@ -297,4 +297,75 @@ void main() {
       );
     },
   );
+
+  test(
+    'biaya transport rotasi dihitung total sekali untuk beberapa blok dan tanggal panen',
+    () {
+      final panenR1 = CatatanPanen(
+        id: 21,
+        blokId: 1,
+        rotasiId: 1,
+        namaRotasi: 'Rotasi Nov 1',
+        tanggal: DateTime(2026, 11, 24),
+        jumlahJanjang: 50,
+        beratKg: 1000,
+        hargaPerKg: 3000,
+        biayaPanen: 100000,
+        blok: blokA,
+      );
+      final panenR2 = CatatanPanen(
+        id: 22,
+        blokId: 2,
+        rotasiId: 1,
+        namaRotasi: 'Rotasi Nov 1',
+        tanggal: DateTime(2026, 11, 26),
+        jumlahJanjang: 25,
+        beratKg: 500,
+        hargaPerKg: 3000,
+        biayaPanen: 50000,
+        blok: blokB,
+      );
+      final rotasi = RotasiPanenItem(
+        id: 1,
+        nama: 'Rotasi Nov 1',
+        tanggalMulai: DateTime(2026, 11, 24),
+        tanggalSelesai: DateTime(2026, 11, 26),
+        biayaTransport: 300000,
+        daftarPanen: [panenR1, panenR2],
+      );
+
+      expect(rotasi.semuaBlok, hasLength(2));
+      expect(rotasi.jumlahTanggalPanen, 2);
+      expect(rotasi.totalTonase, 1.5);
+      expect(rotasi.biayaTransportPerKg, 200);
+      expect(rotasi.profitBersih, 4500000 - 150000 - 300000);
+
+      final dataSemua = hitungDashboard(
+        aktivitas: const [],
+        panen: [panenR1, panenR2],
+        rotasiPanen: [rotasi],
+        jadwal: const [],
+        filter: const DashboardFilterState(periode: PeriodeFilter.semua),
+        sekarang: sekarang,
+      );
+      expect(dataSemua.kpi.totalBiayaTransport, 300000);
+      expect(dataSemua.kpi.totalBiayaPanen, 150000);
+      expect(dataSemua.kpi.totalPengeluaran, 450000);
+      expect(dataSemua.kpi.estimasiProfit, 4050000);
+
+      final dataBlokB = hitungDashboard(
+        aktivitas: const [],
+        panen: [panenR1, panenR2],
+        rotasiPanen: [rotasi],
+        jadwal: const [],
+        filter: const DashboardFilterState(
+          periode: PeriodeFilter.semua,
+          blokId: 2,
+        ),
+        sekarang: sekarang,
+      );
+      expect(dataBlokB.kpi.totalBiayaTransport, 300000);
+      expect(dataBlokB.kpi.totalPendapatan, 1500000);
+    },
+  );
 }

@@ -11,7 +11,9 @@ import '../../../core/widgets/glass_widgets.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
 import '../providers/panen_providers.dart';
 import '../widgets/panen_tile.dart';
+import '../widgets/rotasi_panen_tile.dart';
 import 'panen_form_screen.dart';
+import 'rotasi_panen_form_screen.dart';
 
 class PanenScreen extends ConsumerStatefulWidget {
   const PanenScreen({super.key});
@@ -22,6 +24,7 @@ class PanenScreen extends ConsumerStatefulWidget {
 
 class _PanenScreenState extends ConsumerState<PanenScreen> {
   int? _blokId;
+  int _tabIndex = 0;
 
   BlokKebun? _blokTerpilih(List<BlokKebun> blok) {
     for (final item in blok) {
@@ -37,33 +40,65 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
     final panenAsync = _blokId == null
         ? ref.watch(panenListProvider)
         : ref.watch(panenUntukBlokProvider(_blokId!));
+    final rotasiAsync = ref.watch(rotasiPanenListProvider);
+    final allRotasi = rotasiAsync.value ?? const <RotasiPanenItem>[];
+    final reduceMotion = AppMotion.reduceMotion(context);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: const GlassAppBar(
         title: 'Panen',
-        subtitle: 'Tonase TBS, BJR, dan pendapatan',
+        subtitle: 'Tonase TBS, rotasi transport, dan pendapatan',
       ),
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 82),
         child: SafeArea(
           top: false,
-          child: GlassActionButton(
-            icon: Icons.add_rounded,
-            label: 'Catat Panen',
-            onPressed: () {
-              Navigator.of(context).push(
-                SawitkuPageRoute<void>(
-                  builder: (_) =>
-                      PanenFormScreen(blokAwal: _blokTerpilih(blok)),
-                ),
-              );
-            },
+          child: AnimatedSwitcher(
+            duration: reduceMotion ? Duration.zero : AppMotion.fast,
+            child: _tabIndex == 0
+                ? GlassActionButton(
+                    key: const ValueKey('fab-panen'),
+                    icon: Icons.add_rounded,
+                    label: 'Catat Panen',
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        SawitkuPageRoute<void>(
+                          builder: (_) =>
+                              PanenFormScreen(blokAwal: _blokTerpilih(blok)),
+                        ),
+                      );
+                    },
+                  )
+                : GlassActionButton(
+                    key: const ValueKey('fab-rotasi'),
+                    icon: Icons.add_rounded,
+                    label: 'Buat Rotasi',
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        SawitkuPageRoute<void>(
+                          builder: (_) => const RotasiPanenFormScreen(),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ),
       ),
       body: Column(
         children: [
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _PanenSegmentBar(
+              selectedIndex: _tabIndex,
+              jumlahRotasi: allRotasi.length,
+              onChanged: (index) {
+                if (_tabIndex == index) return;
+                setState(() => _tabIndex = index);
+              },
+            ),
+          ),
           if (blok.isNotEmpty) ...[
             const SizedBox(height: 10),
             FilterBlokChips(
@@ -75,95 +110,466 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
           ] else
             const SizedBox(height: 8),
           Expanded(
-            child: panenAsync.when(
-              data: (panen) {
-                if (panen.isEmpty) {
-                  return EmptyState(
-                    icon: Icons.agriculture_rounded,
-                    title: 'Belum ada catatan panen',
-                    message: blok.isEmpty
-                        ? 'Tambahkan blok lahan terlebih dahulu untuk mulai '
-                              'mencatat hasil panen TBS.'
-                        : 'Catat hasil timbangan TBS, harga, dan biaya panen '
-                              'untuk melihat profitabilitas kebun.',
-                    action: blok.isEmpty
-                        ? null
-                        : FilledButton.icon(
-                            onPressed: () => Navigator.of(context).push(
-                              SawitkuPageRoute<void>(
-                                builder: (_) => PanenFormScreen(
-                                  blokAwal: _blokTerpilih(blok),
-                                ),
-                              ),
-                            ),
-                            icon: const Icon(Icons.add_rounded, size: 18),
-                            label: const Text('Catat Panen'),
-                          ),
-                  );
-                }
+            child: _tabIndex == 0
+                ? _RiwayatPanenView(
+                    panenAsync: panenAsync,
+                    blok: blok,
+                    blokTerpilih: _blokTerpilih(blok),
+                    blokId: _blokId,
+                    rotasiList: allRotasi,
+                  )
+                : _RotasiPanenView(
+                    rotasiAsync: rotasiAsync,
+                    blokId: _blokId,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-                var tonase = 0.0;
-                var pendapatan = 0.0;
-                var biaya = 0.0;
-                var beratNett1 = 0.0;
-                var potonganGrading = 0.0;
-                var janjang = 0;
-                for (final item in panen) {
-                  tonase += item.tonase;
-                  pendapatan += item.pendapatan;
-                  biaya += item.biayaPanen;
-                  beratNett1 += item.beratNett1Kg;
-                  potonganGrading += item.potonganGradingKg;
-                  janjang += item.jumlahJanjang;
-                }
-                final rataGrading = beratNett1 > 0
-                    ? (potonganGrading / beratNett1) * 100
-                    : 0.0;
-                final jumlahGabungan = panen
-                    .where((item) => item.isGabungan)
-                    .length;
+class _RiwayatPanenView extends StatelessWidget {
+  const _RiwayatPanenView({
+    required this.panenAsync,
+    required this.blok,
+    required this.blokTerpilih,
+    required this.blokId,
+    required this.rotasiList,
+  });
 
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
-                  children: [
-                    FadeSlideIn(
-                      child: _RingkasanPanen(
-                        tonase: tonase,
-                        pendapatan: pendapatan,
-                        biaya: biaya,
-                        profit: pendapatan - biaya,
-                        bjr: janjang > 0 ? beratNett1 / janjang : 0,
-                        rataGrading: rataGrading,
-                        jumlah: panen.length,
-                        jumlahGabungan: _blokId != null ? jumlahGabungan : 0,
+  final AsyncValue<List<CatatanPanen>> panenAsync;
+  final List<BlokKebun> blok;
+  final BlokKebun? blokTerpilih;
+  final int? blokId;
+  final List<RotasiPanenItem> rotasiList;
+
+  @override
+  Widget build(BuildContext context) {
+    return panenAsync.when(
+      data: (panen) {
+        if (panen.isEmpty) {
+          return EmptyState(
+            icon: Icons.agriculture_rounded,
+            title: 'Belum ada catatan panen',
+            message: blok.isEmpty
+                ? 'Tambahkan blok lahan terlebih dahulu untuk mulai '
+                      'mencatat hasil panen TBS.'
+                : 'Catat hasil timbangan TBS, harga, dan biaya panen '
+                      'untuk melihat profitabilitas kebun.',
+            action: blok.isEmpty
+                ? null
+                : FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      SawitkuPageRoute<void>(
+                        builder: (_) =>
+                            PanenFormScreen(blokAwal: blokTerpilih),
                       ),
                     ),
-                    const SizedBox(height: 22),
-                    const SectionHeader(
-                      title: 'Riwayat Panen',
-                      subtitle: 'Ketuk untuk melihat, edit, atau hapus catatan',
-                    ),
-                    for (var i = 0; i < panen.length; i++)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: FadeSlideIn(
-                          delay: i < 5
-                              ? AppMotion.staggerStep * (i + 1)
-                              : Duration.zero,
-                          child: PanenTile(panen: panen[i]),
-                        ),
-                      ),
-                  ],
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(
-                child: EmptyState(
-                  icon: Icons.error_outline_rounded,
-                  title: 'Gagal memuat panen',
-                  message: '$error',
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Catat Panen'),
+                  ),
+          );
+        }
+
+        var tonase = 0.0;
+        var pendapatan = 0.0;
+        var biaya = 0.0;
+        var beratNett1 = 0.0;
+        var potonganGrading = 0.0;
+        var janjang = 0;
+        for (final item in panen) {
+          tonase += item.tonase;
+          pendapatan += item.pendapatan;
+          biaya += item.biayaPanen;
+          beratNett1 += item.beratNett1Kg;
+          potonganGrading += item.potonganGradingKg;
+          janjang += item.jumlahJanjang;
+        }
+        var biayaTransportRotasi = 0.0;
+        for (final rotasi in rotasiList) {
+          if (blokId == null || rotasi.mencakupBlok(blokId!)) {
+            biayaTransportRotasi += rotasi.biayaTransport;
+          }
+        }
+        final rataGrading = beratNett1 > 0
+            ? (potonganGrading / beratNett1) * 100
+            : 0.0;
+        final jumlahGabungan = panen.where((item) => item.isGabungan).length;
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
+          children: [
+            FadeSlideIn(
+              child: _RingkasanPanen(
+                tonase: tonase,
+                pendapatan: pendapatan,
+                biaya: biaya,
+                biayaTransport: biayaTransportRotasi,
+                profit: pendapatan - biaya - biayaTransportRotasi,
+                bjr: janjang > 0 ? beratNett1 / janjang : 0,
+                rataGrading: rataGrading,
+                jumlah: panen.length,
+                jumlahGabungan: blokId != null ? jumlahGabungan : 0,
+              ),
+            ),
+            const SizedBox(height: 22),
+            const SectionHeader(
+              title: 'Riwayat Panen',
+              subtitle: 'Ketuk untuk melihat, edit, atau hapus catatan',
+            ),
+            for (var i = 0; i < panen.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: FadeSlideIn(
+                  delay: i < 5
+                      ? AppMotion.staggerStep * (i + 1)
+                      : Duration.zero,
+                  child: PanenTile(panen: panen[i]),
                 ),
               ),
+          ],
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(
+        child: EmptyState(
+          icon: Icons.error_outline_rounded,
+          title: 'Gagal memuat panen',
+          message: '$error',
+        ),
+      ),
+    );
+  }
+}
+
+class _RotasiPanenView extends StatelessWidget {
+  const _RotasiPanenView({
+    required this.rotasiAsync,
+    required this.blokId,
+  });
+
+  final AsyncValue<List<RotasiPanenItem>> rotasiAsync;
+  final int? blokId;
+
+  @override
+  Widget build(BuildContext context) {
+    return rotasiAsync.when(
+      data: (semuaRotasi) {
+        final list = blokId == null
+            ? semuaRotasi
+            : semuaRotasi
+                  .where((item) => item.mencakupBlok(blokId!))
+                  .toList();
+        if (list.isEmpty) {
+          return EmptyState(
+            icon: Icons.local_shipping_rounded,
+            title: 'Belum ada rotasi panen',
+            message:
+                'Kelompokkan panen dari beberapa blok dan tanggal ke dalam satu '
+                'rotasi untuk mencatat biaya transport total.',
+            action: FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                SawitkuPageRoute<void>(
+                  builder: (_) => const RotasiPanenFormScreen(),
+                ),
+              ),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('Buat Rotasi'),
+            ),
+          );
+        }
+
+        var totalTransport = 0.0;
+        var totalTonase = 0.0;
+        var totalBeratKg = 0.0;
+        var totalProfit = 0.0;
+        for (final item in list) {
+          totalTransport += item.biayaTransport;
+          totalTonase += item.totalTonase;
+          totalBeratKg += item.totalBeratNett2Kg;
+          totalProfit += item.profitBersih;
+        }
+        final transportPerKg = totalBeratKg > 0
+            ? totalTransport / totalBeratKg
+            : 0.0;
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
+          children: [
+            FadeSlideIn(
+              child: _RingkasanRotasi(
+                totalTransport: totalTransport,
+                totalTonase: totalTonase,
+                transportPerKg: transportPerKg,
+                totalProfit: totalProfit,
+                jumlahRotasi: list.length,
+              ),
+            ),
+            const SizedBox(height: 22),
+            const SectionHeader(
+              title: 'Daftar Rotasi Panen',
+              subtitle: 'Ketuk untuk rincian blok, tanggal, dan transport',
+            ),
+            for (var i = 0; i < list.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: FadeSlideIn(
+                  delay: i < 5
+                      ? AppMotion.staggerStep * (i + 1)
+                      : Duration.zero,
+                  child: RotasiPanenTile(rotasi: list[i]),
+                ),
+              ),
+          ],
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(
+        child: EmptyState(
+          icon: Icons.error_outline_rounded,
+          title: 'Gagal memuat rotasi',
+          message: '$error',
+        ),
+      ),
+    );
+  }
+}
+
+class _PanenSegmentBar extends StatelessWidget {
+  const _PanenSegmentBar({
+    required this.selectedIndex,
+    required this.jumlahRotasi,
+    required this.onChanged,
+  });
+
+  final int selectedIndex;
+  final int jumlahRotasi;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    final duration = reduceMotion ? Duration.zero : AppMotion.medium;
+
+    return GlassSurface(
+      tone: GlassTone.strong,
+      borderRadius: AppRadius.pill,
+      padding: const EdgeInsets.all(4),
+      showShadow: false,
+      child: SizedBox(
+        height: 40,
+        child: Stack(
+          children: [
+            AnimatedAlign(
+              alignment: selectedIndex == 0
+                  ? Alignment.centerLeft
+                  : Alignment.centerRight,
+              duration: duration,
+              curve: AppMotion.easeOut,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryDark,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: _PanenSegmentButton(
+                    icon: Icons.agriculture_rounded,
+                    label: 'Riwayat',
+                    selected: selectedIndex == 0,
+                    onTap: () => onChanged(0),
+                  ),
+                ),
+                Expanded(
+                  child: _PanenSegmentButton(
+                    icon: Icons.local_shipping_rounded,
+                    label: 'Rotasi',
+                    badgeCount: jumlahRotasi,
+                    selected: selectedIndex == 1,
+                    onTap: () => onChanged(1),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PanenSegmentButton extends StatelessWidget {
+  const _PanenSegmentButton({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.badgeCount = 0,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final int badgeCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? Colors.white : AppColors.textSecondary;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15, color: color),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            if (badgeCount > 0) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? Colors.white.withValues(alpha: 0.22)
+                      : AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  '$badgeCount',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: selected ? Colors.white : AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RingkasanRotasi extends StatelessWidget {
+  const _RingkasanRotasi({
+    required this.totalTransport,
+    required this.totalTonase,
+    required this.transportPerKg,
+    required this.totalProfit,
+    required this.jumlahRotasi,
+  });
+
+  final double totalTransport;
+  final double totalTonase;
+  final double transportPerKg;
+  final double totalProfit;
+  final int jumlahRotasi;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassSurface(
+      tone: GlassTone.dark,
+      blur: true,
+      borderRadius: AppRadius.xl,
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'TOTAL TRANSPORT ROTASI',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.85,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  border: Border.all(
+                    color: const Color(0xFFF0BE7C).withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Text(
+                  '$jumlahRotasi rotasi',
+                  style: const TextStyle(
+                    color: Color(0xFFF7D4A1),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: AnimatedMetricText(
+              value: totalTransport,
+              formatter: formatRupiah,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _StatPanen(
+                    label: 'Tonase tercakup',
+                    value: '${formatAngka(totalTonase)} ton',
+                  ),
+                ),
+                Expanded(
+                  child: _StatPanen(
+                    label: 'Transport/kg',
+                    value: '${formatRupiah(transportPerKg)}/kg',
+                  ),
+                ),
+                Expanded(
+                  child: _StatPanen(
+                    label: 'Profit bersih',
+                    value: formatRupiahCompact(totalProfit),
+                    accent: const Color(0xFFF0BE7C),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -177,6 +583,7 @@ class _RingkasanPanen extends StatelessWidget {
     required this.tonase,
     required this.pendapatan,
     required this.biaya,
+    this.biayaTransport = 0,
     required this.profit,
     required this.bjr,
     required this.rataGrading,
@@ -187,6 +594,7 @@ class _RingkasanPanen extends StatelessWidget {
   final double tonase;
   final double pendapatan;
   final double biaya;
+  final double biayaTransport;
   final double profit;
   final double bjr;
   final double rataGrading;
@@ -287,15 +695,21 @@ class _RingkasanPanen extends StatelessWidget {
             children: [
               const Icon(Icons.receipt_long_rounded, color: Colors.white70, size: 14),
               const SizedBox(width: 6),
-              Text(
-                rataGrading > 0
-                    ? 'Biaya panen ${formatRupiah(biaya)} • '
-                          'Grading rata-rata ${formatAngka(rataGrading)}%'
-                    : 'Biaya panen & angkut ${formatRupiah(biaya)}',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  [
+                    if (biayaTransport > 0)
+                      'Panen ${formatRupiah(biaya)} • Transport ${formatRupiah(biayaTransport)}'
+                    else
+                      'Biaya panen ${formatRupiah(biaya)}',
+                    if (rataGrading > 0)
+                      'Grading rata-rata ${formatAngka(rataGrading)}%',
+                  ].join(' • '),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
