@@ -207,4 +207,4 @@ final class RotasiPanenListProvider
   }
 }
 
-String _$rotasiPanenListHash() => r'988f26cf85c765d4c90c8a726fbb8feae2a19184';
+String _$rotasiPanenListHash() => r'4856016874d716e2cb56575ec974eedb4f4be154';

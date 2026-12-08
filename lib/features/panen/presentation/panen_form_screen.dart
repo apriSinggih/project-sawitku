@@ -46,6 +46,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
   late final TextEditingController _tanggalTeks;
   late DateTime _tanggal;
   bool _modeGabungan = false;
+  bool _modeBiayaPerKg = true;
   final Set<int> _selectedBlokIds = {};
   int? _rotasiId;
   bool _menyimpan = false;
@@ -68,8 +69,16 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
         _grading.text = formatAngkaInput(panen.gradingPersen);
       }
       _harga.text = formatAngkaInput(panen.hargaPerKg);
-      if (panen.biayaPanen > 0) {
+      if (panen.biayaPanenPerKg != null) {
+        _modeBiayaPerKg = true;
+        if (panen.biayaPanenPerKg! > 0) {
+          _biaya.text = formatAngkaInput(panen.biayaPanenPerKg!);
+        }
+      } else if (panen.biayaPanen > 0) {
+        _modeBiayaPerKg = false;
         _biaya.text = formatAngkaInput(panen.biayaPanen);
+      } else {
+        _modeBiayaPerKg = true;
       }
       for (final item in panen.potonganLain) {
         _potonganList.add(
@@ -152,9 +161,28 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
           .clamp(0, double.infinity)
           .toDouble();
   double get _hargaKg => parseAngka(_harga.text, anggapTitikRibuan: true) ?? 0;
-  double get _biayaPanen =>
+  double get _biayaInput =>
       parseAngka(_biaya.text, anggapTitikRibuan: true) ?? 0;
+  double get _biayaPanen =>
+      _modeBiayaPerKg ? _biayaInput * _beratKg : _biayaInput;
+  double? get _biayaPanenPerKg =>
+      (_modeBiayaPerKg && _biayaInput > 0) ? _biayaInput : null;
   int get _jumlahJanjang => parseBulat(_janjang.text) ?? 0;
+
+  void _setModeBiayaPerKg(bool perKg) {
+    if (_modeBiayaPerKg == perKg) return;
+    final inputSekarang = _biayaInput;
+    final beratSekarang = _beratKg;
+    setState(() {
+      if (inputSekarang > 0 && beratSekarang > 0) {
+        final nilaiBaru = perKg
+            ? inputSekarang / beratSekarang
+            : inputSekarang * beratSekarang;
+        _biaya.text = formatAngkaInput(nilaiBaru);
+      }
+      _modeBiayaPerKg = perKg;
+    });
+  }
 
   double get _pendapatanKotor => _beratNett2Kg * _hargaKg;
   double get _totalPotonganNominalRp => _potonganList.fold<double>(
@@ -218,6 +246,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
             gradingPersen: _gradingPersen,
             hargaPerKg: _hargaKg,
             biayaPanen: _biayaPanen,
+            biayaPanenPerKg: _biayaPanenPerKg,
           ),
           potonganCompanions,
           blokIds: validBlokIds,
@@ -233,6 +262,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
             gradingPersen: Value(_gradingPersen),
             hargaPerKg: _hargaKg,
             biayaPanen: _biayaPanen,
+            biayaPanenPerKg: Value(_biayaPanenPerKg),
           ),
           potonganCompanions,
           blokIds: validBlokIds,
@@ -657,12 +687,48 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                             decoration: fieldDecoration(
                               label: 'Biaya panen',
                               hint: '0',
-                              suffix: 'Rp',
+                              suffix: _modeBiayaPerKg ? 'Rp/kg' : 'Rp',
                             ),
                           ),
                         ),
                       ],
                     ),
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 7,
+                        runSpacing: 7,
+                        children: [
+                          _BiayaModePill(
+                            label: 'Per kg (Nett 1)',
+                            selected: _modeBiayaPerKg,
+                            onTap: () => _setModeBiayaPerKg(true),
+                          ),
+                          _BiayaModePill(
+                            label: 'Total (Rp)',
+                            selected: !_modeBiayaPerKg,
+                            onTap: () => _setModeBiayaPerKg(false),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_modeBiayaPerKg && _biayaInput > 0) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Total biaya panen: ${formatRupiah(_biayaPanen)} '
+                          '(${formatAngka(_beratKg)} kg × '
+                          '${formatRupiah(_biayaInput)}/kg)',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
                     if (rotasiIdTerpilih != null) ...[
                       const SizedBox(height: 10),
                       const Align(
@@ -1174,6 +1240,48 @@ class _PotonganEditor extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _BiayaModePill extends StatelessWidget {
+  const _BiayaModePill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    return PressableScale(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : AppMotion.fast,
+          curve: AppMotion.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryDark : AppColors.glassSurface,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: selected ? AppColors.primaryDark : AppColors.border,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: selected ? Colors.white : AppColors.textSecondary,
+            ),
+          ),
+        ),
       ),
     );
   }

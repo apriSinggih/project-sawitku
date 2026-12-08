@@ -233,6 +233,7 @@ void main() {
         gradingPersen: const Value(5.0),
         hargaPerKg: 2500,
         biayaPanen: 200000,
+        biayaPanenPerKg: const Value(200),
       ),
     );
 
@@ -240,6 +241,7 @@ void main() {
       database.logPanen,
     )..where((row) => row.id.equals(panenId))).getSingle();
     expect(insertedRow.gradingPersen, 5.0);
+    expect(insertedRow.biayaPanenPerKg, 200);
 
     final updated = await database.panenDao.updatePanen(
       LogPanenData(
@@ -251,6 +253,7 @@ void main() {
         gradingPersen: 3.5,
         hargaPerKg: 2800,
         biayaPanen: 250000,
+        biayaPanenPerKg: null,
       ),
     );
     expect(updated, isTrue);
@@ -262,6 +265,7 @@ void main() {
     expect(rows.single.gradingPersen, 3.5);
     expect(rows.single.hargaPerKg, 2800);
     expect(rows.single.biayaPanen, 250000);
+    expect(rows.single.biayaPanenPerKg, isNull);
 
     await database.panenDao.deletePanen(panenId);
     expect(await database.select(database.logPanen).get(), isEmpty);

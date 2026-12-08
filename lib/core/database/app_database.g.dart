@@ -2394,6 +2394,17 @@ class $LogPanenTable extends LogPanen
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _biayaPanenPerKgMeta = const VerificationMeta(
+    'biayaPanenPerKg',
+  );
+  @override
+  late final GeneratedColumn<double> biayaPanenPerKg = GeneratedColumn<double>(
+    'biaya_panen_per_kg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2405,6 +2416,7 @@ class $LogPanenTable extends LogPanen
     gradingPersen,
     hargaPerKg,
     biayaPanen,
+    biayaPanenPerKg,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2490,6 +2502,15 @@ class $LogPanenTable extends LogPanen
     } else if (isInserting) {
       context.missing(_biayaPanenMeta);
     }
+    if (data.containsKey('biaya_panen_per_kg')) {
+      context.handle(
+        _biayaPanenPerKgMeta,
+        biayaPanenPerKg.isAcceptableOrUnknown(
+          data['biaya_panen_per_kg']!,
+          _biayaPanenPerKgMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2535,6 +2556,10 @@ class $LogPanenTable extends LogPanen
         DriftSqlType.double,
         data['${effectivePrefix}biaya_panen'],
       )!,
+      biayaPanenPerKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}biaya_panen_per_kg'],
+      ),
     );
   }
 
@@ -2554,6 +2579,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
   final double gradingPersen;
   final double hargaPerKg;
   final double biayaPanen;
+  final double? biayaPanenPerKg;
   const LogPanenData({
     required this.id,
     required this.blokId,
@@ -2564,6 +2590,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     required this.gradingPersen,
     required this.hargaPerKg,
     required this.biayaPanen,
+    this.biayaPanenPerKg,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2579,6 +2606,9 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     map['grading_persen'] = Variable<double>(gradingPersen);
     map['harga_per_kg'] = Variable<double>(hargaPerKg);
     map['biaya_panen'] = Variable<double>(biayaPanen);
+    if (!nullToAbsent || biayaPanenPerKg != null) {
+      map['biaya_panen_per_kg'] = Variable<double>(biayaPanenPerKg);
+    }
     return map;
   }
 
@@ -2595,6 +2625,9 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
       gradingPersen: Value(gradingPersen),
       hargaPerKg: Value(hargaPerKg),
       biayaPanen: Value(biayaPanen),
+      biayaPanenPerKg: biayaPanenPerKg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(biayaPanenPerKg),
     );
   }
 
@@ -2613,6 +2646,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
       gradingPersen: serializer.fromJson<double>(json['gradingPersen']),
       hargaPerKg: serializer.fromJson<double>(json['hargaPerKg']),
       biayaPanen: serializer.fromJson<double>(json['biayaPanen']),
+      biayaPanenPerKg: serializer.fromJson<double?>(json['biayaPanenPerKg']),
     );
   }
   @override
@@ -2628,6 +2662,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
       'gradingPersen': serializer.toJson<double>(gradingPersen),
       'hargaPerKg': serializer.toJson<double>(hargaPerKg),
       'biayaPanen': serializer.toJson<double>(biayaPanen),
+      'biayaPanenPerKg': serializer.toJson<double?>(biayaPanenPerKg),
     };
   }
 
@@ -2641,6 +2676,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     double? gradingPersen,
     double? hargaPerKg,
     double? biayaPanen,
+    Value<double?> biayaPanenPerKg = const Value.absent(),
   }) => LogPanenData(
     id: id ?? this.id,
     blokId: blokId ?? this.blokId,
@@ -2651,6 +2687,9 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     gradingPersen: gradingPersen ?? this.gradingPersen,
     hargaPerKg: hargaPerKg ?? this.hargaPerKg,
     biayaPanen: biayaPanen ?? this.biayaPanen,
+    biayaPanenPerKg: biayaPanenPerKg.present
+        ? biayaPanenPerKg.value
+        : this.biayaPanenPerKg,
   );
   LogPanenData copyWithCompanion(LogPanenCompanion data) {
     return LogPanenData(
@@ -2671,6 +2710,9 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
       biayaPanen: data.biayaPanen.present
           ? data.biayaPanen.value
           : this.biayaPanen,
+      biayaPanenPerKg: data.biayaPanenPerKg.present
+          ? data.biayaPanenPerKg.value
+          : this.biayaPanenPerKg,
     );
   }
 
@@ -2685,7 +2727,8 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
           ..write('beratKg: $beratKg, ')
           ..write('gradingPersen: $gradingPersen, ')
           ..write('hargaPerKg: $hargaPerKg, ')
-          ..write('biayaPanen: $biayaPanen')
+          ..write('biayaPanen: $biayaPanen, ')
+          ..write('biayaPanenPerKg: $biayaPanenPerKg')
           ..write(')'))
         .toString();
   }
@@ -2701,6 +2744,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     gradingPersen,
     hargaPerKg,
     biayaPanen,
+    biayaPanenPerKg,
   );
   @override
   bool operator ==(Object other) =>
@@ -2714,7 +2758,8 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
           other.beratKg == this.beratKg &&
           other.gradingPersen == this.gradingPersen &&
           other.hargaPerKg == this.hargaPerKg &&
-          other.biayaPanen == this.biayaPanen);
+          other.biayaPanen == this.biayaPanen &&
+          other.biayaPanenPerKg == this.biayaPanenPerKg);
 }
 
 class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
@@ -2727,6 +2772,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
   final Value<double> gradingPersen;
   final Value<double> hargaPerKg;
   final Value<double> biayaPanen;
+  final Value<double?> biayaPanenPerKg;
   const LogPanenCompanion({
     this.id = const Value.absent(),
     this.blokId = const Value.absent(),
@@ -2737,6 +2783,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     this.gradingPersen = const Value.absent(),
     this.hargaPerKg = const Value.absent(),
     this.biayaPanen = const Value.absent(),
+    this.biayaPanenPerKg = const Value.absent(),
   });
   LogPanenCompanion.insert({
     this.id = const Value.absent(),
@@ -2748,6 +2795,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     this.gradingPersen = const Value.absent(),
     required double hargaPerKg,
     required double biayaPanen,
+    this.biayaPanenPerKg = const Value.absent(),
   }) : blokId = Value(blokId),
        tanggal = Value(tanggal),
        jumlahJanjang = Value(jumlahJanjang),
@@ -2764,6 +2812,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     Expression<double>? gradingPersen,
     Expression<double>? hargaPerKg,
     Expression<double>? biayaPanen,
+    Expression<double>? biayaPanenPerKg,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2775,6 +2824,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
       if (gradingPersen != null) 'grading_persen': gradingPersen,
       if (hargaPerKg != null) 'harga_per_kg': hargaPerKg,
       if (biayaPanen != null) 'biaya_panen': biayaPanen,
+      if (biayaPanenPerKg != null) 'biaya_panen_per_kg': biayaPanenPerKg,
     });
   }
 
@@ -2788,6 +2838,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     Value<double>? gradingPersen,
     Value<double>? hargaPerKg,
     Value<double>? biayaPanen,
+    Value<double?>? biayaPanenPerKg,
   }) {
     return LogPanenCompanion(
       id: id ?? this.id,
@@ -2799,6 +2850,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
       gradingPersen: gradingPersen ?? this.gradingPersen,
       hargaPerKg: hargaPerKg ?? this.hargaPerKg,
       biayaPanen: biayaPanen ?? this.biayaPanen,
+      biayaPanenPerKg: biayaPanenPerKg ?? this.biayaPanenPerKg,
     );
   }
 
@@ -2832,6 +2884,9 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     if (biayaPanen.present) {
       map['biaya_panen'] = Variable<double>(biayaPanen.value);
     }
+    if (biayaPanenPerKg.present) {
+      map['biaya_panen_per_kg'] = Variable<double>(biayaPanenPerKg.value);
+    }
     return map;
   }
 
@@ -2846,7 +2901,8 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
           ..write('beratKg: $beratKg, ')
           ..write('gradingPersen: $gradingPersen, ')
           ..write('hargaPerKg: $hargaPerKg, ')
-          ..write('biayaPanen: $biayaPanen')
+          ..write('biayaPanen: $biayaPanen, ')
+          ..write('biayaPanenPerKg: $biayaPanenPerKg')
           ..write(')'))
         .toString();
   }
@@ -5609,6 +5665,7 @@ typedef $$LogPanenTableCreateCompanionBuilder = LogPanenCompanion Function({
   Value<double> gradingPersen,
   required double hargaPerKg,
   required double biayaPanen,
+  Value<double?> biayaPanenPerKg,
 });
 typedef $$LogPanenTableUpdateCompanionBuilder = LogPanenCompanion Function({
   Value<int> id,
@@ -5620,6 +5677,7 @@ typedef $$LogPanenTableUpdateCompanionBuilder = LogPanenCompanion Function({
   Value<double> gradingPersen,
   Value<double> hargaPerKg,
   Value<double> biayaPanen,
+  Value<double?> biayaPanenPerKg,
 });
 
 final class $$LogPanenTableReferences
@@ -5738,6 +5796,11 @@ class $$LogPanenTableFilterComposer
 
   ColumnFilters<double> get biayaPanen => $composableBuilder(
     column: $table.biayaPanen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get biayaPanenPerKg => $composableBuilder(
+    column: $table.biayaPanenPerKg,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5882,6 +5945,11 @@ class $$LogPanenTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get biayaPanenPerKg => $composableBuilder(
+    column: $table.biayaPanenPerKg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BlokLahanTableOrderingComposer get blokId {
     final $$BlokLahanTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5964,6 +6032,11 @@ class $$LogPanenTableAnnotationComposer
 
   GeneratedColumn<double> get biayaPanen => $composableBuilder(
     column: $table.biayaPanen,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get biayaPanenPerKg => $composableBuilder(
+    column: $table.biayaPanenPerKg,
     builder: (column) => column,
   );
 
@@ -6106,6 +6179,7 @@ class $$LogPanenTableTableManager
                 Value<double> gradingPersen = const Value.absent(),
                 Value<double> hargaPerKg = const Value.absent(),
                 Value<double> biayaPanen = const Value.absent(),
+                Value<double?> biayaPanenPerKg = const Value.absent(),
               }) => LogPanenCompanion(
                 id: id,
                 blokId: blokId,
@@ -6116,6 +6190,7 @@ class $$LogPanenTableTableManager
                 gradingPersen: gradingPersen,
                 hargaPerKg: hargaPerKg,
                 biayaPanen: biayaPanen,
+                biayaPanenPerKg: biayaPanenPerKg,
               ),
           createCompanionCallback:
               ({
@@ -6128,6 +6203,7 @@ class $$LogPanenTableTableManager
                 Value<double> gradingPersen = const Value.absent(),
                 required double hargaPerKg,
                 required double biayaPanen,
+                Value<double?> biayaPanenPerKg = const Value.absent(),
               }) => LogPanenCompanion.insert(
                 id: id,
                 blokId: blokId,
@@ -6138,6 +6214,7 @@ class $$LogPanenTableTableManager
                 gradingPersen: gradingPersen,
                 hargaPerKg: hargaPerKg,
                 biayaPanen: biayaPanen,
+                biayaPanenPerKg: biayaPanenPerKg,
               ),
           withReferenceMapper: (p0) => p0
               .map(

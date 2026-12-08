@@ -76,6 +76,7 @@ class LogPanen extends Table {
   RealColumn get gradingPersen => real().withDefault(const Constant(0.0))();
   RealColumn get hargaPerKg => real()();
   RealColumn get biayaPanen => real()();
+  RealColumn get biayaPanenPerKg => real().nullable()();
 }
 
 /// Potongan tambahan per transaksi panen (kg, persen setelah grading, atau rupiah setelah Nett 2).
@@ -682,7 +683,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -704,6 +705,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 5) {
         await migrator.createTable(rotasiPanen);
         await migrator.addColumn(logPanen, logPanen.rotasiId);
+      }
+      if (from < 6) {
+        await migrator.addColumn(logPanen, logPanen.biayaPanenPerKg);
       }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),

@@ -218,6 +218,7 @@ class CatatanPanen {
     this.gradingPersen = 0,
     required this.hargaPerKg,
     required this.biayaPanen,
+    this.biayaPanenPerKg,
     required this.blok,
     this.daftarBlok = const [],
     this.potonganLain = const [],
@@ -233,6 +234,7 @@ class CatatanPanen {
   final double gradingPersen;
   final double hargaPerKg;
   final double biayaPanen;
+  final double? biayaPanenPerKg;
   final BlokKebun blok;
   final List<BlokKebun> daftarBlok;
   final List<PotonganPanenItem> potonganLain;
@@ -250,11 +252,15 @@ class CatatanPanen {
       gradingPersen: row.panen.gradingPersen,
       hargaPerKg: row.panen.hargaPerKg,
       biayaPanen: row.panen.biayaPanen,
+      biayaPanenPerKg: row.panen.biayaPanenPerKg,
       blok: daftar.isNotEmpty ? daftar.first : BlokKebun.fromRow(row.blok),
       daftarBlok: daftar,
       potonganLain: row.potongan.map(PotonganPanenItem.fromRow).toList(),
     );
   }
+
+  double get biayaPanenEfektifPerKg =>
+      beratNett1Kg > 0 ? biayaPanen / beratNett1Kg : 0;
 
   bool get masukRotasi => rotasiId != null;
 

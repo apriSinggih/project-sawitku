@@ -432,7 +432,12 @@ class _PanenSheet extends ConsumerWidget {
                         const Divider(),
                         InfoRow(
                           label: 'Biaya panen',
-                          value: formatRupiah(panen.biayaPanen),
+                          value:
+                              panen.biayaPanenPerKg != null &&
+                                  panen.biayaPanenPerKg! > 0
+                              ? '${formatRupiah(panen.biayaPanen)} '
+                                    '(${formatRupiah(panen.biayaPanenPerKg!)}/kg)'
+                              : formatRupiah(panen.biayaPanen),
                         ),
                         const Divider(),
                         InfoRow(

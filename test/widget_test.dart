@@ -238,9 +238,13 @@ void main() {
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Biaya panen'),
-      '200000',
+      '250',
     );
     await tester.pumpAndSettle();
+    expect(
+      find.text('Total biaya panen: Rp 200.000 (800 kg × Rp 250/kg)'),
+      findsOneWidget,
+    );
 
     // Tambah potongan lain setelah grading (kg) dan setelah Nett 2 (Rp)
     await tester.ensureVisible(find.text('+ Potongan Air'));
@@ -282,12 +286,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('740 kg'), findsOneWidget);
+    expect(find.text('Rp 200.000'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
-    // Cek rincian potongan di sheet detail lalu edit catatan panen
+    // Cek rincian potongan dan tarif biaya panen per kg di sheet detail
     await tester.tap(find.text('Nett 1 800 kg • 40 janjang • BJR 20 kg'));
     await tester.pumpAndSettle();
+    expect(find.text('Rp 200.000 (Rp 250/kg)'), findsOneWidget);
     expect(find.text('Rincian Potongan Lain'), findsOneWidget);
     expect(find.text('Potongan Air'), findsOneWidget);
     expect(find.text('Uang Timbang'), findsOneWidget);
@@ -334,6 +340,10 @@ void main() {
       '3000',
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Total (Rp)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Per kg (Nett 1)'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Simpan Perubahan'));
     await tester.pumpAndSettle();
@@ -342,6 +352,7 @@ void main() {
       find.text('Nett 1 1.000 kg • 40 janjang • BJR 25 kg'),
       findsOneWidget,
     );
+    expect(find.text('Rp 250.000'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
