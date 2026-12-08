@@ -79,6 +79,7 @@ class PanenDaoManager {
 mixin _$CatatanDaoMixin on DatabaseAccessor<AppDatabase> {
   $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
   $CatatanBebasTable get catatanBebas => attachedDatabase.catatanBebas;
+  $CatatanTabunganTable get catatanTabungan => attachedDatabase.catatanTabungan;
   CatatanDaoManager get managers => CatatanDaoManager(this);
 }
 
@@ -89,6 +90,11 @@ class CatatanDaoManager {
       $$BlokLahanTableTableManager(_db.attachedDatabase, _db.blokLahan);
   $$CatatanBebasTableTableManager get catatanBebas =>
       $$CatatanBebasTableTableManager(_db.attachedDatabase, _db.catatanBebas);
+  $$CatatanTabunganTableTableManager get catatanTabungan =>
+      $$CatatanTabunganTableTableManager(
+        _db.attachedDatabase,
+        _db.catatanTabungan,
+      );
 }
 
 class $BlokLahanTable extends BlokLahan
@@ -3930,6 +3936,453 @@ class CatatanBebasCompanion extends UpdateCompanion<CatatanBebasData> {
   }
 }
 
+class $CatatanTabunganTable extends CatatanTabungan
+    with TableInfo<$CatatanTabunganTable, CatatanTabunganData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CatatanTabunganTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _jenisMeta = const VerificationMeta('jenis');
+  @override
+  late final GeneratedColumn<String> jenis = GeneratedColumn<String>(
+    'jenis',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nominalMeta = const VerificationMeta(
+    'nominal',
+  );
+  @override
+  late final GeneratedColumn<double> nominal = GeneratedColumn<double>(
+    'nominal',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tanggalMeta = const VerificationMeta(
+    'tanggal',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tanggal = GeneratedColumn<DateTime>(
+    'tanggal',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _keteranganMeta = const VerificationMeta(
+    'keterangan',
+  );
+  @override
+  late final GeneratedColumn<String> keterangan = GeneratedColumn<String>(
+    'keterangan',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _catatanMeta = const VerificationMeta(
+    'catatan',
+  );
+  @override
+  late final GeneratedColumn<String> catatan = GeneratedColumn<String>(
+    'catatan',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    jenis,
+    nominal,
+    tanggal,
+    keterangan,
+    catatan,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'catatan_tabungan';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CatatanTabunganData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('jenis')) {
+      context.handle(
+        _jenisMeta,
+        jenis.isAcceptableOrUnknown(data['jenis']!, _jenisMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jenisMeta);
+    }
+    if (data.containsKey('nominal')) {
+      context.handle(
+        _nominalMeta,
+        nominal.isAcceptableOrUnknown(data['nominal']!, _nominalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nominalMeta);
+    }
+    if (data.containsKey('tanggal')) {
+      context.handle(
+        _tanggalMeta,
+        tanggal.isAcceptableOrUnknown(data['tanggal']!, _tanggalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tanggalMeta);
+    }
+    if (data.containsKey('keterangan')) {
+      context.handle(
+        _keteranganMeta,
+        keterangan.isAcceptableOrUnknown(data['keterangan']!, _keteranganMeta),
+      );
+    }
+    if (data.containsKey('catatan')) {
+      context.handle(
+        _catatanMeta,
+        catatan.isAcceptableOrUnknown(data['catatan']!, _catatanMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CatatanTabunganData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CatatanTabunganData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      jenis: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jenis'],
+      )!,
+      nominal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}nominal'],
+      )!,
+      tanggal: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tanggal'],
+      )!,
+      keterangan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}keterangan'],
+      )!,
+      catatan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catatan'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CatatanTabunganTable createAlias(String alias) {
+    return $CatatanTabunganTable(attachedDatabase, alias);
+  }
+}
+
+class CatatanTabunganData extends DataClass
+    implements Insertable<CatatanTabunganData> {
+  final int id;
+
+  /// Jenis mutasi: `SETOR` atau `TARIK`.
+  final String jenis;
+  final double nominal;
+  final DateTime tanggal;
+  final String keterangan;
+  final String? catatan;
+  final DateTime createdAt;
+  const CatatanTabunganData({
+    required this.id,
+    required this.jenis,
+    required this.nominal,
+    required this.tanggal,
+    required this.keterangan,
+    this.catatan,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['jenis'] = Variable<String>(jenis);
+    map['nominal'] = Variable<double>(nominal);
+    map['tanggal'] = Variable<DateTime>(tanggal);
+    map['keterangan'] = Variable<String>(keterangan);
+    if (!nullToAbsent || catatan != null) {
+      map['catatan'] = Variable<String>(catatan);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  CatatanTabunganCompanion toCompanion(bool nullToAbsent) {
+    return CatatanTabunganCompanion(
+      id: Value(id),
+      jenis: Value(jenis),
+      nominal: Value(nominal),
+      tanggal: Value(tanggal),
+      keterangan: Value(keterangan),
+      catatan: catatan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catatan),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CatatanTabunganData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CatatanTabunganData(
+      id: serializer.fromJson<int>(json['id']),
+      jenis: serializer.fromJson<String>(json['jenis']),
+      nominal: serializer.fromJson<double>(json['nominal']),
+      tanggal: serializer.fromJson<DateTime>(json['tanggal']),
+      keterangan: serializer.fromJson<String>(json['keterangan']),
+      catatan: serializer.fromJson<String?>(json['catatan']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'jenis': serializer.toJson<String>(jenis),
+      'nominal': serializer.toJson<double>(nominal),
+      'tanggal': serializer.toJson<DateTime>(tanggal),
+      'keterangan': serializer.toJson<String>(keterangan),
+      'catatan': serializer.toJson<String?>(catatan),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  CatatanTabunganData copyWith({
+    int? id,
+    String? jenis,
+    double? nominal,
+    DateTime? tanggal,
+    String? keterangan,
+    Value<String?> catatan = const Value.absent(),
+    DateTime? createdAt,
+  }) => CatatanTabunganData(
+    id: id ?? this.id,
+    jenis: jenis ?? this.jenis,
+    nominal: nominal ?? this.nominal,
+    tanggal: tanggal ?? this.tanggal,
+    keterangan: keterangan ?? this.keterangan,
+    catatan: catatan.present ? catatan.value : this.catatan,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CatatanTabunganData copyWithCompanion(CatatanTabunganCompanion data) {
+    return CatatanTabunganData(
+      id: data.id.present ? data.id.value : this.id,
+      jenis: data.jenis.present ? data.jenis.value : this.jenis,
+      nominal: data.nominal.present ? data.nominal.value : this.nominal,
+      tanggal: data.tanggal.present ? data.tanggal.value : this.tanggal,
+      keterangan: data.keterangan.present
+          ? data.keterangan.value
+          : this.keterangan,
+      catatan: data.catatan.present ? data.catatan.value : this.catatan,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatatanTabunganData(')
+          ..write('id: $id, ')
+          ..write('jenis: $jenis, ')
+          ..write('nominal: $nominal, ')
+          ..write('tanggal: $tanggal, ')
+          ..write('keterangan: $keterangan, ')
+          ..write('catatan: $catatan, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, jenis, nominal, tanggal, keterangan, catatan, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CatatanTabunganData &&
+          other.id == this.id &&
+          other.jenis == this.jenis &&
+          other.nominal == this.nominal &&
+          other.tanggal == this.tanggal &&
+          other.keterangan == this.keterangan &&
+          other.catatan == this.catatan &&
+          other.createdAt == this.createdAt);
+}
+
+class CatatanTabunganCompanion extends UpdateCompanion<CatatanTabunganData> {
+  final Value<int> id;
+  final Value<String> jenis;
+  final Value<double> nominal;
+  final Value<DateTime> tanggal;
+  final Value<String> keterangan;
+  final Value<String?> catatan;
+  final Value<DateTime> createdAt;
+  const CatatanTabunganCompanion({
+    this.id = const Value.absent(),
+    this.jenis = const Value.absent(),
+    this.nominal = const Value.absent(),
+    this.tanggal = const Value.absent(),
+    this.keterangan = const Value.absent(),
+    this.catatan = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  CatatanTabunganCompanion.insert({
+    this.id = const Value.absent(),
+    required String jenis,
+    required double nominal,
+    required DateTime tanggal,
+    this.keterangan = const Value.absent(),
+    this.catatan = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : jenis = Value(jenis),
+       nominal = Value(nominal),
+       tanggal = Value(tanggal);
+  static Insertable<CatatanTabunganData> custom({
+    Expression<int>? id,
+    Expression<String>? jenis,
+    Expression<double>? nominal,
+    Expression<DateTime>? tanggal,
+    Expression<String>? keterangan,
+    Expression<String>? catatan,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (jenis != null) 'jenis': jenis,
+      if (nominal != null) 'nominal': nominal,
+      if (tanggal != null) 'tanggal': tanggal,
+      if (keterangan != null) 'keterangan': keterangan,
+      if (catatan != null) 'catatan': catatan,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  CatatanTabunganCompanion copyWith({
+    Value<int>? id,
+    Value<String>? jenis,
+    Value<double>? nominal,
+    Value<DateTime>? tanggal,
+    Value<String>? keterangan,
+    Value<String?>? catatan,
+    Value<DateTime>? createdAt,
+  }) {
+    return CatatanTabunganCompanion(
+      id: id ?? this.id,
+      jenis: jenis ?? this.jenis,
+      nominal: nominal ?? this.nominal,
+      tanggal: tanggal ?? this.tanggal,
+      keterangan: keterangan ?? this.keterangan,
+      catatan: catatan ?? this.catatan,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (jenis.present) {
+      map['jenis'] = Variable<String>(jenis.value);
+    }
+    if (nominal.present) {
+      map['nominal'] = Variable<double>(nominal.value);
+    }
+    if (tanggal.present) {
+      map['tanggal'] = Variable<DateTime>(tanggal.value);
+    }
+    if (keterangan.present) {
+      map['keterangan'] = Variable<String>(keterangan.value);
+    }
+    if (catatan.present) {
+      map['catatan'] = Variable<String>(catatan.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CatatanTabunganCompanion(')
+          ..write('id: $id, ')
+          ..write('jenis: $jenis, ')
+          ..write('nominal: $nominal, ')
+          ..write('tanggal: $tanggal, ')
+          ..write('keterangan: $keterangan, ')
+          ..write('catatan: $catatan, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3943,6 +4396,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PotonganPanenTable potonganPanen = $PotonganPanenTable(this);
   late final $PanenBlokTable panenBlok = $PanenBlokTable(this);
   late final $CatatanBebasTable catatanBebas = $CatatanBebasTable(this);
+  late final $CatatanTabunganTable catatanTabungan = $CatatanTabunganTable(
+    this,
+  );
   late final BlokLahanDao blokLahanDao = BlokLahanDao(this as AppDatabase);
   late final PerawatanDao perawatanDao = PerawatanDao(this as AppDatabase);
   late final PanenDao panenDao = PanenDao(this as AppDatabase);
@@ -3961,6 +4417,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     potonganPanen,
     panenBlok,
     catatanBebas,
+    catatanTabungan,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7911,6 +8368,261 @@ typedef $$CatatanBebasTableProcessedTableManager =
       CatatanBebasData,
       PrefetchHooks Function({bool blokId})
     >;
+typedef $$CatatanTabunganTableCreateCompanionBuilder =
+    CatatanTabunganCompanion Function({
+      Value<int> id,
+      required String jenis,
+      required double nominal,
+      required DateTime tanggal,
+      Value<String> keterangan,
+      Value<String?> catatan,
+      Value<DateTime> createdAt,
+    });
+typedef $$CatatanTabunganTableUpdateCompanionBuilder =
+    CatatanTabunganCompanion Function({
+      Value<int> id,
+      Value<String> jenis,
+      Value<double> nominal,
+      Value<DateTime> tanggal,
+      Value<String> keterangan,
+      Value<String?> catatan,
+      Value<DateTime> createdAt,
+    });
+
+class $$CatatanTabunganTableFilterComposer
+    extends Composer<_$AppDatabase, $CatatanTabunganTable> {
+  $$CatatanTabunganTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get jenis => $composableBuilder(
+    column: $table.jenis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get nominal => $composableBuilder(
+    column: $table.nominal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tanggal => $composableBuilder(
+    column: $table.tanggal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get keterangan => $composableBuilder(
+    column: $table.keterangan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CatatanTabunganTableOrderingComposer
+    extends Composer<_$AppDatabase, $CatatanTabunganTable> {
+  $$CatatanTabunganTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get jenis => $composableBuilder(
+    column: $table.jenis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get nominal => $composableBuilder(
+    column: $table.nominal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tanggal => $composableBuilder(
+    column: $table.tanggal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get keterangan => $composableBuilder(
+    column: $table.keterangan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get catatan => $composableBuilder(
+    column: $table.catatan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CatatanTabunganTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CatatanTabunganTable> {
+  $$CatatanTabunganTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get jenis =>
+      $composableBuilder(column: $table.jenis, builder: (column) => column);
+
+  GeneratedColumn<double> get nominal =>
+      $composableBuilder(column: $table.nominal, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get tanggal =>
+      $composableBuilder(column: $table.tanggal, builder: (column) => column);
+
+  GeneratedColumn<String> get keterangan => $composableBuilder(
+    column: $table.keterangan,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get catatan =>
+      $composableBuilder(column: $table.catatan, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$CatatanTabunganTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CatatanTabunganTable,
+          CatatanTabunganData,
+          $$CatatanTabunganTableFilterComposer,
+          $$CatatanTabunganTableOrderingComposer,
+          $$CatatanTabunganTableAnnotationComposer,
+          $$CatatanTabunganTableCreateCompanionBuilder,
+          $$CatatanTabunganTableUpdateCompanionBuilder,
+          (
+            CatatanTabunganData,
+            BaseReferences<
+              _$AppDatabase,
+              $CatatanTabunganTable,
+              CatatanTabunganData
+            >,
+          ),
+          CatatanTabunganData,
+          PrefetchHooks Function()
+        > {
+  $$CatatanTabunganTableTableManager(
+    _$AppDatabase db,
+    $CatatanTabunganTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CatatanTabunganTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CatatanTabunganTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CatatanTabunganTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> jenis = const Value.absent(),
+                Value<double> nominal = const Value.absent(),
+                Value<DateTime> tanggal = const Value.absent(),
+                Value<String> keterangan = const Value.absent(),
+                Value<String?> catatan = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => CatatanTabunganCompanion(
+                id: id,
+                jenis: jenis,
+                nominal: nominal,
+                tanggal: tanggal,
+                keterangan: keterangan,
+                catatan: catatan,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String jenis,
+                required double nominal,
+                required DateTime tanggal,
+                Value<String> keterangan = const Value.absent(),
+                Value<String?> catatan = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => CatatanTabunganCompanion.insert(
+                id: id,
+                jenis: jenis,
+                nominal: nominal,
+                tanggal: tanggal,
+                keterangan: keterangan,
+                catatan: catatan,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CatatanTabunganTable, CatatanTabunganData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CatatanTabunganTable,
+                    CatatanTabunganData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CatatanTabunganTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CatatanTabunganTable,
+      CatatanTabunganData,
+      $$CatatanTabunganTableFilterComposer,
+      $$CatatanTabunganTableOrderingComposer,
+      $$CatatanTabunganTableAnnotationComposer,
+      $$CatatanTabunganTableCreateCompanionBuilder,
+      $$CatatanTabunganTableUpdateCompanionBuilder,
+      (
+        CatatanTabunganData,
+        BaseReferences<
+          _$AppDatabase,
+          $CatatanTabunganTable,
+          CatatanTabunganData
+        >,
+      ),
+      CatatanTabunganData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7933,4 +8645,6 @@ class $AppDatabaseManager {
       $$PanenBlokTableTableManager(_db, _db.panenBlok);
   $$CatatanBebasTableTableManager get catatanBebas =>
       $$CatatanBebasTableTableManager(_db, _db.catatanBebas);
+  $$CatatanTabunganTableTableManager get catatanTabungan =>
+      $$CatatanTabunganTableTableManager(_db, _db.catatanTabungan);
 }

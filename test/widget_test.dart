@@ -628,4 +628,96 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
+
+  testWidgets('CRUD catatan tabungan terpisah di tab Catatan', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const SawitkuApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Catatan').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tabungan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada catatan tabungan'), findsOneWidget);
+
+    // Tambah setor tabungan
+    await tester.tap(find.text('Catat Tabungan').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nominal'),
+      '500000',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Keterangan (opsional)'),
+      'Sisihan panen',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan Tabungan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sisihan panen'), findsOneWidget);
+    expect(find.text('Rp 500.000'), findsWidgets);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Tambah tarik tabungan
+    await tester.tap(find.text('Catat Tabungan').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tarik (-)'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nominal'),
+      '150000',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Keterangan (opsional)'),
+      'Beli alat',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan Tabungan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Beli alat'), findsOneWidget);
+    expect(find.text('Rp 350.000'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Edit setor tabungan
+    await tester.tap(find.text('Sisihan panen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nominal'),
+      '600000',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp 450.000'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Pastikan dashboard penghasilan tidak terpengaruh
+    await tester.tap(find.text('Dashboard').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Rp 0'), findsWidgets);
+
+    // Kembali ke Tabungan dan hapus salah satu catatan
+    await tester.tap(find.text('Catatan').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tabungan'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip('Hapus tabungan').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hapus tabungan').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus').last);
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
 }

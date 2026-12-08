@@ -484,3 +484,95 @@ class CatatanItem {
     return firstLine.isEmpty ? 'Tanpa judul' : firstLine;
   }
 }
+
+/// Jenis mutasi catatan tabungan pribadi (tidak memengaruhi penghasilan).
+enum JenisTabungan {
+  setor('SETOR', 'Setor Tabungan'),
+  tarik('TARIK', 'Tarik Tabungan');
+
+  const JenisTabungan(this.kode, this.label);
+
+  final String kode;
+  final String label;
+
+  bool get isSetor => this == JenisTabungan.setor;
+
+  static JenisTabungan parse(String raw) {
+    final normalized = raw.trim().toUpperCase();
+    return JenisTabungan.values.firstWhere(
+      (value) => value.kode == normalized,
+      orElse: () => JenisTabungan.setor,
+    );
+  }
+}
+
+/// Satu entri catatan uang tabungan mandiri.
+class TabunganItem {
+  const TabunganItem({
+    required this.id,
+    required this.jenis,
+    required this.nominal,
+    required this.tanggal,
+    required this.keterangan,
+    this.catatan,
+    required this.createdAt,
+  });
+
+  final int id;
+  final JenisTabungan jenis;
+  final double nominal;
+  final DateTime tanggal;
+  final String keterangan;
+  final String? catatan;
+  final DateTime createdAt;
+
+  factory TabunganItem.fromRow(CatatanTabunganData row) {
+    return TabunganItem(
+      id: row.id,
+      jenis: JenisTabungan.parse(row.jenis),
+      nominal: row.nominal,
+      tanggal: row.tanggal,
+      keterangan: row.keterangan,
+      catatan: row.catatan,
+      createdAt: row.createdAt,
+    );
+  }
+
+  double get deltaSaldo => jenis.isSetor ? nominal : -nominal;
+
+  String get labelTampil =>
+      keterangan.trim().isEmpty ? jenis.label : keterangan.trim();
+}
+
+/// Ringkasan akumulasi catatan tabungan (terpisah dari penghasilan kebun).
+class RingkasanTabungan {
+  const RingkasanTabungan({
+    required this.totalSetor,
+    required this.totalTarik,
+    required this.saldo,
+    required this.jumlahTransaksi,
+  });
+
+  final double totalSetor;
+  final double totalTarik;
+  final double saldo;
+  final int jumlahTransaksi;
+
+  factory RingkasanTabungan.hitung(List<TabunganItem> items) {
+    var setor = 0.0;
+    var tarik = 0.0;
+    for (final item in items) {
+      if (item.jenis.isSetor) {
+        setor += item.nominal;
+      } else {
+        tarik += item.nominal;
+      }
+    }
+    return RingkasanTabungan(
+      totalSetor: setor,
+      totalTarik: tarik,
+      saldo: setor - tarik,
+      jumlahTransaksi: items.length,
+    );
+  }
+}

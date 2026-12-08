@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sawitku/core/database/app_database.dart';
+import 'package:sawitku/core/models/domain_models.dart';
 
 void main() {
   late AppDatabase database;
@@ -588,6 +589,55 @@ void main() {
       await database.catatanDao.deleteCatatan(id1);
       await database.catatanDao.deleteCatatan(id2);
       expect(await database.catatanDao.watchAll().first, isEmpty);
+    },
+  );
+
+  test(
+    'catatanDao supports tabungan CRUD and saldo calculation independently',
+    () async {
+      final id1 = await database.catatanDao.insertTabungan(
+        CatatanTabunganCompanion.insert(
+          jenis: 'SETOR',
+          nominal: 500000,
+          tanggal: DateTime(2026, 12, 1),
+          keterangan: const Value('Sisihan panen'),
+        ),
+      );
+      final id2 = await database.catatanDao.insertTabungan(
+        CatatanTabunganCompanion.insert(
+          jenis: 'TARIK',
+          nominal: 150000,
+          tanggal: DateTime(2026, 12, 2),
+          keterangan: const Value('Beli alat'),
+        ),
+      );
+
+      var rows = await database.catatanDao.watchTabungan().first;
+      expect(rows.map((e) => e.id), [id2, id1]);
+
+      var ringkasan = RingkasanTabungan.hitung(
+        rows.map(TabunganItem.fromRow).toList(),
+      );
+      expect(ringkasan.totalSetor, 500000);
+      expect(ringkasan.totalTarik, 150000);
+      expect(ringkasan.saldo, 350000);
+
+      final row1 = rows.firstWhere((e) => e.id == id1);
+      await database.catatanDao.updateTabungan(
+        row1.copyWith(nominal: 600000, keterangan: 'Sisihan panen revisi'),
+      );
+
+      rows = await database.catatanDao.watchTabungan().first;
+      ringkasan = RingkasanTabungan.hitung(
+        rows.map(TabunganItem.fromRow).toList(),
+      );
+      expect(ringkasan.totalSetor, 600000);
+      expect(ringkasan.saldo, 450000);
+      expect(await database.select(database.logPanen).get(), isEmpty);
+
+      await database.catatanDao.deleteTabungan(id1);
+      await database.catatanDao.deleteTabungan(id2);
+      expect(await database.catatanDao.watchTabungan().first, isEmpty);
     },
   );
 }

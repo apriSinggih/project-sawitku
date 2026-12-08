@@ -118,6 +118,20 @@ class CatatanBebas extends Table {
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+/// Catatan uang tabungan mandiri (hanya pencatatan, tidak memengaruhi penghasilan).
+@DataClassName('CatatanTabunganData')
+class CatatanTabungan extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Jenis mutasi: `SETOR` atau `TARIK`.
+  TextColumn get jenis => text()();
+  RealColumn get nominal => real()();
+  DateTimeColumn get tanggal => dateTime()();
+  TextColumn get keterangan => text().withDefault(const Constant(''))();
+  TextColumn get catatan => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 @DriftAccessor(tables: [BlokLahan, LogPanen, PanenBlok])
 class BlokLahanDao extends DatabaseAccessor<AppDatabase>
     with _$BlokLahanDaoMixin {
@@ -679,7 +693,7 @@ class PanenDao extends DatabaseAccessor<AppDatabase> with _$PanenDaoMixin {
       (delete(logPanen)..where((row) => row.id.equals(id))).go();
 }
 
-@DriftAccessor(tables: [CatatanBebas, BlokLahan])
+@DriftAccessor(tables: [CatatanBebas, BlokLahan, CatatanTabungan])
 class CatatanDao extends DatabaseAccessor<AppDatabase> with _$CatatanDaoMixin {
   CatatanDao(super.db);
 
@@ -717,6 +731,22 @@ class CatatanDao extends DatabaseAccessor<AppDatabase> with _$CatatanDaoMixin {
 
   Future<int> deleteCatatan(int id) =>
       (delete(catatanBebas)..where((row) => row.id.equals(id))).go();
+
+  Stream<List<CatatanTabunganData>> watchTabungan() =>
+      (select(catatanTabungan)..orderBy([
+            (row) => OrderingTerm.desc(row.tanggal),
+            (row) => OrderingTerm.desc(row.id),
+          ]))
+          .watch();
+
+  Future<int> insertTabungan(CatatanTabunganCompanion data) =>
+      into(catatanTabungan).insert(data);
+
+  Future<bool> updateTabungan(CatatanTabunganData data) =>
+      update(catatanTabungan).replace(data);
+
+  Future<int> deleteTabungan(int id) =>
+      (delete(catatanTabungan)..where((row) => row.id.equals(id))).go();
 }
 
 @DriftDatabase(
@@ -730,6 +760,7 @@ class CatatanDao extends DatabaseAccessor<AppDatabase> with _$CatatanDaoMixin {
     PotonganPanen,
     PanenBlok,
     CatatanBebas,
+    CatatanTabungan,
   ],
   daos: [BlokLahanDao, PerawatanDao, PanenDao, CatatanDao],
 )
@@ -740,7 +771,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -768,6 +799,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 7) {
         await migrator.createTable(catatanBebas);
+      }
+      if (from < 8) {
+        await migrator.createTable(catatanTabungan);
       }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),

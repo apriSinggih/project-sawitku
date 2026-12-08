@@ -49,3 +49,44 @@ final class CatatanListProvider
 }
 
 String _$catatanListHash() => r'644fddc2aa2a896a6efe6eb3d7201da9db4497d5';
+
+@ProviderFor(tabunganList)
+final tabunganListProvider = TabunganListProvider._();
+
+final class TabunganListProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<TabunganItem>>,
+          List<TabunganItem>,
+          Stream<List<TabunganItem>>
+        >
+    with
+        $FutureModifier<List<TabunganItem>>,
+        $StreamProvider<List<TabunganItem>> {
+  TabunganListProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tabunganListProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tabunganListHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<TabunganItem>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<TabunganItem>> create(Ref ref) {
+    return tabunganList(ref);
+  }
+}
+
+String _$tabunganListHash() => r'b66d46944ebbe33e5cd1f0b422eaff110448aae2';

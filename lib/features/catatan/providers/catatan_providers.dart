@@ -13,3 +13,12 @@ Stream<List<CatatanItem>> catatanList(Ref ref) {
       .watchAll()
       .map((rows) => rows.map(CatatanItem.fromRingkas).toList());
 }
+
+@riverpod
+Stream<List<TabunganItem>> tabunganList(Ref ref) {
+  return ref
+      .watch(appDatabaseProvider)
+      .catatanDao
+      .watchTabungan()
+      .map((rows) => rows.map(TabunganItem.fromRow).toList());
+}
