@@ -119,6 +119,9 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
                 final rataGrading = beratNett1 > 0
                     ? (potonganGrading / beratNett1) * 100
                     : 0.0;
+                final jumlahGabungan = panen
+                    .where((item) => item.isGabungan)
+                    .length;
 
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
@@ -132,6 +135,7 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
                         bjr: janjang > 0 ? beratNett1 / janjang : 0,
                         rataGrading: rataGrading,
                         jumlah: panen.length,
+                        jumlahGabungan: _blokId != null ? jumlahGabungan : 0,
                       ),
                     ),
                     const SizedBox(height: 22),
@@ -177,6 +181,7 @@ class _RingkasanPanen extends StatelessWidget {
     required this.bjr,
     required this.rataGrading,
     required this.jumlah,
+    this.jumlahGabungan = 0,
   });
 
   final double tonase;
@@ -186,6 +191,7 @@ class _RingkasanPanen extends StatelessWidget {
   final double bjr;
   final double rataGrading;
   final int jumlah;
+  final int jumlahGabungan;
 
   @override
   Widget build(BuildContext context) {
@@ -294,6 +300,17 @@ class _RingkasanPanen extends StatelessWidget {
               ),
             ],
           ),
+          if (jumlahGabungan > 0) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Termasuk $jumlahGabungan panen gabungan (berat tidak dipisah per blok)',
+              style: const TextStyle(
+                color: Color(0xFFBCE4D5),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ],
       ),
     );

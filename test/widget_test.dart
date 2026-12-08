@@ -357,4 +357,91 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
+
+  testWidgets('panen gabungan dua blok di tab Panen', (tester) async {
+    await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok A',
+        luasHektar: 2,
+        jumlahPokok: 250,
+        tahunTanam: 2019,
+      ),
+    );
+    await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok B',
+        luasHektar: 3,
+        jumlahPokok: 350,
+        tahunTanam: 2020,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const SawitkuApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Panen').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Catat Panen').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Gabungan Blok'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Blok A (2 ha)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blok B (3 ha)'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 blok dipilih • Total 5 ha'), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.widgetWithText(TextFormField, 'Jumlah janjang'),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Jumlah janjang'),
+      '60',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Berat Nett 1'),
+      '1200',
+    );
+    await tester.ensureVisible(
+      find.widgetWithText(TextFormField, 'Harga TBS'),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Harga TBS'),
+      '2500',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Simpan Panen'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Blok A + Blok B'), findsOneWidget);
+    expect(find.text('Gabungan'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Blok A + Blok B'));
+    await tester.pumpAndSettle();
+    expect(find.text('Panen Gabungan (2 Blok)'), findsOneWidget);
+    expect(find.text('Blok A, Blok B'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Edit Catatan Panen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit Catatan Panen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Panen'), findsOneWidget);
+    expect(find.text('2 blok dipilih • Total 5 ha'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
 }

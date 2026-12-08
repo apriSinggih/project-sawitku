@@ -31,12 +31,18 @@ class PanenTile extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.accentLight,
+                  color: panen.isGabungan
+                      ? AppColors.primaryLight
+                      : AppColors.accentLight,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: const Icon(
-                  Icons.agriculture_rounded,
-                  color: AppColors.accent,
+                child: Icon(
+                  panen.isGabungan
+                      ? Icons.layers_rounded
+                      : Icons.agriculture_rounded,
+                  color: panen.isGabungan
+                      ? AppColors.primary
+                      : AppColors.accent,
                   size: 21,
                 ),
               ),
@@ -45,17 +51,47 @@ class PanenTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      [
-                        if (tampilkanBlok) panen.blok.namaBlok,
-                        formatTanggal(panen.tanggal),
-                      ].join(' • '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            [
+                              if (tampilkanBlok || panen.isGabungan)
+                                panen.labelBlok,
+                              formatTanggal(panen.tanggal),
+                            ].join(' • '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (panen.isGabungan) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryLight,
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.pill,
+                              ),
+                            ),
+                            child: const Text(
+                              'Gabungan',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -230,12 +266,18 @@ class _PanenSheet extends ConsumerWidget {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: AppColors.accentLight,
+                          color: panen.isGabungan
+                              ? AppColors.primaryLight
+                              : AppColors.accentLight,
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
-                        child: const Icon(
-                          Icons.agriculture_rounded,
-                          color: AppColors.accent,
+                        child: Icon(
+                          panen.isGabungan
+                              ? Icons.layers_rounded
+                              : Icons.agriculture_rounded,
+                          color: panen.isGabungan
+                              ? AppColors.primary
+                              : AppColors.accent,
                           size: 22,
                         ),
                       ),
@@ -245,7 +287,9 @@ class _PanenSheet extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              panen.blok.namaBlok,
+                              panen.isGabungan
+                                  ? 'Panen Gabungan (${panen.semuaBlok.length} Blok)'
+                                  : panen.blok.namaBlok,
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
@@ -275,6 +319,18 @@ class _PanenSheet extends ConsumerWidget {
                     showShadow: false,
                     child: Column(
                       children: [
+                        if (panen.isGabungan) ...[
+                          InfoRow(
+                            label: 'Blok tergabung',
+                            value: panen.labelBlokLengkap,
+                          ),
+                          const Divider(),
+                          InfoRow(
+                            label: 'Total luas blok',
+                            value: '${formatAngka(panen.totalLuasHektar)} ha',
+                          ),
+                          const Divider(),
+                        ],
                         InfoRow(
                           label: 'Jumlah janjang',
                           value: '${panen.jumlahJanjang} janjang',
@@ -397,11 +453,14 @@ class _PanenSheet extends ConsumerWidget {
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
                     onPressed: () async {
+                      final label = panen.isGabungan
+                          ? 'panen gabungan (${panen.labelBlokLengkap})'
+                          : panen.blok.namaBlok;
                       final yakin = await showConfirmDialog(
                         context,
                         title: 'Hapus catatan panen?',
                         message:
-                            'Catatan panen ${panen.blok.namaBlok} tanggal '
+                            'Catatan panen $label tanggal '
                             '${formatTanggal(panen.tanggal)} akan dihapus permanen.',
                       );
                       if (!yakin) return;

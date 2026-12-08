@@ -5,6 +5,8 @@ part of 'app_database.dart';
 // ignore_for_file: type=lint
 mixin _$BlokLahanDaoMixin on DatabaseAccessor<AppDatabase> {
   $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
+  $LogPanenTable get logPanen => attachedDatabase.logPanen;
+  $PanenBlokTable get panenBlok => attachedDatabase.panenBlok;
   BlokLahanDaoManager get managers => BlokLahanDaoManager(this);
 }
 
@@ -13,6 +15,10 @@ class BlokLahanDaoManager {
   BlokLahanDaoManager(this._db);
   $$BlokLahanTableTableManager get blokLahan =>
       $$BlokLahanTableTableManager(_db.attachedDatabase, _db.blokLahan);
+  $$LogPanenTableTableManager get logPanen =>
+      $$LogPanenTableTableManager(_db.attachedDatabase, _db.logPanen);
+  $$PanenBlokTableTableManager get panenBlok =>
+      $$PanenBlokTableTableManager(_db.attachedDatabase, _db.panenBlok);
 }
 
 mixin _$PerawatanDaoMixin on DatabaseAccessor<AppDatabase> {
@@ -47,6 +53,7 @@ mixin _$PanenDaoMixin on DatabaseAccessor<AppDatabase> {
   $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
   $LogPanenTable get logPanen => attachedDatabase.logPanen;
   $PotonganPanenTable get potonganPanen => attachedDatabase.potonganPanen;
+  $PanenBlokTable get panenBlok => attachedDatabase.panenBlok;
   PanenDaoManager get managers => PanenDaoManager(this);
 }
 
@@ -59,6 +66,8 @@ class PanenDaoManager {
       $$LogPanenTableTableManager(_db.attachedDatabase, _db.logPanen);
   $$PotonganPanenTableTableManager get potonganPanen =>
       $$PotonganPanenTableTableManager(_db.attachedDatabase, _db.potonganPanen);
+  $$PanenBlokTableTableManager get panenBlok =>
+      $$PanenBlokTableTableManager(_db.attachedDatabase, _db.panenBlok);
 }
 
 class $BlokLahanTable extends BlokLahan
@@ -2709,6 +2718,224 @@ class PotonganPanenCompanion extends UpdateCompanion<PotonganPanenData> {
   }
 }
 
+class $PanenBlokTable extends PanenBlok
+    with TableInfo<$PanenBlokTable, PanenBlokData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PanenBlokTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _panenIdMeta = const VerificationMeta(
+    'panenId',
+  );
+  @override
+  late final GeneratedColumn<int> panenId = GeneratedColumn<int>(
+    'panen_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES log_panen (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _blokIdMeta = const VerificationMeta('blokId');
+  @override
+  late final GeneratedColumn<int> blokId = GeneratedColumn<int>(
+    'blok_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES blok_lahan (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [panenId, blokId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'panen_blok';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PanenBlokData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('panen_id')) {
+      context.handle(
+        _panenIdMeta,
+        panenId.isAcceptableOrUnknown(data['panen_id']!, _panenIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_panenIdMeta);
+    }
+    if (data.containsKey('blok_id')) {
+      context.handle(
+        _blokIdMeta,
+        blokId.isAcceptableOrUnknown(data['blok_id']!, _blokIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_blokIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {panenId, blokId};
+  @override
+  PanenBlokData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PanenBlokData(
+      panenId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}panen_id'],
+      )!,
+      blokId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}blok_id'],
+      )!,
+    );
+  }
+
+  @override
+  $PanenBlokTable createAlias(String alias) {
+    return $PanenBlokTable(attachedDatabase, alias);
+  }
+}
+
+class PanenBlokData extends DataClass implements Insertable<PanenBlokData> {
+  final int panenId;
+  final int blokId;
+  const PanenBlokData({required this.panenId, required this.blokId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['panen_id'] = Variable<int>(panenId);
+    map['blok_id'] = Variable<int>(blokId);
+    return map;
+  }
+
+  PanenBlokCompanion toCompanion(bool nullToAbsent) {
+    return PanenBlokCompanion(panenId: Value(panenId), blokId: Value(blokId));
+  }
+
+  factory PanenBlokData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PanenBlokData(
+      panenId: serializer.fromJson<int>(json['panenId']),
+      blokId: serializer.fromJson<int>(json['blokId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'panenId': serializer.toJson<int>(panenId),
+      'blokId': serializer.toJson<int>(blokId),
+    };
+  }
+
+  PanenBlokData copyWith({int? panenId, int? blokId}) => PanenBlokData(
+    panenId: panenId ?? this.panenId,
+    blokId: blokId ?? this.blokId,
+  );
+  PanenBlokData copyWithCompanion(PanenBlokCompanion data) {
+    return PanenBlokData(
+      panenId: data.panenId.present ? data.panenId.value : this.panenId,
+      blokId: data.blokId.present ? data.blokId.value : this.blokId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PanenBlokData(')
+          ..write('panenId: $panenId, ')
+          ..write('blokId: $blokId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(panenId, blokId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PanenBlokData &&
+          other.panenId == this.panenId &&
+          other.blokId == this.blokId);
+}
+
+class PanenBlokCompanion extends UpdateCompanion<PanenBlokData> {
+  final Value<int> panenId;
+  final Value<int> blokId;
+  final Value<int> rowid;
+  const PanenBlokCompanion({
+    this.panenId = const Value.absent(),
+    this.blokId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PanenBlokCompanion.insert({
+    required int panenId,
+    required int blokId,
+    this.rowid = const Value.absent(),
+  }) : panenId = Value(panenId),
+       blokId = Value(blokId);
+  static Insertable<PanenBlokData> custom({
+    Expression<int>? panenId,
+    Expression<int>? blokId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (panenId != null) 'panen_id': panenId,
+      if (blokId != null) 'blok_id': blokId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PanenBlokCompanion copyWith({
+    Value<int>? panenId,
+    Value<int>? blokId,
+    Value<int>? rowid,
+  }) {
+    return PanenBlokCompanion(
+      panenId: panenId ?? this.panenId,
+      blokId: blokId ?? this.blokId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (panenId.present) {
+      map['panen_id'] = Variable<int>(panenId.value);
+    }
+    if (blokId.present) {
+      map['blok_id'] = Variable<int>(blokId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PanenBlokCompanion(')
+          ..write('panenId: $panenId, ')
+          ..write('blokId: $blokId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2719,6 +2946,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $JadwalRotasiTable jadwalRotasi = $JadwalRotasiTable(this);
   late final $LogPanenTable logPanen = $LogPanenTable(this);
   late final $PotonganPanenTable potonganPanen = $PotonganPanenTable(this);
+  late final $PanenBlokTable panenBlok = $PanenBlokTable(this);
   late final BlokLahanDao blokLahanDao = BlokLahanDao(this as AppDatabase);
   late final PerawatanDao perawatanDao = PerawatanDao(this as AppDatabase);
   late final PanenDao panenDao = PanenDao(this as AppDatabase);
@@ -2733,6 +2961,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     jadwalRotasi,
     logPanen,
     potonganPanen,
+    panenBlok,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2770,6 +2999,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('potongan_panen', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'log_panen',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('panen_blok', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'blok_lahan',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('panen_blok', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2850,6 +3093,24 @@ final class $$BlokLahanTableReferences
     ).filter((f) => f.blokId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_logPanenRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PanenBlokTable, List<PanenBlokData>>
+  _panenBlokRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.panenBlok,
+    aliasName: 'blok_lahan__id__panen_blok__blok_id',
+  );
+
+  $$PanenBlokTableProcessedTableManager get panenBlokRefs {
+    final manager = $$PanenBlokTableTableManager(
+      $_db,
+      $_db.panenBlok,
+    ).filter((f) => f.blokId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_panenBlokRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2961,6 +3222,31 @@ class $$BlokLahanTableFilterComposer
           }) => $$LogPanenTableFilterComposer(
             $db: $db,
             $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> panenBlokRefs(
+    Expression<bool> Function($$PanenBlokTableFilterComposer f) f,
+  ) {
+    final $$PanenBlokTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.panenBlok,
+      getReferencedColumn: (t) => t.blokId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PanenBlokTableFilterComposer(
+            $db: $db,
+            $table: $db.panenBlok,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3119,6 +3405,31 @@ class $$BlokLahanTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> panenBlokRefs<T extends Object>(
+    Expression<T> Function($$PanenBlokTableAnnotationComposer a) f,
+  ) {
+    final $$PanenBlokTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.panenBlok,
+      getReferencedColumn: (t) => t.blokId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PanenBlokTableAnnotationComposer(
+            $db: $db,
+            $table: $db.panenBlok,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BlokLahanTableTableManager
@@ -3138,6 +3449,7 @@ class $$BlokLahanTableTableManager
             bool aktivitasPerawatanRefs,
             bool jadwalRotasiRefs,
             bool logPanenRefs,
+            bool panenBlokRefs,
           })
         > {
   $$BlokLahanTableTableManager(_$AppDatabase db, $BlokLahanTable table)
@@ -3196,6 +3508,7 @@ class $$BlokLahanTableTableManager
                 aktivitasPerawatanRefs = false,
                 jadwalRotasiRefs = false,
                 logPanenRefs = false,
+                panenBlokRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -3203,6 +3516,7 @@ class $$BlokLahanTableTableManager
                     if (aktivitasPerawatanRefs) db.aktivitasPerawatan,
                     if (jadwalRotasiRefs) db.jadwalRotasi,
                     if (logPanenRefs) db.logPanen,
+                    if (panenBlokRefs) db.panenBlok,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3267,6 +3581,26 @@ class $$BlokLahanTableTableManager
                           referencedColumn: 'blok_id',
                           typedResults: items,
                         ),
+                      if (panenBlokRefs)
+                        await $_getPrefetchedDataByColumns<
+                          BlokLahanData,
+                          $BlokLahanTable,
+                          PanenBlokData,
+                          $PanenBlokTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BlokLahanTableReferences
+                              ._panenBlokRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BlokLahanTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).panenBlokRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'blok_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3291,6 +3625,7 @@ typedef $$BlokLahanTableProcessedTableManager =
         bool aktivitasPerawatanRefs,
         bool jadwalRotasiRefs,
         bool logPanenRefs,
+        bool panenBlokRefs,
       })
     >;
 typedef $$AktivitasPerawatanTableCreateCompanionBuilder =
@@ -4513,6 +4848,24 @@ final class $$LogPanenTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PanenBlokTable, List<PanenBlokData>>
+  _panenBlokRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.panenBlok,
+    aliasName: 'log_panen__id__panen_blok__panen_id',
+  );
+
+  $$PanenBlokTableProcessedTableManager get panenBlokRefs {
+    final manager = $$PanenBlokTableTableManager(
+      $_db,
+      $_db.panenBlok,
+    ).filter((f) => f.panenId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_panenBlokRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$LogPanenTableFilterComposer
@@ -4598,6 +4951,31 @@ class $$LogPanenTableFilterComposer
           }) => $$PotonganPanenTableFilterComposer(
             $db: $db,
             $table: $db.potonganPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> panenBlokRefs(
+    Expression<bool> Function($$PanenBlokTableFilterComposer f) f,
+  ) {
+    final $$PanenBlokTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.panenBlok,
+      getReferencedColumn: (t) => t.panenId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PanenBlokTableFilterComposer(
+            $db: $db,
+            $table: $db.panenBlok,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4761,6 +5139,31 @@ class $$LogPanenTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> panenBlokRefs<T extends Object>(
+    Expression<T> Function($$PanenBlokTableAnnotationComposer a) f,
+  ) {
+    final $$PanenBlokTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.panenBlok,
+      getReferencedColumn: (t) => t.panenId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PanenBlokTableAnnotationComposer(
+            $db: $db,
+            $table: $db.panenBlok,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$LogPanenTableTableManager
@@ -4776,7 +5179,11 @@ class $$LogPanenTableTableManager
           $$LogPanenTableUpdateCompanionBuilder,
           (LogPanenData, $$LogPanenTableReferences),
           LogPanenData,
-          PrefetchHooks Function({bool blokId, bool potonganPanenRefs})
+          PrefetchHooks Function({
+            bool blokId,
+            bool potonganPanenRefs,
+            bool panenBlokRefs,
+          })
         > {
   $$LogPanenTableTableManager(_$AppDatabase db, $LogPanenTable table)
     : super(
@@ -4837,68 +5244,94 @@ class $$LogPanenTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({blokId = false, potonganPanenRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (potonganPanenRefs) db.potonganPanen,
-              ],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (blokId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.blokId,
-                        referencedTable: $$LogPanenTableReferences._blokIdTable(
-                          db,
-                        ),
-                        referencedColumn: $$LogPanenTableReferences
-                            ._blokIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                blokId = false,
+                potonganPanenRefs = false,
+                panenBlokRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (potonganPanenRefs) db.potonganPanen,
+                    if (panenBlokRefs) db.panenBlok,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (blokId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.blokId,
+                            referencedTable: $$LogPanenTableReferences
+                                ._blokIdTable(db),
+                            referencedColumn: $$LogPanenTableReferences
+                                ._blokIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (potonganPanenRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LogPanenData,
+                          $LogPanenTable,
+                          PotonganPanenData,
+                          $PotonganPanenTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LogPanenTableReferences
+                              ._potonganPanenRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LogPanenTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).potonganPanenRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'panen_id',
+                          typedResults: items,
+                        ),
+                      if (panenBlokRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LogPanenData,
+                          $LogPanenTable,
+                          PanenBlokData,
+                          $PanenBlokTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LogPanenTableReferences
+                              ._panenBlokRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LogPanenTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).panenBlokRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'panen_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (potonganPanenRefs)
-                    await $_getPrefetchedDataByColumns<
-                      LogPanenData,
-                      $LogPanenTable,
-                      PotonganPanenData,
-                      $PotonganPanenTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$LogPanenTableReferences
-                          ._potonganPanenRefsTable(db),
-                      managerFromTypedResult: (p0) => $$LogPanenTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).potonganPanenRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'panen_id',
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -4915,7 +5348,11 @@ typedef $$LogPanenTableProcessedTableManager =
       $$LogPanenTableUpdateCompanionBuilder,
       (LogPanenData, $$LogPanenTableReferences),
       LogPanenData,
-      PrefetchHooks Function({bool blokId, bool potonganPanenRefs})
+      PrefetchHooks Function({
+        bool blokId,
+        bool potonganPanenRefs,
+        bool panenBlokRefs,
+      })
     >;
 typedef $$PotonganPanenTableCreateCompanionBuilder =
     PotonganPanenCompanion Function({
@@ -5231,6 +5668,346 @@ typedef $$PotonganPanenTableProcessedTableManager =
       PotonganPanenData,
       PrefetchHooks Function({bool panenId})
     >;
+typedef $$PanenBlokTableCreateCompanionBuilder = PanenBlokCompanion Function({
+  required int panenId,
+  required int blokId,
+  Value<int> rowid,
+});
+typedef $$PanenBlokTableUpdateCompanionBuilder = PanenBlokCompanion Function({
+  Value<int> panenId,
+  Value<int> blokId,
+  Value<int> rowid,
+});
+
+final class $$PanenBlokTableReferences
+    extends BaseReferences<_$AppDatabase, $PanenBlokTable, PanenBlokData> {
+  $$PanenBlokTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LogPanenTable _panenIdTable(_$AppDatabase db) =>
+      db.logPanen.createAlias('panen_blok__panen_id__log_panen__id');
+
+  $$LogPanenTableProcessedTableManager get panenId {
+    final $_column = $_itemColumn<int>('panen_id')!;
+
+    final manager = $$LogPanenTableTableManager(
+      $_db,
+      $_db.logPanen,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_panenIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BlokLahanTable _blokIdTable(_$AppDatabase db) =>
+      db.blokLahan.createAlias('panen_blok__blok_id__blok_lahan__id');
+
+  $$BlokLahanTableProcessedTableManager get blokId {
+    final $_column = $_itemColumn<int>('blok_id')!;
+
+    final manager = $$BlokLahanTableTableManager(
+      $_db,
+      $_db.blokLahan,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_blokIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PanenBlokTableFilterComposer
+    extends Composer<_$AppDatabase, $PanenBlokTable> {
+  $$PanenBlokTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$LogPanenTableFilterComposer get panenId {
+    final $$LogPanenTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.panenId,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableFilterComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BlokLahanTableFilterComposer get blokId {
+    final $$BlokLahanTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableFilterComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PanenBlokTableOrderingComposer
+    extends Composer<_$AppDatabase, $PanenBlokTable> {
+  $$PanenBlokTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$LogPanenTableOrderingComposer get panenId {
+    final $$LogPanenTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.panenId,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableOrderingComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BlokLahanTableOrderingComposer get blokId {
+    final $$BlokLahanTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableOrderingComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PanenBlokTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PanenBlokTable> {
+  $$PanenBlokTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$LogPanenTableAnnotationComposer get panenId {
+    final $$LogPanenTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.panenId,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableAnnotationComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BlokLahanTableAnnotationComposer get blokId {
+    final $$BlokLahanTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.blokId,
+      referencedTable: $db.blokLahan,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BlokLahanTableAnnotationComposer(
+            $db: $db,
+            $table: $db.blokLahan,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PanenBlokTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PanenBlokTable,
+          PanenBlokData,
+          $$PanenBlokTableFilterComposer,
+          $$PanenBlokTableOrderingComposer,
+          $$PanenBlokTableAnnotationComposer,
+          $$PanenBlokTableCreateCompanionBuilder,
+          $$PanenBlokTableUpdateCompanionBuilder,
+          (PanenBlokData, $$PanenBlokTableReferences),
+          PanenBlokData,
+          PrefetchHooks Function({bool panenId, bool blokId})
+        > {
+  $$PanenBlokTableTableManager(_$AppDatabase db, $PanenBlokTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PanenBlokTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PanenBlokTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PanenBlokTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> panenId = const Value.absent(),
+                Value<int> blokId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PanenBlokCompanion(
+                panenId: panenId,
+                blokId: blokId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int panenId,
+                required int blokId,
+                Value<int> rowid = const Value.absent(),
+              }) => PanenBlokCompanion.insert(
+                panenId: panenId,
+                blokId: blokId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PanenBlokTable, PanenBlokData>(table),
+                  $$PanenBlokTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({panenId = false, blokId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (panenId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.panenId,
+                        referencedTable: $$PanenBlokTableReferences
+                            ._panenIdTable(db),
+                        referencedColumn: $$PanenBlokTableReferences
+                            ._panenIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (blokId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.blokId,
+                        referencedTable: $$PanenBlokTableReferences
+                            ._blokIdTable(db),
+                        referencedColumn: $$PanenBlokTableReferences
+                            ._blokIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PanenBlokTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PanenBlokTable,
+      PanenBlokData,
+      $$PanenBlokTableFilterComposer,
+      $$PanenBlokTableOrderingComposer,
+      $$PanenBlokTableAnnotationComposer,
+      $$PanenBlokTableCreateCompanionBuilder,
+      $$PanenBlokTableUpdateCompanionBuilder,
+      (PanenBlokData, $$PanenBlokTableReferences),
+      PanenBlokData,
+      PrefetchHooks Function({bool panenId, bool blokId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5247,4 +6024,6 @@ class $AppDatabaseManager {
       $$LogPanenTableTableManager(_db, _db.logPanen);
   $$PotonganPanenTableTableManager get potonganPanen =>
       $$PotonganPanenTableTableManager(_db, _db.potonganPanen);
+  $$PanenBlokTableTableManager get panenBlok =>
+      $$PanenBlokTableTableManager(_db, _db.panenBlok);
 }

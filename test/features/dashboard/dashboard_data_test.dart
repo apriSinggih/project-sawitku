@@ -244,4 +244,57 @@ void main() {
       expect(data.kpi.estimasiProfit, 2503000);
     },
   );
+
+  test(
+    'panen gabungan multi-blok terhitung sekali di semua blok dan muncul saat filter tiap blok anggota',
+    () {
+      final panenGabungan = CatatanPanen(
+        id: 12,
+        blokId: 1,
+        tanggal: DateTime(2026, 11, 22),
+        jumlahJanjang: 80,
+        beratKg: 1600,
+        hargaPerKg: 2500,
+        biayaPanen: 200000,
+        blok: blokA,
+        daftarBlok: [blokA, blokB],
+      );
+
+      expect(panenGabungan.isGabungan, isTrue);
+      expect(panenGabungan.labelBlok, 'Blok A + Blok B');
+      expect(panenGabungan.labelBlokLengkap, 'Blok A, Blok B');
+      expect(panenGabungan.totalLuasHektar, 5);
+      expect(panenGabungan.mencakupBlok(1), isTrue);
+      expect(panenGabungan.mencakupBlok(2), isTrue);
+      expect(panenGabungan.mencakupBlok(99), isFalse);
+
+      final dataSemua = hitungDashboard(
+        aktivitas: const [],
+        panen: [panenGabungan],
+        jadwal: const [],
+        filter: const DashboardFilterState(periode: PeriodeFilter.semua),
+        sekarang: sekarang,
+      );
+      expect(dataSemua.kpi.jumlahPanen, 1);
+      expect(dataSemua.kpi.totalTonase, 1.6);
+      expect(dataSemua.kpi.totalPendapatan, 4000000);
+
+      final dataBlokB = hitungDashboard(
+        aktivitas: const [],
+        panen: [panenGabungan],
+        jadwal: const [],
+        filter: const DashboardFilterState(
+          periode: PeriodeFilter.semua,
+          blokId: 2,
+        ),
+        sekarang: sekarang,
+      );
+      expect(dataBlokB.kpi.jumlahPanen, 1);
+      expect(dataBlokB.kpi.totalPendapatan, 4000000);
+      expect(
+        dataBlokB.chart.where((p) => p.pemasukan == 4000000),
+        hasLength(1),
+      );
+    },
+  );
 }

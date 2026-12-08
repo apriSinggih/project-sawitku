@@ -44,7 +44,8 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
   final List<_PotonganDraft> _potonganList = [];
   late final TextEditingController _tanggalTeks;
   late DateTime _tanggal;
-  int? _blokId;
+  bool _modeGabungan = false;
+  final Set<int> _selectedBlokIds = {};
   bool _menyimpan = false;
 
   bool get _modeEdit => widget.panen != null;
@@ -54,7 +55,8 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
     super.initState();
     final panen = widget.panen;
     if (panen != null) {
-      _blokId = panen.blokId;
+      _selectedBlokIds.addAll(panen.semuaBlok.map((item) => item.id));
+      _modeGabungan = panen.isGabungan;
       _tanggal = dateOnly(panen.tanggal);
       _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
       _janjang.text = '${panen.jumlahJanjang}';
@@ -78,7 +80,9 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
     } else {
       _tanggal = dateOnly(DateTime.now());
       _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
-      _blokId = widget.blokAwal?.id;
+      if (widget.blokAwal != null) {
+        _selectedBlokIds.add(widget.blokAwal!.id);
+      }
     }
   }
 
@@ -161,11 +165,22 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
   Future<void> _simpan() async {
     if (!_formKey.currentState!.validate()) return;
     final blok = ref.read(daftarBlokProvider).value ?? const <BlokKebun>[];
-    final blokId = _blokId;
-    if (blokId == null || !blok.any((item) => item.id == blokId)) {
+    final validBlokIds = [
+      for (final item in blok)
+        if (_selectedBlokIds.contains(item.id)) item.id,
+    ];
+    if (validBlokIds.isEmpty) {
       showAppSnackBar(
         context,
         'Pilih blok lahan terlebih dahulu',
+        isError: true,
+      );
+      return;
+    }
+    if (_modeGabungan && validBlokIds.length < 2) {
+      showAppSnackBar(
+        context,
+        'Pilih minimal 2 blok untuk panen gabungan',
         isError: true,
       );
       return;
@@ -174,6 +189,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
     setState(() => _menyimpan = true);
     try {
       final dao = ref.read(appDatabaseProvider).panenDao;
+      final primaryBlokId = validBlokIds.first;
       final potonganCompanions = _potonganList
           .map((draft) => draft.toItem())
           .where((item) => item.nama.isNotEmpty && item.nilai > 0)
@@ -191,7 +207,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
         await dao.perbaruiPanen(
           LogPanenData(
             id: widget.panen!.id,
-            blokId: blokId,
+            blokId: primaryBlokId,
             tanggal: _tanggal,
             jumlahJanjang: _jumlahJanjang,
             beratKg: _beratKg,
@@ -200,11 +216,12 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
             biayaPanen: _biayaPanen,
           ),
           potonganCompanions,
+          blokIds: validBlokIds,
         );
       } else {
         await dao.simpanPanen(
           LogPanenCompanion.insert(
-            blokId: blokId,
+            blokId: primaryBlokId,
             tanggal: _tanggal,
             jumlahJanjang: _jumlahJanjang,
             beratKg: _beratKg,
@@ -213,6 +230,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
             biayaPanen: _biayaPanen,
           ),
           potonganCompanions,
+          blokIds: validBlokIds,
         );
       }
       if (!mounted) return;
@@ -234,9 +252,17 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
   Widget build(BuildContext context) {
     final blokAsync = ref.watch(daftarBlokProvider);
     final blok = blokAsync.value ?? const <BlokKebun>[];
-    final blokIdTerpilih = blok.any((item) => item.id == _blokId)
-        ? _blokId
+    final validBlokTerpilih = [
+      for (final item in blok)
+        if (_selectedBlokIds.contains(item.id)) item,
+    ];
+    final blokIdTerpilih = validBlokTerpilih.isNotEmpty
+        ? validBlokTerpilih.first.id
         : null;
+    final totalLuasTerpilih = validBlokTerpilih.fold<double>(
+      0,
+      (sum, item) => sum + item.luasHektar,
+    );
 
     return EucalyptusBackdrop(
       child: Scaffold(
@@ -283,29 +309,135 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                     children: [
                       if (blok.isEmpty)
                         _PeringatanBlokKosong()
-                      else
-                        GlassSelectFormField<int>(
-                          value: blokIdTerpilih,
-                          label: 'Blok lahan',
-                          hint: 'Pilih blok',
-                          icon: Icons.forest_rounded,
-                          sheetTitle: 'Pilih Blok Lahan',
-                          sheetSubtitle: 'Area kebun tempat pengambilan TBS',
-                          options: [
-                            for (final item in blok)
-                              GlassSelectOption<int>(
-                                value: item.id,
-                                label: item.namaBlok,
-                                subtitle:
-                                    '${formatAngka(item.luasHektar)} ha • '
-                                    '${formatAngka(item.jumlahPokok)} pokok',
+                      else ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _ModeBlokPill(
+                                label: '1 Blok',
                                 icon: Icons.forest_rounded,
+                                selected: !_modeGabungan,
+                                onTap: () {
+                                  setState(() {
+                                    _modeGabungan = false;
+                                    if (_selectedBlokIds.length > 1) {
+                                      final firstId =
+                                          validBlokTerpilih.isNotEmpty
+                                          ? validBlokTerpilih.first.id
+                                          : _selectedBlokIds.first;
+                                      _selectedBlokIds
+                                        ..clear()
+                                        ..add(firstId);
+                                    }
+                                  });
+                                },
                               ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _ModeBlokPill(
+                                label: 'Gabungan Blok',
+                                icon: Icons.layers_rounded,
+                                selected: _modeGabungan,
+                                onTap: () =>
+                                    setState(() => _modeGabungan = true),
+                              ),
+                            ),
                           ],
-                          onChanged: (value) => setState(() => _blokId = value),
-                          validator: (value) =>
-                              value == null ? 'Pilih blok lahan' : null,
                         ),
+                        const SizedBox(height: 12),
+                        if (!_modeGabungan)
+                          GlassSelectFormField<int>(
+                            value: blokIdTerpilih,
+                            label: 'Blok lahan',
+                            hint: 'Pilih blok',
+                            icon: Icons.forest_rounded,
+                            sheetTitle: 'Pilih Blok Lahan',
+                            sheetSubtitle: 'Area kebun tempat pengambilan TBS',
+                            options: [
+                              for (final item in blok)
+                                GlassSelectOption<int>(
+                                  value: item.id,
+                                  label: item.namaBlok,
+                                  subtitle:
+                                      '${formatAngka(item.luasHektar)} ha • '
+                                      '${formatAngka(item.jumlahPokok)} pokok',
+                                  icon: Icons.forest_rounded,
+                                ),
+                            ],
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedBlokIds.clear();
+                                if (value != null) {
+                                  _selectedBlokIds.add(value);
+                                }
+                              });
+                            },
+                            validator: (value) =>
+                                value == null ? 'Pilih blok lahan' : null,
+                          )
+                        else if (blok.length < 2)
+                          GlassSurface(
+                            tone: GlassTone.warm,
+                            showShadow: false,
+                            padding: const EdgeInsets.all(12),
+                            borderRadius: AppRadius.md,
+                            child: const Text(
+                              'Tambahkan minimal 2 blok lahan untuk mencatat '
+                              'panen gabungan.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textSecondary,
+                                height: 1.4,
+                              ),
+                            ),
+                          )
+                        else
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final item in blok)
+                                    _BlokGabunganChip(
+                                      blok: item,
+                                      selected: _selectedBlokIds.contains(
+                                        item.id,
+                                      ),
+                                      onTap: () {
+                                        setState(() {
+                                          if (_selectedBlokIds.contains(
+                                            item.id,
+                                          )) {
+                                            _selectedBlokIds.remove(item.id);
+                                          } else {
+                                            _selectedBlokIds.add(item.id);
+                                          }
+                                        });
+                                      },
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                validBlokTerpilih.length >= 2
+                                    ? '${validBlokTerpilih.length} blok dipilih '
+                                          '• Total ${formatAngka(totalLuasTerpilih)} ha'
+                                    : 'Pilih minimal 2 blok yang ditimbang '
+                                          'bersamaan',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: validBlokTerpilih.length >= 2
+                                      ? AppColors.primary
+                                      : AppColors.accent,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
                       const SizedBox(height: 14),
                       TextFormField(
                         controller: _tanggalTeks,
@@ -555,6 +687,36 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                 padding: const EdgeInsets.all(18),
                 child: Column(
                   children: [
+                    if (_modeGabungan && validBlokTerpilih.length >= 2) ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.accent.withValues(alpha: 0.24),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            border: Border.all(
+                              color: const Color(
+                                0xFFF0BE7C,
+                              ).withValues(alpha: 0.45),
+                            ),
+                          ),
+                          child: Text(
+                            'Gabungan ${validBlokTerpilih.length} blok • '
+                            '${formatAngka(totalLuasTerpilih)} ha',
+                            style: const TextStyle(
+                              color: Color(0xFFF7D4A1),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     Row(
                       children: [
                         Expanded(
@@ -957,6 +1119,123 @@ class _PotonganEditor extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _ModeBlokPill extends StatelessWidget {
+  const _ModeBlokPill({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    return PressableScale(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : AppMotion.fast,
+          curve: AppMotion.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryDark : AppColors.glassSurface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(
+              color: selected ? AppColors.primaryDark : AppColors.border,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? Colors.white : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? Colors.white : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BlokGabunganChip extends StatelessWidget {
+  const _BlokGabunganChip({
+    required this.blok,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final BlokKebun blok;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    return PressableScale(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : AppMotion.fast,
+          curve: AppMotion.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryLight : AppColors.glassSurface,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.border,
+              width: selected ? 1.4 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: 16,
+                color: selected ? AppColors.primary : AppColors.textTertiary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${blok.namaBlok} (${formatAngka(blok.luasHektar)} ha)',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected
+                      ? AppColors.primaryDark
+                      : AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -217,6 +217,7 @@ class CatatanPanen {
     required this.hargaPerKg,
     required this.biayaPanen,
     required this.blok,
+    this.daftarBlok = const [],
     this.potonganLain = const [],
   });
 
@@ -229,9 +230,11 @@ class CatatanPanen {
   final double hargaPerKg;
   final double biayaPanen;
   final BlokKebun blok;
+  final List<BlokKebun> daftarBlok;
   final List<PotonganPanenItem> potonganLain;
 
   factory CatatanPanen.fromRingkas(PanenRingkas row) {
+    final daftar = row.blokList.map(BlokKebun.fromRow).toList();
     return CatatanPanen(
       id: row.panen.id,
       blokId: row.panen.blokId,
@@ -241,10 +244,32 @@ class CatatanPanen {
       gradingPersen: row.panen.gradingPersen,
       hargaPerKg: row.panen.hargaPerKg,
       biayaPanen: row.panen.biayaPanen,
-      blok: BlokKebun.fromRow(row.blok),
+      blok: daftar.isNotEmpty ? daftar.first : BlokKebun.fromRow(row.blok),
+      daftarBlok: daftar,
       potonganLain: row.potongan.map(PotonganPanenItem.fromRow).toList(),
     );
   }
+
+  List<BlokKebun> get semuaBlok => daftarBlok.isEmpty ? [blok] : daftarBlok;
+
+  bool get isGabungan => semuaBlok.length > 1;
+
+  bool mencakupBlok(int id) => semuaBlok.any((item) => item.id == id);
+
+  String get labelBlok {
+    final list = semuaBlok;
+    if (list.length == 1) return list.first.namaBlok;
+    if (list.length == 2) {
+      return '${list[0].namaBlok} + ${list[1].namaBlok}';
+    }
+    return '${list[0].namaBlok} + ${list[1].namaBlok} +${list.length - 2} blok';
+  }
+
+  String get labelBlokLengkap =>
+      semuaBlok.map((item) => item.namaBlok).join(', ');
+
+  double get totalLuasHektar =>
+      semuaBlok.fold<double>(0, (sum, item) => sum + item.luasHektar);
 
   double get beratNett1Kg => beratKg;
 

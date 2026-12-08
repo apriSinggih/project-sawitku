@@ -142,7 +142,9 @@ DashboardData hitungDashboard({
   }).toList();
 
   final panenTerfilter = panen.where((row) {
-    if (filter.blokId != null && row.blok.id != filter.blokId) return false;
+    if (filter.blokId != null && !row.mencakupBlok(filter.blokId!)) {
+      return false;
+    }
     return _dalamRentang(row.tanggal, rentang);
   }).toList();
 
@@ -184,7 +186,7 @@ DashboardData hitungDashboard({
 
     var pemasukanBulan = 0.0;
     for (final row in panen) {
-      if (filter.blokId != null && row.blok.id != filter.blokId) continue;
+      if (filter.blokId != null && !row.mencakupBlok(filter.blokId!)) continue;
       if (_dalamRentang(row.tanggal, (mulai: mulai, selesai: selesai))) {
         pemasukanBulan += row.pendapatan;
       }

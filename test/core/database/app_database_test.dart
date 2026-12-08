@@ -348,4 +348,94 @@ void main() {
     expect(await database.select(database.logPanen).get(), isEmpty);
     expect(await database.select(database.potonganPanen).get(), isEmpty);
   });
+
+  test('panenDao supports combined multi-block harvest and safe block deletion', () async {
+    final blokA = await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok Alpha',
+        luasHektar: 2,
+        jumlahPokok: 200,
+        tahunTanam: 2018,
+      ),
+    );
+    final blokB = await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok Beta',
+        luasHektar: 3,
+        jumlahPokok: 300,
+        tahunTanam: 2019,
+      ),
+    );
+    final blokC = await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok Gamma',
+        luasHektar: 4,
+        jumlahPokok: 400,
+        tahunTanam: 2020,
+      ),
+    );
+
+    final panenId = await database.panenDao.simpanPanen(
+      LogPanenCompanion.insert(
+        blokId: blokA,
+        tanggal: DateTime(2026, 11, 10),
+        jumlahJanjang: 70,
+        beratKg: 1400,
+        gradingPersen: const Value(5),
+        hargaPerKg: 2600,
+        biayaPanen: 200000,
+      ),
+      [
+        PotonganPanenCompanion.insert(
+          panenId: 0,
+          nama: 'Potongan Air',
+          jenis: 'KG',
+          nilai: 20,
+        ),
+      ],
+      blokIds: [blokA, blokB],
+    );
+
+    final all = await database.panenDao.watchPanenRingkas().first;
+    expect(all, hasLength(1));
+    expect(all.single.blokList.map((b) => b.namaBlok), ['Blok Alpha', 'Blok Beta']);
+    expect(all.single.potongan, hasLength(1));
+
+    final untukB = await database.panenDao.watchPanenRingkasUntukBlok(blokB).first;
+    expect(untukB, hasLength(1));
+    expect(untukB.single.blokList.map((b) => b.id), containsAll([blokA, blokB]));
+
+    final untukC = await database.panenDao.watchPanenRingkasUntukBlok(blokC).first;
+    expect(untukC, isEmpty);
+
+    // Update ke 3 blok
+    await database.panenDao.perbaruiPanen(
+      LogPanenData(
+        id: panenId,
+        blokId: blokA,
+        tanggal: DateTime(2026, 11, 10),
+        jumlahJanjang: 90,
+        beratKg: 1800,
+        gradingPersen: 5,
+        hargaPerKg: 2600,
+        biayaPanen: 220000,
+      ),
+      const [],
+      blokIds: [blokA, blokB, blokC],
+    );
+
+    final updated = await database.panenDao.watchPanenRingkas().first;
+    expect(updated, hasLength(1));
+    expect(updated.single.blokList, hasLength(3));
+
+    // Hapus primary blok (blokA) harus mempertahankan panen gabungan untuk blok tersisa
+    await database.blokLahanDao.deleteBlok(blokA);
+
+    final afterDeleteBlok = await database.panenDao.watchPanenRingkas().first;
+    expect(afterDeleteBlok, hasLength(1));
+    expect(
+      afterDeleteBlok.single.blokList.map((b) => b.namaBlok),
+      ['Blok Beta', 'Blok Gamma'],
+    );
+  });
 }
