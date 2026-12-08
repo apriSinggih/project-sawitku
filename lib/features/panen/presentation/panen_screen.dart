@@ -105,15 +105,20 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
                 var tonase = 0.0;
                 var pendapatan = 0.0;
                 var biaya = 0.0;
-                var berat = 0.0;
+                var beratNett1 = 0.0;
+                var potonganGrading = 0.0;
                 var janjang = 0;
                 for (final item in panen) {
                   tonase += item.tonase;
                   pendapatan += item.pendapatan;
                   biaya += item.biayaPanen;
-                  berat += item.beratKg;
+                  beratNett1 += item.beratNett1Kg;
+                  potonganGrading += item.potonganGradingKg;
                   janjang += item.jumlahJanjang;
                 }
+                final rataGrading = beratNett1 > 0
+                    ? (potonganGrading / beratNett1) * 100
+                    : 0.0;
 
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
@@ -124,7 +129,8 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
                         pendapatan: pendapatan,
                         biaya: biaya,
                         profit: pendapatan - biaya,
-                        bjr: janjang > 0 ? berat / janjang : 0,
+                        bjr: janjang > 0 ? beratNett1 / janjang : 0,
+                        rataGrading: rataGrading,
                         jumlah: panen.length,
                       ),
                     ),
@@ -169,6 +175,7 @@ class _RingkasanPanen extends StatelessWidget {
     required this.biaya,
     required this.profit,
     required this.bjr,
+    required this.rataGrading,
     required this.jumlah,
   });
 
@@ -177,6 +184,7 @@ class _RingkasanPanen extends StatelessWidget {
   final double biaya;
   final double profit;
   final double bjr;
+  final double rataGrading;
   final int jumlah;
 
   @override
@@ -274,7 +282,10 @@ class _RingkasanPanen extends StatelessWidget {
               const Icon(Icons.receipt_long_rounded, color: Colors.white70, size: 14),
               const SizedBox(width: 6),
               Text(
-                'Biaya panen & angkut ${formatRupiah(biaya)}',
+                rataGrading > 0
+                    ? 'Biaya panen ${formatRupiah(biaya)} • '
+                          'Grading rata-rata ${formatAngka(rataGrading)}%'
+                    : 'Biaya panen & angkut ${formatRupiah(biaya)}',
                 style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 11.5,

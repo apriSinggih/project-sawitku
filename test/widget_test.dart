@@ -220,9 +220,18 @@ void main() {
       '40',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Berat timbangan'),
+      find.widgetWithText(TextFormField, 'Berat Nett 1'),
       '800',
     );
+    await tester.ensureVisible(find.text('5%'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('5%'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(
+      find.widgetWithText(TextFormField, 'Harga TBS'),
+    );
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Harga TBS'),
       '2500',
@@ -233,14 +242,56 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Tambah potongan lain setelah grading (kg) dan setelah Nett 2 (Rp)
+    await tester.ensureVisible(find.text('+ Potongan Air'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ Potongan Air'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(TextFormField, 'Nilai potongan').last,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nilai potongan').last,
+      '20',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('+ Uang Timbang'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ Uang Timbang'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(TextFormField, 'Nilai potongan').last,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nilai potongan').last,
+      '50000',
+    );
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Simpan Panen'));
     await tester.pumpAndSettle();
-    expect(find.text('800 kg • 40 janjang • BJR 20 kg'), findsOneWidget);
+    expect(
+      find.text('Nett 1 800 kg • 40 janjang • BJR 20 kg'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('2 potongan lain: Potongan Air, Uang Timbang'),
+      findsOneWidget,
+    );
+    expect(find.text('740 kg'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
-    // Edit catatan panen dari sheet detail
-    await tester.tap(find.text('800 kg • 40 janjang • BJR 20 kg'));
+    // Cek rincian potongan di sheet detail lalu edit catatan panen
+    await tester.tap(find.text('Nett 1 800 kg • 40 janjang • BJR 20 kg'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rincian Potongan Lain'), findsOneWidget);
+    expect(find.text('Potongan Air'), findsOneWidget);
+    expect(find.text('Uang Timbang'), findsOneWidget);
+    await tester.ensureVisible(find.text('Edit Catatan Panen'));
     await tester.pumpAndSettle();
     expect(find.text('Edit Catatan Panen'), findsOneWidget);
 
@@ -248,11 +299,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Edit Panen'), findsOneWidget);
     expect(find.text('Simpan Perubahan'), findsOneWidget);
+    expect(find.byTooltip('Hapus potongan'), findsNWidgets(2));
+
+    // Hapus kedua potongan lain saat edit
+    await tester.ensureVisible(find.byTooltip('Hapus potongan').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hapus potongan').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip('Hapus potongan').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hapus potongan').last);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Hapus potongan'), findsNothing);
+
+    await tester.ensureVisible(
+      find.widgetWithText(TextFormField, 'Berat Nett 1'),
+    );
+    await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Berat timbangan'),
+      find.widgetWithText(TextFormField, 'Berat Nett 1'),
       '1000',
     );
+    await tester.ensureVisible(find.text('0%'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('0%'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(TextFormField, 'Harga TBS'),
+    );
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Harga TBS'),
       '3000',
@@ -262,12 +338,15 @@ void main() {
     await tester.tap(find.text('Simpan Perubahan'));
     await tester.pumpAndSettle();
     expect(find.text('Perubahan panen berhasil disimpan'), findsOneWidget);
-    expect(find.text('1.000 kg • 40 janjang • BJR 25 kg'), findsOneWidget);
+    expect(
+      find.text('Nett 1 1.000 kg • 40 janjang • BJR 25 kg'),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
     // Hapus catatan panen dari sheet detail
-    await tester.tap(find.text('1.000 kg • 40 janjang • BJR 25 kg'));
+    await tester.tap(find.text('Nett 1 1.000 kg • 40 janjang • BJR 25 kg'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hapus Catatan Panen'));
     await tester.pumpAndSettle();

@@ -148,4 +148,100 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'potongan grading mengurangi berat Nett 2, tonase, dan pendapatan panen',
+    () {
+      final panenGrading = CatatanPanen(
+        id: 10,
+        blokId: 1,
+        tanggal: DateTime(2026, 11, 20),
+        jumlahJanjang: 50,
+        beratKg: 1000,
+        gradingPersen: 5,
+        hargaPerKg: 3000,
+        biayaPanen: 150000,
+        blok: blokA,
+      );
+
+      expect(panenGrading.beratNett1Kg, 1000);
+      expect(panenGrading.potonganGradingKg, 50);
+      expect(panenGrading.beratNett2Kg, 950);
+      expect(panenGrading.tonaseNett1, 1.0);
+      expect(panenGrading.tonase, 0.95);
+      expect(panenGrading.bjr, 20);
+      expect(panenGrading.pendapatan, 950 * 3000);
+      expect(panenGrading.profit, 950 * 3000 - 150000);
+
+      final data = hitungDashboard(
+        aktivitas: const [],
+        panen: [panenGrading],
+        jadwal: const [],
+        filter: const DashboardFilterState(periode: PeriodeFilter.semua),
+        sekarang: sekarang,
+      );
+
+      expect(data.kpi.totalTonase, 0.95);
+      expect(data.kpi.totalPendapatan, 950 * 3000);
+      expect(data.kpi.estimasiProfit, 950 * 3000 - 150000);
+    },
+  );
+
+  test(
+    'potongan lain berat dan nominal mengurangi Nett 2 dan pendapatan',
+    () {
+      final panenPotongan = CatatanPanen(
+        id: 11,
+        blokId: 1,
+        tanggal: DateTime(2026, 11, 21),
+        jumlahJanjang: 50,
+        beratKg: 1000,
+        gradingPersen: 5,
+        hargaPerKg: 3000,
+        biayaPanen: 150000,
+        blok: blokA,
+        potonganLain: const [
+          PotonganPanenItem(
+            id: 1,
+            nama: 'Potongan Air',
+            jenis: JenisPotonganPanen.kg,
+            nilai: 30,
+          ),
+          PotonganPanenItem(
+            id: 2,
+            nama: 'Sampah / Kotoran',
+            jenis: JenisPotonganPanen.persen,
+            nilai: 2,
+          ),
+          PotonganPanenItem(
+            id: 3,
+            nama: 'Uang Timbang',
+            jenis: JenisPotonganPanen.rupiah,
+            nilai: 50000,
+          ),
+        ],
+      );
+
+      expect(panenPotongan.beratSetelahGradingKg, 950);
+      expect(panenPotongan.totalPotonganBeratLainKg, 49);
+      expect(panenPotongan.beratNett2Kg, 901);
+      expect(panenPotongan.tonase, 0.901);
+      expect(panenPotongan.pendapatanKotor, 901 * 3000);
+      expect(panenPotongan.totalPotonganNominalRp, 50000);
+      expect(panenPotongan.pendapatan, 901 * 3000 - 50000);
+      expect(panenPotongan.profit, 901 * 3000 - 50000 - 150000);
+
+      final data = hitungDashboard(
+        aktivitas: const [],
+        panen: [panenPotongan],
+        jadwal: const [],
+        filter: const DashboardFilterState(periode: PeriodeFilter.semua),
+        sekarang: sekarang,
+      );
+
+      expect(data.kpi.totalTonase, 0.901);
+      expect(data.kpi.totalPendapatan, 2653000);
+      expect(data.kpi.estimasiProfit, 2503000);
+    },
+  );
 }

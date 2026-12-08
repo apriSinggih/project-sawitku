@@ -157,7 +157,7 @@ DashboardData hitungDashboard({
   for (final row in panenTerfilter) {
     biayaPanen += row.biayaPanen;
     pendapatan += row.pendapatan;
-    beratTotal += row.beratKg;
+    beratTotal += row.beratNett2Kg;
   }
 
   final kpi = DashboardKpi(

@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,11 +26,22 @@ class PanenFormScreen extends ConsumerStatefulWidget {
 }
 
 class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
+  static const _presetGrading = <double>[0, 2, 3, 4, 5, 6];
+  static const _presetPotongan = <({String nama, JenisPotonganPanen jenis})>[
+    (nama: 'Potongan Air', jenis: JenisPotonganPanen.kg),
+    (nama: 'Tangkai Panjang', jenis: JenisPotonganPanen.kg),
+    (nama: 'Sampah / Kotoran', jenis: JenisPotonganPanen.persen),
+    (nama: 'Uang Timbang', jenis: JenisPotonganPanen.rupiah),
+    (nama: 'Bongkar Muat', jenis: JenisPotonganPanen.rupiah),
+  ];
+
   final _formKey = GlobalKey<FormState>();
   final _janjang = TextEditingController();
   final _berat = TextEditingController();
+  final _grading = TextEditingController();
   final _harga = TextEditingController();
   final _biaya = TextEditingController();
+  final List<_PotonganDraft> _potonganList = [];
   late final TextEditingController _tanggalTeks;
   late DateTime _tanggal;
   int? _blokId;
@@ -47,9 +59,21 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
       _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
       _janjang.text = '${panen.jumlahJanjang}';
       _berat.text = formatAngkaInput(panen.beratKg);
+      if (panen.gradingPersen > 0) {
+        _grading.text = formatAngkaInput(panen.gradingPersen);
+      }
       _harga.text = formatAngkaInput(panen.hargaPerKg);
       if (panen.biayaPanen > 0) {
         _biaya.text = formatAngkaInput(panen.biayaPanen);
+      }
+      for (final item in panen.potonganLain) {
+        _potonganList.add(
+          _PotonganDraft(
+            nama: item.nama,
+            jenis: item.jenis,
+            nilai: item.nilai > 0 ? formatAngkaInput(item.nilai) : '',
+          ),
+        );
       }
     } else {
       _tanggal = dateOnly(DateTime.now());
@@ -62,10 +86,29 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
   void dispose() {
     _janjang.dispose();
     _berat.dispose();
+    _grading.dispose();
     _harga.dispose();
     _biaya.dispose();
     _tanggalTeks.dispose();
+    for (final draft in _potonganList) {
+      draft.dispose();
+    }
     super.dispose();
+  }
+
+  void _tambahPotongan({
+    String nama = '',
+    JenisPotonganPanen jenis = JenisPotonganPanen.kg,
+  }) {
+    setState(() {
+      _potonganList.add(_PotonganDraft(nama: nama, jenis: jenis));
+    });
+  }
+
+  void _hapusPotongan(int index) {
+    final removed = _potonganList.removeAt(index);
+    setState(() {});
+    removed.dispose();
   }
 
   Future<void> _pilihTanggal() async {
@@ -84,12 +127,34 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
   }
 
   double get _beratKg => parseAngka(_berat.text, anggapTitikRibuan: true) ?? 0;
+  double get _gradingPersen =>
+      (parseAngka(_grading.text) ?? 0).clamp(0, 100).toDouble();
+  double get _potonganGradingKg => _beratKg * (_gradingPersen / 100);
+  double get _beratSetelahGradingKg =>
+      (_beratKg - _potonganGradingKg).clamp(0, double.infinity).toDouble();
+  double get _totalPotonganBeratLainKg {
+    final basis = _beratSetelahGradingKg;
+    return _potonganList.fold<double>(
+      0,
+      (sum, draft) => sum + draft.toItem().hitungPotonganBeratKg(basis),
+    );
+  }
+
+  double get _beratNett2Kg =>
+      (_beratSetelahGradingKg - _totalPotonganBeratLainKg)
+          .clamp(0, double.infinity)
+          .toDouble();
   double get _hargaKg => parseAngka(_harga.text, anggapTitikRibuan: true) ?? 0;
   double get _biayaPanen =>
       parseAngka(_biaya.text, anggapTitikRibuan: true) ?? 0;
   int get _jumlahJanjang => parseBulat(_janjang.text) ?? 0;
 
-  double get _pendapatan => _beratKg * _hargaKg;
+  double get _pendapatanKotor => _beratNett2Kg * _hargaKg;
+  double get _totalPotonganNominalRp => _potonganList.fold<double>(
+    0,
+    (sum, draft) => sum + draft.toItem().hitungPotonganNominalRp(),
+  );
+  double get _pendapatan => _pendapatanKotor - _totalPotonganNominalRp;
   double get _profit => _pendapatan - _biayaPanen;
   double get _bjr => _jumlahJanjang > 0 ? _beratKg / _jumlahJanjang : 0;
 
@@ -109,28 +174,45 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
     setState(() => _menyimpan = true);
     try {
       final dao = ref.read(appDatabaseProvider).panenDao;
+      final potonganCompanions = _potonganList
+          .map((draft) => draft.toItem())
+          .where((item) => item.nama.isNotEmpty && item.nilai > 0)
+          .map(
+            (item) => PotonganPanenCompanion.insert(
+              panenId: 0,
+              nama: item.nama,
+              jenis: item.jenis.kode,
+              nilai: item.nilai,
+            ),
+          )
+          .toList();
+
       if (_modeEdit) {
-        await dao.updatePanen(
+        await dao.perbaruiPanen(
           LogPanenData(
             id: widget.panen!.id,
             blokId: blokId,
             tanggal: _tanggal,
             jumlahJanjang: _jumlahJanjang,
             beratKg: _beratKg,
+            gradingPersen: _gradingPersen,
             hargaPerKg: _hargaKg,
             biayaPanen: _biayaPanen,
           ),
+          potonganCompanions,
         );
       } else {
-        await dao.insertPanen(
+        await dao.simpanPanen(
           LogPanenCompanion.insert(
             blokId: blokId,
             tanggal: _tanggal,
             jumlahJanjang: _jumlahJanjang,
             beratKg: _beratKg,
+            gradingPersen: Value(_gradingPersen),
             hargaPerKg: _hargaKg,
             biayaPanen: _biayaPanen,
           ),
+          potonganCompanions,
         );
       }
       if (!mounted) return;
@@ -185,9 +267,11 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
         ),
         body: Form(
           key: _formKey,
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-            children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               const SectionHeader(
                 title: 'Detail Panen',
                 subtitle: 'Blok dan tanggal pengambilan TBS',
@@ -287,7 +371,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                             ],
                             onChanged: (_) => setState(() {}),
                             decoration: fieldDecoration(
-                              label: 'Berat timbangan',
+                              label: 'Berat Nett 1',
                               hint: '0',
                               suffix: 'kg',
                             ),
@@ -304,6 +388,53 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _grading,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                      ],
+                      onChanged: (_) => setState(() {}),
+                      decoration: fieldDecoration(
+                        label: 'Grading (potongan)',
+                        hint: '0',
+                        suffix: '%',
+                        icon: Icons.percent_rounded,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) return null;
+                        final angka = parseAngka(value);
+                        if (angka == null || angka < 0 || angka >= 100) {
+                          return 'Isi 0 - 99%';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 7,
+                        runSpacing: 7,
+                        children: [
+                          for (final persen in _presetGrading)
+                            _GradingPresetPill(
+                              persen: persen,
+                              selected: (_gradingPersen - persen).abs() < 0.01,
+                              onTap: () {
+                                setState(() {
+                                  _grading.text = persen == 0
+                                      ? ''
+                                      : formatAngkaInput(persen);
+                                });
+                              },
+                            ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -362,6 +493,56 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 20),
+              const SectionHeader(
+                title: 'Potongan Lain',
+                subtitle: 'Opsional • setelah grading (kg/%) atau setelah Nett 2 (Rp)',
+              ),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final preset in _presetPotongan)
+                          ActionChip(
+                            label: Text(
+                              '+ ${preset.nama}',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _tambahPotongan(
+                              nama: preset.nama,
+                              jenis: preset.jenis,
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (_potonganList.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      for (var i = 0; i < _potonganList.length; i++) ...[
+                        _PotonganEditor(
+                          key: ObjectKey(_potonganList[i]),
+                          draft: _potonganList[i],
+                          beratSetelahGradingKg: _beratSetelahGradingKg,
+                          onBerubah: () => setState(() {}),
+                          onHapus: () => _hapusPotongan(i),
+                        ),
+                        if (i < _potonganList.length - 1)
+                          const SizedBox(height: 10),
+                      ],
+                    ],
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => _tambahPotongan(),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Tambah Potongan Lain'),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 22),
               const SectionHeader(
                 title: 'Ringkasan',
@@ -378,16 +559,67 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                       children: [
                         Expanded(
                           child: _RingkasanItem(
-                            label: 'BJR',
-                            value: _bjr,
+                            label: 'Nett 1',
+                            value: _beratKg,
                             formatter: (v) => '${formatAngka(v)} kg',
                           ),
                         ),
                         Expanded(
                           child: _RingkasanItem(
-                            label: 'Tonase',
-                            value: _beratKg / 1000,
-                            formatter: (v) => '${formatAngka(v)} ton',
+                            label: 'Grading (${formatAngka(_gradingPersen)}%)',
+                            value: _potonganGradingKg,
+                            formatter: (v) =>
+                                v > 0 ? '-${formatAngka(v)} kg' : '0 kg',
+                          ),
+                        ),
+                      ],
+                    ),
+                    AnimatedSize(
+                      duration: AppMotion.reduceMotion(context)
+                          ? Duration.zero
+                          : AppMotion.fast,
+                      curve: AppMotion.easeOut,
+                      child: _totalPotonganBeratLainKg > 0
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: _RingkasanItem(
+                                      label: 'Setelah grading',
+                                      value: _beratSetelahGradingKg,
+                                      formatter: (v) => '${formatAngka(v)} kg',
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: _RingkasanItem(
+                                      label: 'Potongan berat lain',
+                                      value: _totalPotonganBeratLainKg,
+                                      formatter: (v) => '-${formatAngka(v)} kg',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _RingkasanItem(
+                            label: 'Nett 2 (Dibayar)',
+                            value: _beratNett2Kg,
+                            formatter: (v) => '${formatAngka(v)} kg',
+                            accentColor: const Color(0xFFBCE4D5),
+                          ),
+                        ),
+                        Expanded(
+                          child: _RingkasanItem(
+                            label: 'BJR • Tonase Nett 2',
+                            value: _bjr,
+                            formatter: (v) =>
+                                '${formatAngka(v)} kg • ${formatAngka(_beratNett2Kg / 1000)} t',
                           ),
                         ),
                       ],
@@ -398,6 +630,35 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                       height: 1,
                     ),
                     const SizedBox(height: 14),
+                    AnimatedSize(
+                      duration: AppMotion.reduceMotion(context)
+                          ? Duration.zero
+                          : AppMotion.fast,
+                      curve: AppMotion.easeOut,
+                      child: _totalPotonganNominalRp > 0
+                          ? Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: _RingkasanItem(
+                                      label: 'Pendapatan kotor',
+                                      value: _pendapatanKotor,
+                                      formatter: formatRupiah,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: _RingkasanItem(
+                                      label: 'Potongan biaya lain',
+                                      value: _totalPotonganNominalRp,
+                                      formatter: (v) => '-${formatRupiah(v)}',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                     Row(
                       children: [
                         Expanded(
@@ -421,6 +682,7 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),
@@ -434,12 +696,14 @@ class _RingkasanItem extends StatelessWidget {
     required this.value,
     required this.formatter,
     this.highlight = false,
+    this.accentColor,
   });
 
   final String label;
   final double value;
   final String Function(double) formatter;
   final bool highlight;
+  final Color? accentColor;
 
   @override
   Widget build(BuildContext context) {
@@ -459,12 +723,241 @@ class _RingkasanItem extends StatelessWidget {
           value: value,
           formatter: formatter,
           style: TextStyle(
-            color: highlight ? const Color(0xFFF0BE7C) : Colors.white,
-            fontSize: 17,
+            color:
+                accentColor ??
+                (highlight ? const Color(0xFFF0BE7C) : Colors.white),
+            fontSize: 16.5,
             fontWeight: FontWeight.w800,
           ),
         ),
       ],
+    );
+  }
+}
+
+class _GradingPresetPill extends StatelessWidget {
+  const _GradingPresetPill({
+    required this.persen,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final double persen;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    return PressableScale(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : AppMotion.fast,
+          curve: AppMotion.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryDark : AppColors.glassSurface,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: selected ? AppColors.primaryDark : AppColors.border,
+            ),
+          ),
+          child: Text(
+            '${formatAngka(persen)}%',
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: selected ? Colors.white : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PotonganDraft {
+  _PotonganDraft({
+    String nama = '',
+    this.jenis = JenisPotonganPanen.kg,
+    String nilai = '',
+  }) : nama = TextEditingController(text: nama),
+       nilai = TextEditingController(text: nilai);
+
+  final TextEditingController nama;
+  JenisPotonganPanen jenis;
+  final TextEditingController nilai;
+
+  PotonganPanenItem toItem() => PotonganPanenItem(
+    nama: nama.text.trim(),
+    jenis: jenis,
+    nilai:
+        parseAngka(
+          nilai.text,
+          anggapTitikRibuan: jenis != JenisPotonganPanen.persen,
+        ) ??
+        0,
+  );
+
+  void dispose() {
+    nama.dispose();
+    nilai.dispose();
+  }
+}
+
+class _PotonganEditor extends StatelessWidget {
+  const _PotonganEditor({
+    super.key,
+    required this.draft,
+    required this.beratSetelahGradingKg,
+    required this.onBerubah,
+    required this.onHapus,
+  });
+
+  final _PotonganDraft draft;
+  final double beratSetelahGradingKg;
+  final VoidCallback onBerubah;
+  final VoidCallback onHapus;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = draft.toItem();
+    final efekBerat = item.hitungPotonganBeratKg(beratSetelahGradingKg);
+    final efekNominal = item.hitungPotonganNominalRp();
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.glassSurface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: draft.nama,
+                  onChanged: (_) => onBerubah(),
+                  decoration: fieldDecoration(
+                    label: 'Nama potongan',
+                    hint: 'Contoh: Potongan Air / Uang Timbang',
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Isi nama potongan';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+              const SizedBox(width: 6),
+              IconButton(
+                onPressed: onHapus,
+                tooltip: 'Hapus potongan',
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: AppColors.danger,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 5,
+                child: TextFormField(
+                  controller: draft.nilai,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  onChanged: (_) => onBerubah(),
+                  decoration: fieldDecoration(
+                    label: 'Nilai potongan',
+                    hint: '0',
+                    suffix: draft.jenis.satuan,
+                  ),
+                  validator: (value) {
+                    final parsed = parseAngka(
+                      value ?? '',
+                      anggapTitikRibuan:
+                          draft.jenis != JenisPotonganPanen.persen,
+                    );
+                    if (parsed == null || parsed <= 0) {
+                      return 'Isi > 0';
+                    }
+                    if (draft.jenis == JenisPotonganPanen.persen &&
+                        parsed >= 100) {
+                      return '< 100%';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 6,
+                child: GlassSelectFormField<JenisPotonganPanen>(
+                  value: draft.jenis,
+                  label: 'Jenis',
+                  sheetTitle: 'Pilih Jenis Potongan',
+                  sheetSubtitle:
+                      'Potong berat (setelah grading) atau nominal (setelah Nett 2)',
+                  compact: true,
+                  options: const [
+                    GlassSelectOption(
+                      value: JenisPotonganPanen.kg,
+                      label: 'Berat (kg)',
+                      subtitle: 'Mengurangi berat setelah grading (Nett 2)',
+                      icon: Icons.scale_rounded,
+                    ),
+                    GlassSelectOption(
+                      value: JenisPotonganPanen.persen,
+                      label: 'Persen (%)',
+                      subtitle: 'Persentase dari berat setelah grading',
+                      icon: Icons.percent_rounded,
+                    ),
+                    GlassSelectOption(
+                      value: JenisPotonganPanen.rupiah,
+                      label: 'Nominal (Rp)',
+                      subtitle: 'Mengurangi pendapatan setelah Nett 2',
+                      icon: Icons.payments_outlined,
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    draft.jenis = value;
+                    onBerubah();
+                  },
+                ),
+              ),
+            ],
+          ),
+          if (item.nilai > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              draft.jenis.isPotonganBerat
+                  ? 'Setelah grading: -${formatAngka(efekBerat)} kg'
+                  : 'Setelah Nett 2: -${formatRupiah(efekNominal)}',
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

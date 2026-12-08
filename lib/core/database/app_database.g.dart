@@ -46,6 +46,7 @@ class PerawatanDaoManager {
 mixin _$PanenDaoMixin on DatabaseAccessor<AppDatabase> {
   $BlokLahanTable get blokLahan => attachedDatabase.blokLahan;
   $LogPanenTable get logPanen => attachedDatabase.logPanen;
+  $PotonganPanenTable get potonganPanen => attachedDatabase.potonganPanen;
   PanenDaoManager get managers => PanenDaoManager(this);
 }
 
@@ -56,6 +57,8 @@ class PanenDaoManager {
       $$BlokLahanTableTableManager(_db.attachedDatabase, _db.blokLahan);
   $$LogPanenTableTableManager get logPanen =>
       $$LogPanenTableTableManager(_db.attachedDatabase, _db.logPanen);
+  $$PotonganPanenTableTableManager get potonganPanen =>
+      $$PotonganPanenTableTableManager(_db.attachedDatabase, _db.potonganPanen);
 }
 
 class $BlokLahanTable extends BlokLahan
@@ -1906,6 +1909,18 @@ class $LogPanenTable extends LogPanen
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _gradingPersenMeta = const VerificationMeta(
+    'gradingPersen',
+  );
+  @override
+  late final GeneratedColumn<double> gradingPersen = GeneratedColumn<double>(
+    'grading_persen',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
   static const VerificationMeta _hargaPerKgMeta = const VerificationMeta(
     'hargaPerKg',
   );
@@ -1935,6 +1950,7 @@ class $LogPanenTable extends LogPanen
     tanggal,
     jumlahJanjang,
     beratKg,
+    gradingPersen,
     hargaPerKg,
     biayaPanen,
   ];
@@ -1988,6 +2004,15 @@ class $LogPanenTable extends LogPanen
     } else if (isInserting) {
       context.missing(_beratKgMeta);
     }
+    if (data.containsKey('grading_persen')) {
+      context.handle(
+        _gradingPersenMeta,
+        gradingPersen.isAcceptableOrUnknown(
+          data['grading_persen']!,
+          _gradingPersenMeta,
+        ),
+      );
+    }
     if (data.containsKey('harga_per_kg')) {
       context.handle(
         _hargaPerKgMeta,
@@ -2036,6 +2061,10 @@ class $LogPanenTable extends LogPanen
         DriftSqlType.double,
         data['${effectivePrefix}berat_kg'],
       )!,
+      gradingPersen: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}grading_persen'],
+      )!,
       hargaPerKg: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}harga_per_kg'],
@@ -2059,6 +2088,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
   final DateTime tanggal;
   final int jumlahJanjang;
   final double beratKg;
+  final double gradingPersen;
   final double hargaPerKg;
   final double biayaPanen;
   const LogPanenData({
@@ -2067,6 +2097,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     required this.tanggal,
     required this.jumlahJanjang,
     required this.beratKg,
+    required this.gradingPersen,
     required this.hargaPerKg,
     required this.biayaPanen,
   });
@@ -2078,6 +2109,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     map['tanggal'] = Variable<DateTime>(tanggal);
     map['jumlah_janjang'] = Variable<int>(jumlahJanjang);
     map['berat_kg'] = Variable<double>(beratKg);
+    map['grading_persen'] = Variable<double>(gradingPersen);
     map['harga_per_kg'] = Variable<double>(hargaPerKg);
     map['biaya_panen'] = Variable<double>(biayaPanen);
     return map;
@@ -2090,6 +2122,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
       tanggal: Value(tanggal),
       jumlahJanjang: Value(jumlahJanjang),
       beratKg: Value(beratKg),
+      gradingPersen: Value(gradingPersen),
       hargaPerKg: Value(hargaPerKg),
       biayaPanen: Value(biayaPanen),
     );
@@ -2106,6 +2139,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
       tanggal: serializer.fromJson<DateTime>(json['tanggal']),
       jumlahJanjang: serializer.fromJson<int>(json['jumlahJanjang']),
       beratKg: serializer.fromJson<double>(json['beratKg']),
+      gradingPersen: serializer.fromJson<double>(json['gradingPersen']),
       hargaPerKg: serializer.fromJson<double>(json['hargaPerKg']),
       biayaPanen: serializer.fromJson<double>(json['biayaPanen']),
     );
@@ -2119,6 +2153,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
       'tanggal': serializer.toJson<DateTime>(tanggal),
       'jumlahJanjang': serializer.toJson<int>(jumlahJanjang),
       'beratKg': serializer.toJson<double>(beratKg),
+      'gradingPersen': serializer.toJson<double>(gradingPersen),
       'hargaPerKg': serializer.toJson<double>(hargaPerKg),
       'biayaPanen': serializer.toJson<double>(biayaPanen),
     };
@@ -2130,6 +2165,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     DateTime? tanggal,
     int? jumlahJanjang,
     double? beratKg,
+    double? gradingPersen,
     double? hargaPerKg,
     double? biayaPanen,
   }) => LogPanenData(
@@ -2138,6 +2174,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     tanggal: tanggal ?? this.tanggal,
     jumlahJanjang: jumlahJanjang ?? this.jumlahJanjang,
     beratKg: beratKg ?? this.beratKg,
+    gradingPersen: gradingPersen ?? this.gradingPersen,
     hargaPerKg: hargaPerKg ?? this.hargaPerKg,
     biayaPanen: biayaPanen ?? this.biayaPanen,
   );
@@ -2150,6 +2187,9 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
           ? data.jumlahJanjang.value
           : this.jumlahJanjang,
       beratKg: data.beratKg.present ? data.beratKg.value : this.beratKg,
+      gradingPersen: data.gradingPersen.present
+          ? data.gradingPersen.value
+          : this.gradingPersen,
       hargaPerKg: data.hargaPerKg.present
           ? data.hargaPerKg.value
           : this.hargaPerKg,
@@ -2167,6 +2207,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
           ..write('tanggal: $tanggal, ')
           ..write('jumlahJanjang: $jumlahJanjang, ')
           ..write('beratKg: $beratKg, ')
+          ..write('gradingPersen: $gradingPersen, ')
           ..write('hargaPerKg: $hargaPerKg, ')
           ..write('biayaPanen: $biayaPanen')
           ..write(')'))
@@ -2180,6 +2221,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
     tanggal,
     jumlahJanjang,
     beratKg,
+    gradingPersen,
     hargaPerKg,
     biayaPanen,
   );
@@ -2192,6 +2234,7 @@ class LogPanenData extends DataClass implements Insertable<LogPanenData> {
           other.tanggal == this.tanggal &&
           other.jumlahJanjang == this.jumlahJanjang &&
           other.beratKg == this.beratKg &&
+          other.gradingPersen == this.gradingPersen &&
           other.hargaPerKg == this.hargaPerKg &&
           other.biayaPanen == this.biayaPanen);
 }
@@ -2202,6 +2245,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
   final Value<DateTime> tanggal;
   final Value<int> jumlahJanjang;
   final Value<double> beratKg;
+  final Value<double> gradingPersen;
   final Value<double> hargaPerKg;
   final Value<double> biayaPanen;
   const LogPanenCompanion({
@@ -2210,6 +2254,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     this.tanggal = const Value.absent(),
     this.jumlahJanjang = const Value.absent(),
     this.beratKg = const Value.absent(),
+    this.gradingPersen = const Value.absent(),
     this.hargaPerKg = const Value.absent(),
     this.biayaPanen = const Value.absent(),
   });
@@ -2219,6 +2264,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     required DateTime tanggal,
     required int jumlahJanjang,
     required double beratKg,
+    this.gradingPersen = const Value.absent(),
     required double hargaPerKg,
     required double biayaPanen,
   }) : blokId = Value(blokId),
@@ -2233,6 +2279,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     Expression<DateTime>? tanggal,
     Expression<int>? jumlahJanjang,
     Expression<double>? beratKg,
+    Expression<double>? gradingPersen,
     Expression<double>? hargaPerKg,
     Expression<double>? biayaPanen,
   }) {
@@ -2242,6 +2289,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
       if (tanggal != null) 'tanggal': tanggal,
       if (jumlahJanjang != null) 'jumlah_janjang': jumlahJanjang,
       if (beratKg != null) 'berat_kg': beratKg,
+      if (gradingPersen != null) 'grading_persen': gradingPersen,
       if (hargaPerKg != null) 'harga_per_kg': hargaPerKg,
       if (biayaPanen != null) 'biaya_panen': biayaPanen,
     });
@@ -2253,6 +2301,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     Value<DateTime>? tanggal,
     Value<int>? jumlahJanjang,
     Value<double>? beratKg,
+    Value<double>? gradingPersen,
     Value<double>? hargaPerKg,
     Value<double>? biayaPanen,
   }) {
@@ -2262,6 +2311,7 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
       tanggal: tanggal ?? this.tanggal,
       jumlahJanjang: jumlahJanjang ?? this.jumlahJanjang,
       beratKg: beratKg ?? this.beratKg,
+      gradingPersen: gradingPersen ?? this.gradingPersen,
       hargaPerKg: hargaPerKg ?? this.hargaPerKg,
       biayaPanen: biayaPanen ?? this.biayaPanen,
     );
@@ -2285,6 +2335,9 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
     if (beratKg.present) {
       map['berat_kg'] = Variable<double>(beratKg.value);
     }
+    if (gradingPersen.present) {
+      map['grading_persen'] = Variable<double>(gradingPersen.value);
+    }
     if (hargaPerKg.present) {
       map['harga_per_kg'] = Variable<double>(hargaPerKg.value);
     }
@@ -2302,8 +2355,355 @@ class LogPanenCompanion extends UpdateCompanion<LogPanenData> {
           ..write('tanggal: $tanggal, ')
           ..write('jumlahJanjang: $jumlahJanjang, ')
           ..write('beratKg: $beratKg, ')
+          ..write('gradingPersen: $gradingPersen, ')
           ..write('hargaPerKg: $hargaPerKg, ')
           ..write('biayaPanen: $biayaPanen')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PotonganPanenTable extends PotonganPanen
+    with TableInfo<$PotonganPanenTable, PotonganPanenData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PotonganPanenTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _panenIdMeta = const VerificationMeta(
+    'panenId',
+  );
+  @override
+  late final GeneratedColumn<int> panenId = GeneratedColumn<int>(
+    'panen_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES log_panen (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _namaMeta = const VerificationMeta('nama');
+  @override
+  late final GeneratedColumn<String> nama = GeneratedColumn<String>(
+    'nama',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jenisMeta = const VerificationMeta('jenis');
+  @override
+  late final GeneratedColumn<String> jenis = GeneratedColumn<String>(
+    'jenis',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nilaiMeta = const VerificationMeta('nilai');
+  @override
+  late final GeneratedColumn<double> nilai = GeneratedColumn<double>(
+    'nilai',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, panenId, nama, jenis, nilai];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'potongan_panen';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PotonganPanenData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('panen_id')) {
+      context.handle(
+        _panenIdMeta,
+        panenId.isAcceptableOrUnknown(data['panen_id']!, _panenIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_panenIdMeta);
+    }
+    if (data.containsKey('nama')) {
+      context.handle(
+        _namaMeta,
+        nama.isAcceptableOrUnknown(data['nama']!, _namaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_namaMeta);
+    }
+    if (data.containsKey('jenis')) {
+      context.handle(
+        _jenisMeta,
+        jenis.isAcceptableOrUnknown(data['jenis']!, _jenisMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jenisMeta);
+    }
+    if (data.containsKey('nilai')) {
+      context.handle(
+        _nilaiMeta,
+        nilai.isAcceptableOrUnknown(data['nilai']!, _nilaiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nilaiMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PotonganPanenData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PotonganPanenData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      panenId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}panen_id'],
+      )!,
+      nama: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nama'],
+      )!,
+      jenis: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jenis'],
+      )!,
+      nilai: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}nilai'],
+      )!,
+    );
+  }
+
+  @override
+  $PotonganPanenTable createAlias(String alias) {
+    return $PotonganPanenTable(attachedDatabase, alias);
+  }
+}
+
+class PotonganPanenData extends DataClass
+    implements Insertable<PotonganPanenData> {
+  final int id;
+  final int panenId;
+  final String nama;
+
+  /// Jenis nilai: `KG`, `PERSEN`, atau `RUPIAH`.
+  final String jenis;
+  final double nilai;
+  const PotonganPanenData({
+    required this.id,
+    required this.panenId,
+    required this.nama,
+    required this.jenis,
+    required this.nilai,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['panen_id'] = Variable<int>(panenId);
+    map['nama'] = Variable<String>(nama);
+    map['jenis'] = Variable<String>(jenis);
+    map['nilai'] = Variable<double>(nilai);
+    return map;
+  }
+
+  PotonganPanenCompanion toCompanion(bool nullToAbsent) {
+    return PotonganPanenCompanion(
+      id: Value(id),
+      panenId: Value(panenId),
+      nama: Value(nama),
+      jenis: Value(jenis),
+      nilai: Value(nilai),
+    );
+  }
+
+  factory PotonganPanenData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PotonganPanenData(
+      id: serializer.fromJson<int>(json['id']),
+      panenId: serializer.fromJson<int>(json['panenId']),
+      nama: serializer.fromJson<String>(json['nama']),
+      jenis: serializer.fromJson<String>(json['jenis']),
+      nilai: serializer.fromJson<double>(json['nilai']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'panenId': serializer.toJson<int>(panenId),
+      'nama': serializer.toJson<String>(nama),
+      'jenis': serializer.toJson<String>(jenis),
+      'nilai': serializer.toJson<double>(nilai),
+    };
+  }
+
+  PotonganPanenData copyWith({
+    int? id,
+    int? panenId,
+    String? nama,
+    String? jenis,
+    double? nilai,
+  }) => PotonganPanenData(
+    id: id ?? this.id,
+    panenId: panenId ?? this.panenId,
+    nama: nama ?? this.nama,
+    jenis: jenis ?? this.jenis,
+    nilai: nilai ?? this.nilai,
+  );
+  PotonganPanenData copyWithCompanion(PotonganPanenCompanion data) {
+    return PotonganPanenData(
+      id: data.id.present ? data.id.value : this.id,
+      panenId: data.panenId.present ? data.panenId.value : this.panenId,
+      nama: data.nama.present ? data.nama.value : this.nama,
+      jenis: data.jenis.present ? data.jenis.value : this.jenis,
+      nilai: data.nilai.present ? data.nilai.value : this.nilai,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PotonganPanenData(')
+          ..write('id: $id, ')
+          ..write('panenId: $panenId, ')
+          ..write('nama: $nama, ')
+          ..write('jenis: $jenis, ')
+          ..write('nilai: $nilai')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, panenId, nama, jenis, nilai);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PotonganPanenData &&
+          other.id == this.id &&
+          other.panenId == this.panenId &&
+          other.nama == this.nama &&
+          other.jenis == this.jenis &&
+          other.nilai == this.nilai);
+}
+
+class PotonganPanenCompanion extends UpdateCompanion<PotonganPanenData> {
+  final Value<int> id;
+  final Value<int> panenId;
+  final Value<String> nama;
+  final Value<String> jenis;
+  final Value<double> nilai;
+  const PotonganPanenCompanion({
+    this.id = const Value.absent(),
+    this.panenId = const Value.absent(),
+    this.nama = const Value.absent(),
+    this.jenis = const Value.absent(),
+    this.nilai = const Value.absent(),
+  });
+  PotonganPanenCompanion.insert({
+    this.id = const Value.absent(),
+    required int panenId,
+    required String nama,
+    required String jenis,
+    required double nilai,
+  }) : panenId = Value(panenId),
+       nama = Value(nama),
+       jenis = Value(jenis),
+       nilai = Value(nilai);
+  static Insertable<PotonganPanenData> custom({
+    Expression<int>? id,
+    Expression<int>? panenId,
+    Expression<String>? nama,
+    Expression<String>? jenis,
+    Expression<double>? nilai,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (panenId != null) 'panen_id': panenId,
+      if (nama != null) 'nama': nama,
+      if (jenis != null) 'jenis': jenis,
+      if (nilai != null) 'nilai': nilai,
+    });
+  }
+
+  PotonganPanenCompanion copyWith({
+    Value<int>? id,
+    Value<int>? panenId,
+    Value<String>? nama,
+    Value<String>? jenis,
+    Value<double>? nilai,
+  }) {
+    return PotonganPanenCompanion(
+      id: id ?? this.id,
+      panenId: panenId ?? this.panenId,
+      nama: nama ?? this.nama,
+      jenis: jenis ?? this.jenis,
+      nilai: nilai ?? this.nilai,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (panenId.present) {
+      map['panen_id'] = Variable<int>(panenId.value);
+    }
+    if (nama.present) {
+      map['nama'] = Variable<String>(nama.value);
+    }
+    if (jenis.present) {
+      map['jenis'] = Variable<String>(jenis.value);
+    }
+    if (nilai.present) {
+      map['nilai'] = Variable<double>(nilai.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PotonganPanenCompanion(')
+          ..write('id: $id, ')
+          ..write('panenId: $panenId, ')
+          ..write('nama: $nama, ')
+          ..write('jenis: $jenis, ')
+          ..write('nilai: $nilai')
           ..write(')'))
         .toString();
   }
@@ -2318,6 +2718,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DetailMaterialTable detailMaterial = $DetailMaterialTable(this);
   late final $JadwalRotasiTable jadwalRotasi = $JadwalRotasiTable(this);
   late final $LogPanenTable logPanen = $LogPanenTable(this);
+  late final $PotonganPanenTable potonganPanen = $PotonganPanenTable(this);
   late final BlokLahanDao blokLahanDao = BlokLahanDao(this as AppDatabase);
   late final PerawatanDao perawatanDao = PerawatanDao(this as AppDatabase);
   late final PanenDao panenDao = PanenDao(this as AppDatabase);
@@ -2331,6 +2732,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     detailMaterial,
     jadwalRotasi,
     logPanen,
+    potonganPanen,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2361,6 +2763,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('log_panen', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'log_panen',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('potongan_panen', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -4051,6 +4460,7 @@ typedef $$LogPanenTableCreateCompanionBuilder = LogPanenCompanion Function({
   required DateTime tanggal,
   required int jumlahJanjang,
   required double beratKg,
+  Value<double> gradingPersen,
   required double hargaPerKg,
   required double biayaPanen,
 });
@@ -4060,6 +4470,7 @@ typedef $$LogPanenTableUpdateCompanionBuilder = LogPanenCompanion Function({
   Value<DateTime> tanggal,
   Value<int> jumlahJanjang,
   Value<double> beratKg,
+  Value<double> gradingPersen,
   Value<double> hargaPerKg,
   Value<double> biayaPanen,
 });
@@ -4082,6 +4493,24 @@ final class $$LogPanenTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$PotonganPanenTable, List<PotonganPanenData>>
+  _potonganPanenRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.potonganPanen,
+    aliasName: 'log_panen__id__potongan_panen__panen_id',
+  );
+
+  $$PotonganPanenTableProcessedTableManager get potonganPanenRefs {
+    final manager = $$PotonganPanenTableTableManager(
+      $_db,
+      $_db.potonganPanen,
+    ).filter((f) => f.panenId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_potonganPanenRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -4112,6 +4541,11 @@ class $$LogPanenTableFilterComposer
 
   ColumnFilters<double> get beratKg => $composableBuilder(
     column: $table.beratKg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get gradingPersen => $composableBuilder(
+    column: $table.gradingPersen,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4147,6 +4581,31 @@ class $$LogPanenTableFilterComposer
     );
     return composer;
   }
+
+  Expression<bool> potonganPanenRefs(
+    Expression<bool> Function($$PotonganPanenTableFilterComposer f) f,
+  ) {
+    final $$PotonganPanenTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.potonganPanen,
+      getReferencedColumn: (t) => t.panenId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PotonganPanenTableFilterComposer(
+            $db: $db,
+            $table: $db.potonganPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$LogPanenTableOrderingComposer
@@ -4175,6 +4634,11 @@ class $$LogPanenTableOrderingComposer
 
   ColumnOrderings<double> get beratKg => $composableBuilder(
     column: $table.beratKg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get gradingPersen => $composableBuilder(
+    column: $table.gradingPersen,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -4235,6 +4699,11 @@ class $$LogPanenTableAnnotationComposer
   GeneratedColumn<double> get beratKg =>
       $composableBuilder(column: $table.beratKg, builder: (column) => column);
 
+  GeneratedColumn<double> get gradingPersen => $composableBuilder(
+    column: $table.gradingPersen,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<double> get hargaPerKg => $composableBuilder(
     column: $table.hargaPerKg,
     builder: (column) => column,
@@ -4267,6 +4736,31 @@ class $$LogPanenTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> potonganPanenRefs<T extends Object>(
+    Expression<T> Function($$PotonganPanenTableAnnotationComposer a) f,
+  ) {
+    final $$PotonganPanenTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.potonganPanen,
+      getReferencedColumn: (t) => t.panenId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PotonganPanenTableAnnotationComposer(
+            $db: $db,
+            $table: $db.potonganPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$LogPanenTableTableManager
@@ -4282,7 +4776,7 @@ class $$LogPanenTableTableManager
           $$LogPanenTableUpdateCompanionBuilder,
           (LogPanenData, $$LogPanenTableReferences),
           LogPanenData,
-          PrefetchHooks Function({bool blokId})
+          PrefetchHooks Function({bool blokId, bool potonganPanenRefs})
         > {
   $$LogPanenTableTableManager(_$AppDatabase db, $LogPanenTable table)
     : super(
@@ -4302,6 +4796,7 @@ class $$LogPanenTableTableManager
                 Value<DateTime> tanggal = const Value.absent(),
                 Value<int> jumlahJanjang = const Value.absent(),
                 Value<double> beratKg = const Value.absent(),
+                Value<double> gradingPersen = const Value.absent(),
                 Value<double> hargaPerKg = const Value.absent(),
                 Value<double> biayaPanen = const Value.absent(),
               }) => LogPanenCompanion(
@@ -4310,6 +4805,7 @@ class $$LogPanenTableTableManager
                 tanggal: tanggal,
                 jumlahJanjang: jumlahJanjang,
                 beratKg: beratKg,
+                gradingPersen: gradingPersen,
                 hargaPerKg: hargaPerKg,
                 biayaPanen: biayaPanen,
               ),
@@ -4320,6 +4816,7 @@ class $$LogPanenTableTableManager
                 required DateTime tanggal,
                 required int jumlahJanjang,
                 required double beratKg,
+                Value<double> gradingPersen = const Value.absent(),
                 required double hargaPerKg,
                 required double biayaPanen,
               }) => LogPanenCompanion.insert(
@@ -4328,6 +4825,7 @@ class $$LogPanenTableTableManager
                 tanggal: tanggal,
                 jumlahJanjang: jumlahJanjang,
                 beratKg: beratKg,
+                gradingPersen: gradingPersen,
                 hargaPerKg: hargaPerKg,
                 biayaPanen: biayaPanen,
               ),
@@ -4339,10 +4837,12 @@ class $$LogPanenTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({blokId = false}) {
+          prefetchHooksCallback: ({blokId = false, potonganPanenRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [
+                if (potonganPanenRefs) db.potonganPanen,
+              ],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -4375,7 +4875,27 @@ class $$LogPanenTableTableManager
                     return state;
                   },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (potonganPanenRefs)
+                    await $_getPrefetchedDataByColumns<
+                      LogPanenData,
+                      $LogPanenTable,
+                      PotonganPanenData,
+                      $PotonganPanenTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$LogPanenTableReferences
+                          ._potonganPanenRefsTable(db),
+                      managerFromTypedResult: (p0) => $$LogPanenTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).potonganPanenRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'panen_id',
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -4395,7 +4915,321 @@ typedef $$LogPanenTableProcessedTableManager =
       $$LogPanenTableUpdateCompanionBuilder,
       (LogPanenData, $$LogPanenTableReferences),
       LogPanenData,
-      PrefetchHooks Function({bool blokId})
+      PrefetchHooks Function({bool blokId, bool potonganPanenRefs})
+    >;
+typedef $$PotonganPanenTableCreateCompanionBuilder =
+    PotonganPanenCompanion Function({
+      Value<int> id,
+      required int panenId,
+      required String nama,
+      required String jenis,
+      required double nilai,
+    });
+typedef $$PotonganPanenTableUpdateCompanionBuilder =
+    PotonganPanenCompanion Function({
+      Value<int> id,
+      Value<int> panenId,
+      Value<String> nama,
+      Value<String> jenis,
+      Value<double> nilai,
+    });
+
+final class $$PotonganPanenTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $PotonganPanenTable, PotonganPanenData> {
+  $$PotonganPanenTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $LogPanenTable _panenIdTable(_$AppDatabase db) =>
+      db.logPanen.createAlias('potongan_panen__panen_id__log_panen__id');
+
+  $$LogPanenTableProcessedTableManager get panenId {
+    final $_column = $_itemColumn<int>('panen_id')!;
+
+    final manager = $$LogPanenTableTableManager(
+      $_db,
+      $_db.logPanen,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_panenIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PotonganPanenTableFilterComposer
+    extends Composer<_$AppDatabase, $PotonganPanenTable> {
+  $$PotonganPanenTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nama => $composableBuilder(
+    column: $table.nama,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get jenis => $composableBuilder(
+    column: $table.jenis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get nilai => $composableBuilder(
+    column: $table.nilai,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$LogPanenTableFilterComposer get panenId {
+    final $$LogPanenTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.panenId,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableFilterComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PotonganPanenTableOrderingComposer
+    extends Composer<_$AppDatabase, $PotonganPanenTable> {
+  $$PotonganPanenTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nama => $composableBuilder(
+    column: $table.nama,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get jenis => $composableBuilder(
+    column: $table.jenis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get nilai => $composableBuilder(
+    column: $table.nilai,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LogPanenTableOrderingComposer get panenId {
+    final $$LogPanenTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.panenId,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableOrderingComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PotonganPanenTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PotonganPanenTable> {
+  $$PotonganPanenTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nama =>
+      $composableBuilder(column: $table.nama, builder: (column) => column);
+
+  GeneratedColumn<String> get jenis =>
+      $composableBuilder(column: $table.jenis, builder: (column) => column);
+
+  GeneratedColumn<double> get nilai =>
+      $composableBuilder(column: $table.nilai, builder: (column) => column);
+
+  $$LogPanenTableAnnotationComposer get panenId {
+    final $$LogPanenTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.panenId,
+      referencedTable: $db.logPanen,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LogPanenTableAnnotationComposer(
+            $db: $db,
+            $table: $db.logPanen,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PotonganPanenTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PotonganPanenTable,
+          PotonganPanenData,
+          $$PotonganPanenTableFilterComposer,
+          $$PotonganPanenTableOrderingComposer,
+          $$PotonganPanenTableAnnotationComposer,
+          $$PotonganPanenTableCreateCompanionBuilder,
+          $$PotonganPanenTableUpdateCompanionBuilder,
+          (PotonganPanenData, $$PotonganPanenTableReferences),
+          PotonganPanenData,
+          PrefetchHooks Function({bool panenId})
+        > {
+  $$PotonganPanenTableTableManager(_$AppDatabase db, $PotonganPanenTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PotonganPanenTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PotonganPanenTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PotonganPanenTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> panenId = const Value.absent(),
+                Value<String> nama = const Value.absent(),
+                Value<String> jenis = const Value.absent(),
+                Value<double> nilai = const Value.absent(),
+              }) => PotonganPanenCompanion(
+                id: id,
+                panenId: panenId,
+                nama: nama,
+                jenis: jenis,
+                nilai: nilai,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int panenId,
+                required String nama,
+                required String jenis,
+                required double nilai,
+              }) => PotonganPanenCompanion.insert(
+                id: id,
+                panenId: panenId,
+                nama: nama,
+                jenis: jenis,
+                nilai: nilai,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PotonganPanenTable, PotonganPanenData>(table),
+                  $$PotonganPanenTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({panenId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (panenId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.panenId,
+                        referencedTable: $$PotonganPanenTableReferences
+                            ._panenIdTable(db),
+                        referencedColumn: $$PotonganPanenTableReferences
+                            ._panenIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PotonganPanenTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PotonganPanenTable,
+      PotonganPanenData,
+      $$PotonganPanenTableFilterComposer,
+      $$PotonganPanenTableOrderingComposer,
+      $$PotonganPanenTableAnnotationComposer,
+      $$PotonganPanenTableCreateCompanionBuilder,
+      $$PotonganPanenTableUpdateCompanionBuilder,
+      (PotonganPanenData, $$PotonganPanenTableReferences),
+      PotonganPanenData,
+      PrefetchHooks Function({bool panenId})
     >;
 
 class $AppDatabaseManager {
@@ -4411,4 +5245,6 @@ class $AppDatabaseManager {
       $$JadwalRotasiTableTableManager(_db, _db.jadwalRotasi);
   $$LogPanenTableTableManager get logPanen =>
       $$LogPanenTableTableManager(_db, _db.logPanen);
+  $$PotonganPanenTableTableManager get potonganPanen =>
+      $$PotonganPanenTableTableManager(_db, _db.potonganPanen);
 }

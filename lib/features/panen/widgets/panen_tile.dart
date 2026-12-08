@@ -59,7 +59,7 @@ class PanenTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${formatAngka(panen.beratKg)} kg • '
+                      'Nett 1 ${formatAngka(panen.beratNett1Kg)} kg • '
                       '${panen.jumlahJanjang} janjang • '
                       'BJR ${formatAngka(panen.bjr)} kg',
                       maxLines: 1,
@@ -91,8 +91,14 @@ class PanenTile extends StatelessWidget {
           Row(
             children: [
               _InfoKecil(
-                label: 'Tonase',
-                value: '${formatAngka(panen.tonase)} ton',
+                label: (panen.gradingPersen > 0 || panen.adaPotonganBeratLain)
+                    ? (panen.adaPotonganBeratLain
+                          ? 'Nett 2'
+                          : 'Nett 2 (-${formatAngka(panen.gradingPersen)}%)')
+                    : 'Tonase',
+                value: (panen.gradingPersen > 0 || panen.adaPotonganBeratLain)
+                    ? '${formatAngka(panen.beratNett2Kg)} kg'
+                    : '${formatAngka(panen.tonase)} ton',
               ),
               const SizedBox(width: 18),
               _InfoKecil(
@@ -113,6 +119,23 @@ class PanenTile extends StatelessWidget {
               ),
             ],
           ),
+          if (panen.adaPotonganLain) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '${panen.potonganLain.length} potongan lain: '
+                '${panen.potonganLain.map((item) => item.nama).join(', ')}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.accent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -258,8 +281,34 @@ class _PanenSheet extends ConsumerWidget {
                         ),
                         const Divider(),
                         InfoRow(
-                          label: 'Berat timbangan',
-                          value: '${formatAngka(panen.beratKg)} kg',
+                          label: 'Berat Nett 1',
+                          value: '${formatAngka(panen.beratNett1Kg)} kg',
+                        ),
+                        const Divider(),
+                        InfoRow(
+                          label: 'Potongan grading',
+                          value: panen.gradingPersen > 0
+                              ? '${formatAngka(panen.gradingPersen)}% '
+                                    '(-${formatAngka(panen.potonganGradingKg)} kg)'
+                              : '0%',
+                          valueColor: panen.gradingPersen > 0
+                              ? AppColors.accent
+                              : null,
+                        ),
+                        if (panen.adaPotonganBeratLain) ...[
+                          const Divider(),
+                          InfoRow(
+                            label: 'Potongan berat lain',
+                            value:
+                                '-${formatAngka(panen.totalPotonganBeratLainKg)} kg',
+                            valueColor: AppColors.accent,
+                          ),
+                        ],
+                        const Divider(),
+                        InfoRow(
+                          label: 'Berat Nett 2 (dibayar)',
+                          value: '${formatAngka(panen.beratNett2Kg)} kg',
+                          valueColor: AppColors.primary,
                         ),
                         const Divider(),
                         InfoRow(
@@ -271,6 +320,20 @@ class _PanenSheet extends ConsumerWidget {
                           label: 'Harga TBS',
                           value: '${formatRupiah(panen.hargaPerKg)}/kg',
                         ),
+                        if (panen.adaPotonganNominalLain) ...[
+                          const Divider(),
+                          InfoRow(
+                            label: 'Pendapatan kotor',
+                            value: formatRupiah(panen.pendapatanKotor),
+                          ),
+                          const Divider(),
+                          InfoRow(
+                            label: 'Potongan biaya lain',
+                            value:
+                                '-${formatRupiah(panen.totalPotonganNominalRp)}',
+                            valueColor: AppColors.accent,
+                          ),
+                        ],
                         const Divider(),
                         InfoRow(
                           label: 'Pendapatan',
@@ -293,6 +356,30 @@ class _PanenSheet extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  if (panen.adaPotonganLain) ...[
+                    const SizedBox(height: 16),
+                    const SectionHeader(
+                      title: 'Rincian Potongan Lain',
+                      subtitle: 'Setelah grading atau setelah Nett 2',
+                    ),
+                    GlassSurface(
+                      tone: GlassTone.tinted,
+                      showShadow: false,
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < panen.potonganLain.length; i++) ...[
+                            _PotonganDetailRow(
+                              item: panen.potonganLain[i],
+                              beratSetelahGradingKg:
+                                  panen.beratSetelahGradingKg,
+                            ),
+                            if (i < panen.potonganLain.length - 1)
+                              const Divider(),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   FilledButton.icon(
                     onPressed: () {
@@ -338,6 +425,74 @@ class _PanenSheet extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PotonganDetailRow extends StatelessWidget {
+  const _PotonganDetailRow({
+    required this.item,
+    required this.beratSetelahGradingKg,
+  });
+
+  final PotonganPanenItem item;
+  final double beratSetelahGradingKg;
+
+  @override
+  Widget build(BuildContext context) {
+    final tahap = item.jenis.isPotonganBerat
+        ? 'Setelah grading'
+        : 'Setelah Nett 2';
+    final nilaiTeks = switch (item.jenis) {
+      JenisPotonganPanen.kg => '-${formatAngka(item.nilai)} kg',
+      JenisPotonganPanen.persen =>
+        '${formatAngka(item.nilai)}% '
+            '(-${formatAngka(item.hitungPotonganBeratKg(beratSetelahGradingKg))} kg)',
+      JenisPotonganPanen.rupiah =>
+        '-${formatRupiah(item.hitungPotonganNominalRp())}',
+    };
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.nama,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  tahap,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            nilaiTeks,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.accent,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ),
     );
   }

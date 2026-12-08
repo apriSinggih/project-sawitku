@@ -208,16 +208,38 @@ void main() {
       ),
     );
 
+    final panenDefaultId = await database.panenDao.insertPanen(
+      LogPanenCompanion.insert(
+        blokId: blockId,
+        tanggal: DateTime(2026, 10, 30),
+        jumlahJanjang: 20,
+        beratKg: 400,
+        hargaPerKg: 2500,
+        biayaPanen: 50000,
+      ),
+    );
+    final defaultRow = await (database.select(
+      database.logPanen,
+    )..where((row) => row.id.equals(panenDefaultId))).getSingle();
+    expect(defaultRow.gradingPersen, 0.0);
+    await database.panenDao.deletePanen(panenDefaultId);
+
     final panenId = await database.panenDao.insertPanen(
       LogPanenCompanion.insert(
         blokId: blockId,
         tanggal: DateTime(2026, 11, 1),
         jumlahJanjang: 50,
         beratKg: 1000,
+        gradingPersen: const Value(5.0),
         hargaPerKg: 2500,
         biayaPanen: 200000,
       ),
     );
+
+    final insertedRow = await (database.select(
+      database.logPanen,
+    )..where((row) => row.id.equals(panenId))).getSingle();
+    expect(insertedRow.gradingPersen, 5.0);
 
     final updated = await database.panenDao.updatePanen(
       LogPanenData(
@@ -226,6 +248,7 @@ void main() {
         tanggal: DateTime(2026, 11, 2),
         jumlahJanjang: 60,
         beratKg: 1320,
+        gradingPersen: 3.5,
         hargaPerKg: 2800,
         biayaPanen: 250000,
       ),
@@ -236,10 +259,93 @@ void main() {
     expect(rows, hasLength(1));
     expect(rows.single.jumlahJanjang, 60);
     expect(rows.single.beratKg, 1320);
+    expect(rows.single.gradingPersen, 3.5);
     expect(rows.single.hargaPerKg, 2800);
     expect(rows.single.biayaPanen, 250000);
 
     await database.panenDao.deletePanen(panenId);
     expect(await database.select(database.logPanen).get(), isEmpty);
+  });
+
+  test('panenDao simpanPanen, perbaruiPanen, dan cascade potongan', () async {
+    final blockId = await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok D2',
+        luasHektar: 3.5,
+        jumlahPokok: 350,
+        tahunTanam: 2019,
+      ),
+    );
+
+    final panenId = await database.panenDao.simpanPanen(
+      LogPanenCompanion.insert(
+        blokId: blockId,
+        tanggal: DateTime(2026, 11, 5),
+        jumlahJanjang: 45,
+        beratKg: 900,
+        gradingPersen: const Value(5),
+        hargaPerKg: 2600,
+        biayaPanen: 150000,
+      ),
+      [
+        PotonganPanenCompanion.insert(
+          panenId: 0,
+          nama: 'Potongan Air',
+          jenis: 'KG',
+          nilai: 25,
+        ),
+        PotonganPanenCompanion.insert(
+          panenId: 0,
+          nama: 'Uang Timbang',
+          jenis: 'RUPIAH',
+          nilai: 40000,
+        ),
+      ],
+    );
+
+    final listAwal = await database.panenDao.watchPanenRingkas().first;
+    expect(listAwal, hasLength(1));
+    expect(listAwal.single.potongan, hasLength(2));
+    expect(
+      listAwal.single.potongan.map((item) => item.nama),
+      containsAll(['Potongan Air', 'Uang Timbang']),
+    );
+    expect(
+      await database.panenDao.getPotonganUntukPanen(panenId),
+      hasLength(2),
+    );
+
+    await database.panenDao.perbaruiPanen(
+      LogPanenData(
+        id: panenId,
+        blokId: blockId,
+        tanggal: DateTime(2026, 11, 6),
+        jumlahJanjang: 48,
+        beratKg: 960,
+        gradingPersen: 4,
+        hargaPerKg: 2700,
+        biayaPanen: 160000,
+      ),
+      [
+        PotonganPanenCompanion.insert(
+          panenId: 0,
+          nama: 'Sampah / Kotoran',
+          jenis: 'PERSEN',
+          nilai: 2,
+        ),
+      ],
+    );
+
+    final listEdit = await database.panenDao.watchPanenRingkas().first;
+    expect(listEdit, hasLength(1));
+    expect(listEdit.single.panen.beratKg, 960);
+    expect(listEdit.single.potongan, hasLength(1));
+    expect(listEdit.single.potongan.single.nama, 'Sampah / Kotoran');
+    expect(listEdit.single.potongan.single.jenis, 'PERSEN');
+    expect(listEdit.single.potongan.single.nilai, 2);
+
+    await database.panenDao.deletePanen(panenId);
+    expect(await database.select(database.logPanen).get(), isEmpty);
+    expect(await database.select(database.potonganPanen).get(), isEmpty);
   });
 }

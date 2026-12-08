@@ -141,6 +141,71 @@ class JadwalPerawatan {
   }
 }
 
+/// Jenis potongan tambahan pada catatan panen.
+enum JenisPotonganPanen {
+  kg('KG', 'Berat (kg)', 'kg'),
+  persen('PERSEN', 'Persen (%)', '%'),
+  rupiah('RUPIAH', 'Nominal (Rp)', 'Rp');
+
+  const JenisPotonganPanen(this.kode, this.label, this.satuan);
+
+  final String kode;
+  final String label;
+  final String satuan;
+
+  /// `true` bila memotong berat setelah grading (mengurangi Nett 2).
+  /// `false` bila memotong nominal pendapatan setelah Nett 2.
+  bool get isPotonganBerat => this != JenisPotonganPanen.rupiah;
+
+  static JenisPotonganPanen parse(String raw) {
+    final normalized = raw.trim().toUpperCase();
+    return JenisPotonganPanen.values.firstWhere(
+      (value) => value.kode == normalized,
+      orElse: () => JenisPotonganPanen.kg,
+    );
+  }
+}
+
+/// Satu item potongan tambahan pada log panen.
+class PotonganPanenItem {
+  const PotonganPanenItem({
+    this.id = 0,
+    required this.nama,
+    required this.jenis,
+    required this.nilai,
+  });
+
+  final int id;
+  final String nama;
+  final JenisPotonganPanen jenis;
+  final double nilai;
+
+  factory PotonganPanenItem.fromRow(PotonganPanenData row) {
+    return PotonganPanenItem(
+      id: row.id,
+      nama: row.nama,
+      jenis: JenisPotonganPanen.parse(row.jenis),
+      nilai: row.nilai,
+    );
+  }
+
+  /// Besaran potongan berat (kg) berbasis berat setelah grading.
+  double hitungPotonganBeratKg(double beratSetelahGradingKg) {
+    switch (jenis) {
+      case JenisPotonganPanen.kg:
+        return nilai;
+      case JenisPotonganPanen.persen:
+        return beratSetelahGradingKg * (nilai / 100);
+      case JenisPotonganPanen.rupiah:
+        return 0;
+    }
+  }
+
+  /// Besaran potongan nominal (Rp) setelah Nett 2.
+  double hitungPotonganNominalRp() =>
+      jenis == JenisPotonganPanen.rupiah ? nilai : 0;
+}
+
 class CatatanPanen {
   const CatatanPanen({
     required this.id,
@@ -148,9 +213,11 @@ class CatatanPanen {
     required this.tanggal,
     required this.jumlahJanjang,
     required this.beratKg,
+    this.gradingPersen = 0,
     required this.hargaPerKg,
     required this.biayaPanen,
     required this.blok,
+    this.potonganLain = const [],
   });
 
   final int id;
@@ -158,9 +225,11 @@ class CatatanPanen {
   final DateTime tanggal;
   final int jumlahJanjang;
   final double beratKg;
+  final double gradingPersen;
   final double hargaPerKg;
   final double biayaPanen;
   final BlokKebun blok;
+  final List<PotonganPanenItem> potonganLain;
 
   factory CatatanPanen.fromRingkas(PanenRingkas row) {
     return CatatanPanen(
@@ -169,17 +238,52 @@ class CatatanPanen {
       tanggal: row.panen.tanggal,
       jumlahJanjang: row.panen.jumlahJanjang,
       beratKg: row.panen.beratKg,
+      gradingPersen: row.panen.gradingPersen,
       hargaPerKg: row.panen.hargaPerKg,
       biayaPanen: row.panen.biayaPanen,
       blok: BlokKebun.fromRow(row.blok),
+      potonganLain: row.potongan.map(PotonganPanenItem.fromRow).toList(),
     );
   }
 
-  double get pendapatan => beratKg * hargaPerKg;
+  double get beratNett1Kg => beratKg;
+
+  double get potonganGradingKg => beratKg * (gradingPersen / 100);
+
+  double get beratSetelahGradingKg =>
+      (beratKg - potonganGradingKg).clamp(0, double.infinity);
+
+  double get totalPotonganBeratLainKg {
+    final basis = beratSetelahGradingKg;
+    return potonganLain.fold<double>(
+      0,
+      (sum, item) => sum + item.hitungPotonganBeratKg(basis),
+    );
+  }
+
+  double get beratNett2Kg =>
+      (beratSetelahGradingKg - totalPotonganBeratLainKg).clamp(0, double.infinity);
+
+  double get pendapatanKotor => beratNett2Kg * hargaPerKg;
+
+  double get totalPotonganNominalRp => potonganLain.fold<double>(
+    0,
+    (sum, item) => sum + item.hitungPotonganNominalRp(),
+  );
+
+  double get pendapatan => pendapatanKotor - totalPotonganNominalRp;
 
   double get profit => pendapatan - biayaPanen;
 
   double get bjr => jumlahJanjang <= 0 ? 0 : beratKg / jumlahJanjang;
 
-  double get tonase => beratKg / 1000;
+  double get tonaseNett1 => beratKg / 1000;
+
+  double get tonase => beratNett2Kg / 1000;
+
+  bool get adaPotonganLain => potonganLain.isNotEmpty;
+
+  bool get adaPotonganBeratLain => totalPotonganBeratLainKg > 0;
+
+  bool get adaPotonganNominalLain => totalPotonganNominalRp > 0;
 }
