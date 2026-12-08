@@ -56,7 +56,7 @@ class _PerawatanScreenState extends ConsumerState<PerawatanScreen> {
         subtitle: 'Histori aktivitas dan jadwal rotasi kebun',
       ),
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 82),
+        padding: const EdgeInsets.only(bottom: 100),
         child: SafeArea(
           top: false,
           child: AnimatedSwitcher(
@@ -317,7 +317,7 @@ class _RiwayatView extends StatelessWidget {
         }
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 148),
           children: [
             FadeSlideIn(
               child: _RingkasanPerawatan(
@@ -414,7 +414,7 @@ class _JadwalView extends StatelessWidget {
         }
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 148),
           children: [
             FadeSlideIn(
               child: _RingkasanJadwal(

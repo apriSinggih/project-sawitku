@@ -54,7 +54,7 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
         actions: [NominalPrivacyButton(), SizedBox(width: 4)],
       ),
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 82),
+        padding: const EdgeInsets.only(bottom: 100),
         child: SafeArea(
           top: false,
           child: AnimatedSwitcher(
@@ -205,7 +205,7 @@ class _RiwayatPanenView extends StatelessWidget {
         final jumlahGabungan = panen.where((item) => item.isGabungan).length;
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 148),
           children: [
             FadeSlideIn(
               child: _RingkasanPanen(
@@ -305,7 +305,7 @@ class _RotasiPanenView extends StatelessWidget {
             : 0.0;
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 148),
           children: [
             FadeSlideIn(
               child: _RingkasanRotasi(

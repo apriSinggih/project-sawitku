@@ -59,7 +59,7 @@ class _CatatanScreenState extends ConsumerState<CatatanScreen> {
         actions: [NominalPrivacyButton(), SizedBox(width: 4)],
       ),
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 82),
+        padding: const EdgeInsets.only(bottom: 100),
         child: SafeArea(
           top: false,
           child: AnimatedSwitcher(
@@ -181,7 +181,7 @@ class _CatatanBebasView extends StatelessWidget {
         final lainnya = hasil.where((item) => !item.disematkan).toList();
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 148),
           children: [
             GlassSurface(
               tone: GlassTone.strong,
@@ -341,7 +341,7 @@ class _TabunganView extends StatelessWidget {
             : semua.where((item) => item.jenis == filterJenis).toList();
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 128),
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 148),
           children: [
             FadeSlideIn(child: _RingkasanTabunganCard(ringkasan: ringkasan)),
             const SizedBox(height: 14),

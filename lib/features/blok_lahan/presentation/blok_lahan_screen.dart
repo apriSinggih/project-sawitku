@@ -27,7 +27,7 @@ class BlokLahanScreen extends ConsumerWidget {
         subtitle: 'Data areal kebun dan jumlah pokok',
       ),
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 82),
+        padding: const EdgeInsets.only(bottom: 100),
         child: SafeArea(
           top: false,
           child: GlassActionButton(
@@ -55,7 +55,7 @@ class BlokLahanScreen extends ConsumerWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 128),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 148),
             children: [
               FadeSlideIn(child: _RingkasanBlok(blok: blok)),
               const SizedBox(height: 22),
