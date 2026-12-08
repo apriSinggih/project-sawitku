@@ -431,7 +431,7 @@ class _PanenSheet extends ConsumerWidget {
                         ),
                         const Divider(),
                         InfoRow(
-                          label: 'Biaya panen & angkut',
+                          label: 'Biaya panen',
                           value: formatRupiah(panen.biayaPanen),
                         ),
                         const Divider(),
