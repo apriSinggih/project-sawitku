@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,11 +23,39 @@ import '../models/dashboard_data.dart';
 import '../providers/dashboard_providers.dart';
 import '../widgets/tren_chart.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  final _scrollController = ScrollController();
+  bool _tergulir = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    final tergulir = _scrollController.hasClients && _scrollController.offset > 8;
+    if (tergulir != _tergulir) {
+      setState(() => _tergulir = tergulir);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final filter = ref.watch(dashboardFilterProvider);
     final dataAsync = ref.watch(dashboardDataProvider);
     final sembunyi = ref.watch(sembunyikanNominalProvider);
@@ -37,39 +67,218 @@ class DashboardScreen extends ConsumerWidget {
         break;
       }
     }
+    final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 116),
+      body: Stack(
         children: [
-          _HeaderDashboard(
-            filter: filter,
-            blok: blok,
-            blokTerpilih: blokTerpilih,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: dataAsync.when(
-              data: (data) => _IsiDashboard(
-                data: data,
+          ListView(
+            controller: _scrollController,
+            padding: EdgeInsets.fromLTRB(0, topInset + 70, 0, 116),
+            children: [
+              _HeaderDashboard(
+                filter: filter,
                 blok: blok,
                 blokTerpilih: blokTerpilih,
-                sembunyikanNominal: sembunyi,
               ),
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 64),
-                child: Center(child: CircularProgressIndicator()),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: dataAsync.when(
+                  data: (data) => _IsiDashboard(
+                    data: data,
+                    blok: blok,
+                    blokTerpilih: blokTerpilih,
+                    sembunyikanNominal: sembunyi,
+                  ),
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 64),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                  error: (error, _) => EmptyState(
+                    icon: Icons.error_outline_rounded,
+                    title: 'Gagal memuat dashboard',
+                    message: '$error',
+                  ),
+                ),
               ),
-              error: (error, _) => EmptyState(
-                icon: Icons.error_outline_rounded,
-                title: 'Gagal memuat dashboard',
-                message: '$error',
+            ],
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: _FloatingDashboardBar(
+                tergulir: _tergulir,
+                blokTerpilih: blokTerpilih,
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _FloatingDashboardBar extends StatelessWidget {
+  const _FloatingDashboardBar({
+    required this.tergulir,
+    this.blokTerpilih,
+  });
+
+  final bool tergulir;
+  final BlokKebun? blokTerpilih;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final reduceMotion = AppMotion.reduceMotion(context);
+    final duration = reduceMotion ? Duration.zero : AppMotion.fast;
+
+    final row = Row(
+      children: [
+        GlassSurface(
+          tone: GlassTone.dark,
+          blur: true,
+          borderRadius: AppRadius.md,
+          padding: const EdgeInsets.all(9),
+          showShadow: false,
+          child: const Icon(
+            Icons.park_rounded,
+            color: Colors.white,
+            size: 19,
+          ),
+        ),
+        const SizedBox(width: 10),
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Sawitku',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
+              ),
+            ),
+            Text(
+              'Manajemen kebun sawit',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+        const Spacer(),
+        const NominalPrivacyButton(asGlassPill: true),
+        const SizedBox(width: 8),
+        Tooltip(
+          message: 'Catatan cepat',
+          child: Semantics(
+            button: true,
+            label: 'Catatan cepat',
+            child: GlassSurface(
+              tone: GlassTone.strong,
+              blur: true,
+              borderRadius: AppRadius.pill,
+              padding: const EdgeInsets.all(7),
+              showShadow: false,
+              onTap: () {
+                Navigator.of(context).push(
+                  SawitkuPageRoute<void>(
+                    builder: (_) => CatatanFormScreen(blokAwal: blokTerpilih),
+                  ),
+                );
+              },
+              child: const Icon(
+                Icons.edit_note_rounded,
+                color: AppColors.primary,
+                size: 17,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        GlassSurface(
+          tone: GlassTone.strong,
+          blur: true,
+          borderRadius: AppRadius.pill,
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          showShadow: false,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.calendar_today_rounded,
+                color: AppColors.primary,
+                size: 13.5,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                formatTanggalPendek(now),
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final barContent = AnimatedContainer(
+      duration: duration,
+      curve: AppMotion.easeOut,
+      padding: tergulir
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+          : EdgeInsets.zero,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        gradient: tergulir
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xD9FFFFFF), Color(0xBDFFFFFF)],
+              )
+            : null,
+        border: tergulir
+            ? Border.all(color: AppColors.glassBorder, width: 1.2)
+            : null,
+        boxShadow: tergulir
+            ? [
+                BoxShadow(
+                  color: AppColors.primaryDark.withValues(alpha: 0.1),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ]
+            : null,
+      ),
+      child: row,
+    );
+
+    return AnimatedPadding(
+      duration: duration,
+      curve: AppMotion.easeOut,
+      padding: tergulir
+          ? const EdgeInsets.fromLTRB(12, 8, 12, 0)
+          : const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: tergulir
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                child: barContent,
+              ),
+            )
+          : barContent,
     );
   }
 }
@@ -97,115 +306,13 @@ class _HeaderDashboard extends ConsumerWidget {
         ? 'Selamat sore'
         : 'Selamat malam';
 
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                GlassSurface(
-                  tone: GlassTone.dark,
-                  blur: true,
-                  borderRadius: AppRadius.md,
-                  padding: const EdgeInsets.all(9),
-                  showShadow: false,
-                  child: const Icon(
-                    Icons.park_rounded,
-                    color: Colors.white,
-                    size: 19,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Sawitku',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                    Text(
-                      'Manajemen kebun sawit',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                const NominalPrivacyButton(asGlassPill: true),
-                const SizedBox(width: 8),
-                Tooltip(
-                  message: 'Catatan cepat',
-                  child: Semantics(
-                    button: true,
-                    label: 'Catatan cepat',
-                    child: GlassSurface(
-                      tone: GlassTone.strong,
-                      blur: true,
-                      borderRadius: AppRadius.pill,
-                      padding: const EdgeInsets.all(7),
-                      showShadow: false,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          SawitkuPageRoute<void>(
-                            builder: (_) =>
-                                CatatanFormScreen(blokAwal: blokTerpilih),
-                          ),
-                        );
-                      },
-                      child: const Icon(
-                        Icons.edit_note_rounded,
-                        color: AppColors.primary,
-                        size: 17,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                GlassSurface(
-                  tone: GlassTone.strong,
-                  blur: true,
-                  borderRadius: AppRadius.pill,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 7,
-                  ),
-                  showShadow: false,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.calendar_today_rounded,
-                        color: AppColors.primary,
-                        size: 13.5,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        formatTanggalPendek(now),
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text(
-              sapaan,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            sapaan,
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 25,
@@ -252,7 +359,6 @@ class _HeaderDashboard extends ConsumerWidget {
                   ref.read(dashboardFilterProvider.notifier).setBlok(id),
             ),
           ],
-        ),
       ),
     );
   }

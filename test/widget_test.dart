@@ -756,6 +756,12 @@ void main() {
     // Nominal tampil di awal
     expect(find.text('Rp 3.000.000'), findsWidgets);
 
+    // Scroll Dashboard ke bawah -> top bar tetap mengambang dan tombol tetap terlihat
+    await tester.drag(find.byType(ListView).first, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    expect(find.text('Sawitku'), findsOneWidget);
+    expect(find.byTooltip('Sembunyikan nominal'), findsOneWidget);
+
     // Tekan tombol sembunyikan nominal di Dashboard
     await tester.tap(find.byTooltip('Sembunyikan nominal'));
     await tester.pumpAndSettle();
