@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/models/domain_models.dart';
+import '../../../core/providers/privacy_provider.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -55,6 +56,7 @@ class _CatatanScreenState extends ConsumerState<CatatanScreen> {
       appBar: const GlassAppBar(
         title: 'Catatan',
         subtitle: 'Catatan bebas & tabungan terpisah kebun',
+        actions: [NominalPrivacyButton(), SizedBox(width: 4)],
       ),
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 82),
@@ -537,13 +539,14 @@ class _CatatanSegmentButton extends StatelessWidget {
   }
 }
 
-class _RingkasanTabunganCard extends StatelessWidget {
+class _RingkasanTabunganCard extends ConsumerWidget {
   const _RingkasanTabunganCard({required this.ringkasan});
 
   final RingkasanTabungan ringkasan;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sembunyi = ref.watch(sembunyikanNominalProvider);
     return GlassSurface(
       tone: GlassTone.dark,
       blur: true,
@@ -590,7 +593,7 @@ class _RingkasanTabunganCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: AnimatedMetricText(
               value: ringkasan.saldo,
-              formatter: formatRupiah,
+              formatter: (v) => formatRupiahPrivasi(v, tersembunyi: sembunyi),
               style: TextStyle(
                 color: ringkasan.saldo >= 0
                     ? Colors.white
@@ -625,7 +628,10 @@ class _RingkasanTabunganCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        formatRupiah(ringkasan.totalSetor),
+                        formatRupiahPrivasi(
+                          ringkasan.totalSetor,
+                          tersembunyi: sembunyi,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -653,7 +659,10 @@ class _RingkasanTabunganCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        formatRupiah(ringkasan.totalTarik),
+                        formatRupiahPrivasi(
+                          ringkasan.totalTarik,
+                          tersembunyi: sembunyi,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -691,6 +700,7 @@ class _TabunganCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sembunyi = ref.watch(sembunyikanNominalProvider);
     final isSetor = item.jenis.isSetor;
     final warna = isSetor ? AppColors.primary : AppColors.accent;
     final latar = isSetor ? AppColors.primaryLight : AppColors.accentLight;
@@ -756,7 +766,9 @@ class _TabunganCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${isSetor ? '+' : '-'}${formatRupiah(item.nominal)}',
+                sembunyi
+                    ? '${isSetor ? '+' : '-'}$kNominalTersembunyi'
+                    : '${isSetor ? '+' : '-'}${formatRupiah(item.nominal)}',
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,

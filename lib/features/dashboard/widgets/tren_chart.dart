@@ -7,9 +7,14 @@ import '../../../core/utils/formatters.dart';
 import '../models/dashboard_data.dart';
 
 class TrenChart extends StatelessWidget {
-  const TrenChart({super.key, required this.points});
+  const TrenChart({
+    super.key,
+    required this.points,
+    this.sembunyikanNominal = false,
+  });
 
   final List<ChartPoint> points;
+  final bool sembunyikanNominal;
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +121,7 @@ class TrenChart extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: Text(
-                      formatRupiahCompact(value),
+                      sembunyikanNominal ? '•••' : formatRupiahCompact(value),
                       textAlign: TextAlign.right,
                       style: const TextStyle(
                         fontSize: 9.5,
@@ -175,8 +180,11 @@ class TrenChart extends StatelessWidget {
               ),
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 final label = rodIndex == 0 ? 'Pengeluaran' : 'Pemasukan';
+                final nominalTeks = (rodIndex == 1 && sembunyikanNominal)
+                    ? kNominalTersembunyi
+                    : formatRupiah(rod.toY);
                 return BarTooltipItem(
-                  '$label\n${formatRupiah(rod.toY)}',
+                  '$label\n$nominalTeks',
                   const TextStyle(
                     color: Colors.white,
                     fontSize: 11,

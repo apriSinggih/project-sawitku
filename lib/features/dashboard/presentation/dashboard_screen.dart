@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/domain_models.dart';
+import '../../../core/providers/privacy_provider.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -27,6 +28,7 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(dashboardFilterProvider);
     final dataAsync = ref.watch(dashboardDataProvider);
+    final sembunyi = ref.watch(sembunyikanNominalProvider);
     final blok = ref.watch(daftarBlokProvider).value ?? const <BlokKebun>[];
     BlokKebun? blokTerpilih;
     for (final item in blok) {
@@ -53,6 +55,7 @@ class DashboardScreen extends ConsumerWidget {
                 data: data,
                 blok: blok,
                 blokTerpilih: blokTerpilih,
+                sembunyikanNominal: sembunyi,
               ),
               loading: () => const Padding(
                 padding: EdgeInsets.symmetric(vertical: 64),
@@ -139,6 +142,8 @@ class _HeaderDashboard extends ConsumerWidget {
                   ],
                 ),
                 const Spacer(),
+                const NominalPrivacyButton(asGlassPill: true),
+                const SizedBox(width: 8),
                 Tooltip(
                   message: 'Catatan cepat',
                   child: Semantics(
@@ -400,11 +405,13 @@ class _IsiDashboard extends StatelessWidget {
     required this.data,
     required this.blok,
     this.blokTerpilih,
+    required this.sembunyikanNominal,
   });
 
   final DashboardData data;
   final List<BlokKebun> blok;
   final BlokKebun? blokTerpilih;
+  final bool sembunyikanNominal;
 
   @override
   Widget build(BuildContext context) {
@@ -417,7 +424,10 @@ class _IsiDashboard extends StatelessWidget {
         ],
         FadeSlideIn(
           delay: AppMotion.staggerStep,
-          child: _RingkasanKinerja(kpi: data.kpi),
+          child: _RingkasanKinerja(
+            kpi: data.kpi,
+            sembunyikanNominal: sembunyikanNominal,
+          ),
         ),
         const SizedBox(height: 14),
         FadeSlideIn(
@@ -564,7 +574,10 @@ class _IsiDashboard extends StatelessWidget {
                         ),
                         const Spacer(),
                         Text(
-                          formatRupiahCompact(data.nilaiChartTertinggi),
+                          formatRupiahCompactPrivasi(
+                            data.nilaiChartTertinggi,
+                            tersembunyi: sembunyikanNominal,
+                          ),
                           style: const TextStyle(
                             fontSize: 10.5,
                             color: AppColors.textSecondary,
@@ -575,7 +588,10 @@ class _IsiDashboard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    TrenChart(points: data.chart),
+                    TrenChart(
+                      points: data.chart,
+                      sembunyikanNominal: sembunyikanNominal,
+                    ),
                   ],
                 ),
               ),
@@ -618,9 +634,13 @@ class _IsiDashboard extends StatelessWidget {
 }
 
 class _RingkasanKinerja extends StatelessWidget {
-  const _RingkasanKinerja({required this.kpi});
+  const _RingkasanKinerja({
+    required this.kpi,
+    required this.sembunyikanNominal,
+  });
 
   final DashboardKpi kpi;
+  final bool sembunyikanNominal;
 
   @override
   Widget build(BuildContext context) {
@@ -701,7 +721,10 @@ class _RingkasanKinerja extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: AnimatedMetricText(
                   value: kpi.estimasiProfit,
-                  formatter: formatRupiah,
+                  formatter: (v) => formatRupiahPrivasi(
+                    v,
+                    tersembunyi: sembunyikanNominal,
+                  ),
                   style: TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.w800,
@@ -746,6 +769,7 @@ class _RingkasanKinerja extends StatelessWidget {
                       value: kpi.totalPendapatan,
                       subtext: '${kpi.jumlahPanen} catatan panen',
                       accent: const Color(0xFFF0BE7C),
+                      sembunyikanNominal: sembunyikanNominal,
                     ),
                   ),
                   Container(
@@ -760,6 +784,7 @@ class _RingkasanKinerja extends StatelessWidget {
                       value: kpi.totalBiayaPerawatan,
                       subtext: '${kpi.jumlahAktivitas} aktivitas',
                       accent: const Color(0xFFBCE4D5),
+                      sembunyikanNominal: false,
                     ),
                   ),
                 ],
@@ -808,12 +833,14 @@ class _HeroLedgerItem extends StatelessWidget {
     required this.value,
     required this.subtext,
     required this.accent,
+    required this.sembunyikanNominal,
   });
 
   final String label;
   final double value;
   final String subtext;
   final Color accent;
+  final bool sembunyikanNominal;
 
   @override
   Widget build(BuildContext context) {
@@ -834,7 +861,10 @@ class _HeroLedgerItem extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: AnimatedMetricText(
             value: value,
-            formatter: formatRupiah,
+            formatter: (v) => formatRupiahPrivasi(
+              v,
+              tersembunyi: sembunyikanNominal,
+            ),
             style: TextStyle(
               color: accent,
               fontSize: 15.5,

@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../providers/privacy_provider.dart';
 import '../theme/app_theme.dart';
 import 'glass_widgets.dart';
 
@@ -414,4 +416,45 @@ InputDecoration fieldDecoration({
     prefixIcon: icon == null ? null : Icon(icon, size: 19),
     suffixIcon: suffixIcon,
   );
+}
+
+class NominalPrivacyButton extends ConsumerWidget {
+  const NominalPrivacyButton({super.key, this.asGlassPill = false});
+
+  final bool asGlassPill;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tersembunyi = ref.watch(sembunyikanNominalProvider);
+    final tooltip = tersembunyi ? 'Tampilkan nominal' : 'Sembunyikan nominal';
+    final icon = tersembunyi
+        ? Icons.visibility_off_rounded
+        : Icons.visibility_rounded;
+    final color = tersembunyi ? AppColors.accent : AppColors.primary;
+
+    if (asGlassPill) {
+      return Tooltip(
+        message: tooltip,
+        child: Semantics(
+          button: true,
+          label: tooltip,
+          child: GlassSurface(
+            tone: GlassTone.strong,
+            blur: true,
+            borderRadius: AppRadius.pill,
+            padding: const EdgeInsets.all(7),
+            showShadow: false,
+            onTap: () => ref.read(sembunyikanNominalProvider.notifier).toggle(),
+            child: Icon(icon, color: color, size: 17),
+          ),
+        ),
+      );
+    }
+
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: () => ref.read(sembunyikanNominalProvider.notifier).toggle(),
+      icon: Icon(icon, color: color, size: 20),
+    );
+  }
 }

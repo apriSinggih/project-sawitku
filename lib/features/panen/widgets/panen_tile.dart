@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/models/domain_models.dart';
+import '../../../core/providers/privacy_provider.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -12,14 +13,15 @@ import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/glass_widgets.dart';
 import '../presentation/panen_form_screen.dart';
 
-class PanenTile extends StatelessWidget {
+class PanenTile extends ConsumerWidget {
   const PanenTile({super.key, required this.panen, this.tampilkanBlok = true});
 
   final CatatanPanen panen;
   final bool tampilkanBlok;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sembunyi = ref.watch(sembunyikanNominalProvider);
     return AppCard(
       padding: const EdgeInsets.all(14),
       onTap: () => showPanenDetail(context, panen),
@@ -111,7 +113,10 @@ class PanenTile extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                formatRupiah(panen.pendapatan),
+                formatRupiahPrivasi(
+                  panen.pendapatan,
+                  tersembunyi: sembunyi,
+                ),
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
@@ -143,7 +148,7 @@ class PanenTile extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                'Profit ${formatRupiahCompact(panen.profit)}',
+                'Profit ${formatRupiahCompactPrivasi(panen.profit, tersembunyi: sembunyi)}',
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
@@ -253,6 +258,7 @@ class _PanenSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sembunyi = ref.watch(sembunyikanNominalProvider);
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(
         top: Radius.circular(AppRadius.xl),
@@ -413,7 +419,10 @@ class _PanenSheet extends ConsumerWidget {
                           const Divider(),
                           InfoRow(
                             label: 'Pendapatan kotor',
-                            value: formatRupiah(panen.pendapatanKotor),
+                            value: formatRupiahPrivasi(
+                              panen.pendapatanKotor,
+                              tersembunyi: sembunyi,
+                            ),
                           ),
                           const Divider(),
                           InfoRow(
@@ -426,7 +435,10 @@ class _PanenSheet extends ConsumerWidget {
                         const Divider(),
                         InfoRow(
                           label: 'Pendapatan',
-                          value: formatRupiah(panen.pendapatan),
+                          value: formatRupiahPrivasi(
+                            panen.pendapatan,
+                            tersembunyi: sembunyi,
+                          ),
                           valueColor: AppColors.primary,
                         ),
                         const Divider(),
@@ -442,7 +454,10 @@ class _PanenSheet extends ConsumerWidget {
                         const Divider(),
                         InfoRow(
                           label: 'Profit panen',
-                          value: formatRupiah(panen.profit),
+                          value: formatRupiahPrivasi(
+                            panen.profit,
+                            tersembunyi: sembunyi,
+                          ),
                           valueColor: panen.profit >= 0
                               ? AppColors.primary
                               : AppColors.danger,

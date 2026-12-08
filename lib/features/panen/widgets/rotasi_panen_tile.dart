@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/models/domain_models.dart';
+import '../../../core/providers/privacy_provider.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -12,13 +13,14 @@ import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/glass_widgets.dart';
 import '../presentation/rotasi_panen_form_screen.dart';
 
-class RotasiPanenTile extends StatelessWidget {
+class RotasiPanenTile extends ConsumerWidget {
   const RotasiPanenTile({super.key, required this.rotasi});
 
   final RotasiPanenItem rotasi;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sembunyi = ref.watch(sembunyikanNominalProvider);
     final awal = formatTanggalPendek(rotasi.tanggalAwalEfektif);
     final akhir = formatTanggalPendek(rotasi.tanggalAkhirEfektif);
     final rentang = awal == akhir ? awal : '$awal – $akhir';
@@ -137,7 +139,7 @@ class RotasiPanenTile extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                'Profit ${formatRupiahCompact(rotasi.profitBersih)}',
+                'Profit ${formatRupiahCompactPrivasi(rotasi.profitBersih, tersembunyi: sembunyi)}',
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
@@ -208,6 +210,7 @@ class _RotasiPanenSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sembunyi = ref.watch(sembunyikanNominalProvider);
     final awal = formatTanggal(rotasi.tanggalAwalEfektif);
     final akhir = formatTanggal(rotasi.tanggalAkhirEfektif);
     final rentang = awal == akhir ? awal : '$awal – $akhir';
@@ -322,7 +325,10 @@ class _RotasiPanenSheet extends ConsumerWidget {
                         const Divider(),
                         InfoRow(
                           label: 'Total pendapatan',
-                          value: formatRupiah(rotasi.totalPendapatan),
+                          value: formatRupiahPrivasi(
+                            rotasi.totalPendapatan,
+                            tersembunyi: sembunyi,
+                          ),
                           valueColor: AppColors.primary,
                         ),
                         const Divider(),
@@ -344,7 +350,10 @@ class _RotasiPanenSheet extends ConsumerWidget {
                         const Divider(),
                         InfoRow(
                           label: 'Profit bersih rotasi',
-                          value: formatRupiah(rotasi.profitBersih),
+                          value: formatRupiahPrivasi(
+                            rotasi.profitBersih,
+                            tersembunyi: sembunyi,
+                          ),
                           valueColor: rotasi.profitBersih >= 0
                               ? AppColors.primary
                               : AppColors.danger,

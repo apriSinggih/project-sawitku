@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/domain_models.dart';
+import '../../../core/providers/privacy_provider.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -42,6 +43,7 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
         : ref.watch(panenUntukBlokProvider(_blokId!));
     final rotasiAsync = ref.watch(rotasiPanenListProvider);
     final allRotasi = rotasiAsync.value ?? const <RotasiPanenItem>[];
+    final sembunyi = ref.watch(sembunyikanNominalProvider);
     final reduceMotion = AppMotion.reduceMotion(context);
 
     return Scaffold(
@@ -49,6 +51,7 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
       appBar: const GlassAppBar(
         title: 'Panen',
         subtitle: 'Tonase TBS, rotasi transport, dan pendapatan',
+        actions: [NominalPrivacyButton(), SizedBox(width: 4)],
       ),
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 82),
@@ -117,10 +120,12 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
                     blokTerpilih: _blokTerpilih(blok),
                     blokId: _blokId,
                     rotasiList: allRotasi,
+                    sembunyikanNominal: sembunyi,
                   )
                 : _RotasiPanenView(
                     rotasiAsync: rotasiAsync,
                     blokId: _blokId,
+                    sembunyikanNominal: sembunyi,
                   ),
           ),
         ],
@@ -136,6 +141,7 @@ class _RiwayatPanenView extends StatelessWidget {
     required this.blokTerpilih,
     required this.blokId,
     required this.rotasiList,
+    required this.sembunyikanNominal,
   });
 
   final AsyncValue<List<CatatanPanen>> panenAsync;
@@ -143,6 +149,7 @@ class _RiwayatPanenView extends StatelessWidget {
   final BlokKebun? blokTerpilih;
   final int? blokId;
   final List<RotasiPanenItem> rotasiList;
+  final bool sembunyikanNominal;
 
   @override
   Widget build(BuildContext context) {
@@ -211,6 +218,7 @@ class _RiwayatPanenView extends StatelessWidget {
                 rataGrading: rataGrading,
                 jumlah: panen.length,
                 jumlahGabungan: blokId != null ? jumlahGabungan : 0,
+                sembunyikanNominal: sembunyikanNominal,
               ),
             ),
             const SizedBox(height: 22),
@@ -247,10 +255,12 @@ class _RotasiPanenView extends StatelessWidget {
   const _RotasiPanenView({
     required this.rotasiAsync,
     required this.blokId,
+    required this.sembunyikanNominal,
   });
 
   final AsyncValue<List<RotasiPanenItem>> rotasiAsync;
   final int? blokId;
+  final bool sembunyikanNominal;
 
   @override
   Widget build(BuildContext context) {
@@ -304,6 +314,7 @@ class _RotasiPanenView extends StatelessWidget {
                 transportPerKg: transportPerKg,
                 totalProfit: totalProfit,
                 jumlahRotasi: list.length,
+                sembunyikanNominal: sembunyikanNominal,
               ),
             ),
             const SizedBox(height: 22),
@@ -475,6 +486,7 @@ class _RingkasanRotasi extends StatelessWidget {
     required this.transportPerKg,
     required this.totalProfit,
     required this.jumlahRotasi,
+    required this.sembunyikanNominal,
   });
 
   final double totalTransport;
@@ -482,6 +494,7 @@ class _RingkasanRotasi extends StatelessWidget {
   final double transportPerKg;
   final double totalProfit;
   final int jumlahRotasi;
+  final bool sembunyikanNominal;
 
   @override
   Widget build(BuildContext context) {
@@ -565,7 +578,10 @@ class _RingkasanRotasi extends StatelessWidget {
                 Expanded(
                   child: _StatPanen(
                     label: 'Profit bersih',
-                    value: formatRupiahCompact(totalProfit),
+                    value: formatRupiahCompactPrivasi(
+                      totalProfit,
+                      tersembunyi: sembunyikanNominal,
+                    ),
                     accent: const Color(0xFFF0BE7C),
                   ),
                 ),
@@ -589,6 +605,7 @@ class _RingkasanPanen extends StatelessWidget {
     required this.rataGrading,
     required this.jumlah,
     this.jumlahGabungan = 0,
+    required this.sembunyikanNominal,
   });
 
   final double tonase;
@@ -600,6 +617,7 @@ class _RingkasanPanen extends StatelessWidget {
   final double rataGrading;
   final int jumlah;
   final int jumlahGabungan;
+  final bool sembunyikanNominal;
 
   @override
   Widget build(BuildContext context) {
@@ -649,7 +667,10 @@ class _RingkasanPanen extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: AnimatedMetricText(
               value: pendapatan,
-              formatter: formatRupiah,
+              formatter: (v) => formatRupiahPrivasi(
+                v,
+                tersembunyi: sembunyikanNominal,
+              ),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 28,
@@ -683,7 +704,10 @@ class _RingkasanPanen extends StatelessWidget {
                 Expanded(
                   child: _StatPanen(
                     label: 'Profit',
-                    value: formatRupiahCompact(profit),
+                    value: formatRupiahCompactPrivasi(
+                      profit,
+                      tersembunyi: sembunyikanNominal,
+                    ),
                     accent: const Color(0xFFF0BE7C),
                   ),
                 ),

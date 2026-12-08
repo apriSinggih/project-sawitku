@@ -9,8 +9,14 @@ final NumberFormat _rupiah = NumberFormat.currency(
 final NumberFormat _decimal = NumberFormat('#,##0.##', 'id_ID');
 final NumberFormat _whole = NumberFormat('#,##0', 'id_ID');
 
+const String kNominalTersembunyi = 'Rp ••••••';
+const String kNominalCompactTersembunyi = 'Rp •••';
+
 /// Contoh: `Rp 1.250.000`.
 String formatRupiah(num value) => _rupiah.format(value);
+
+String formatRupiahPrivasi(num value, {required bool tersembunyi}) =>
+    tersembunyi ? kNominalTersembunyi : formatRupiah(value);
 
 /// Format ringkas untuk sumbu grafik / ruang sempit.
 /// Contoh: `Rp 1,2 jt`, `Rp 850 rb`, `Rp 2,4 M`.
@@ -28,6 +34,9 @@ String formatRupiahCompact(num value) {
   }
   return '$sign Rp ${_whole.format(abs)}';
 }
+
+String formatRupiahCompactPrivasi(num value, {required bool tersembunyi}) =>
+    tersembunyi ? kNominalCompactTersembunyi : formatRupiahCompact(value);
 
 /// Angka desimal tanpa nol di belakang koma. Contoh: `1.500`, `2,5`.
 String formatAngka(num value) {

@@ -640,4 +640,14 @@ void main() {
       expect(await database.catatanDao.watchTabungan().first, isEmpty);
     },
   );
+
+  test('pengaturanAplikasi persists and updates key-value settings', () async {
+    expect(await database.getPengaturan('sembunyikan_nominal'), isNull);
+
+    await database.setPengaturan('sembunyikan_nominal', 'true');
+    expect(await database.getPengaturan('sembunyikan_nominal'), 'true');
+
+    await database.setPengaturan('sembunyikan_nominal', 'false');
+    expect(await database.getPengaturan('sembunyikan_nominal'), 'false');
+  });
 }

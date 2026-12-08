@@ -132,6 +132,16 @@ class CatatanTabungan extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+/// Penyimpanan pengaturan sederhana aplikasi (key-value).
+@DataClassName('PengaturanAplikasiData')
+class PengaturanAplikasi extends Table {
+  TextColumn get kunci => text()();
+  TextColumn get nilai => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kunci};
+}
+
 @DriftAccessor(tables: [BlokLahan, LogPanen, PanenBlok])
 class BlokLahanDao extends DatabaseAccessor<AppDatabase>
     with _$BlokLahanDaoMixin {
@@ -761,6 +771,7 @@ class CatatanDao extends DatabaseAccessor<AppDatabase> with _$CatatanDaoMixin {
     PanenBlok,
     CatatanBebas,
     CatatanTabungan,
+    PengaturanAplikasi,
   ],
   daos: [BlokLahanDao, PerawatanDao, PanenDao, CatatanDao],
 )
@@ -771,7 +782,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -803,9 +814,24 @@ class AppDatabase extends _$AppDatabase {
       if (from < 8) {
         await migrator.createTable(catatanTabungan);
       }
+      if (from < 9) {
+        await migrator.createTable(pengaturanAplikasi);
+      }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  Future<String?> getPengaturan(String kunci) async {
+    final row = await (select(
+      pengaturanAplikasi,
+    )..where((t) => t.kunci.equals(kunci))).getSingleOrNull();
+    return row?.nilai;
+  }
+
+  Future<void> setPengaturan(String kunci, String nilai) =>
+      into(pengaturanAplikasi).insertOnConflictUpdate(
+        PengaturanAplikasiCompanion.insert(kunci: kunci, nilai: nilai),
+      );
 }
 
 LazyDatabase _openConnection() {

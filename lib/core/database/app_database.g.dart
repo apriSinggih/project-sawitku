@@ -4383,6 +4383,222 @@ class CatatanTabunganCompanion extends UpdateCompanion<CatatanTabunganData> {
   }
 }
 
+class $PengaturanAplikasiTable extends PengaturanAplikasi
+    with TableInfo<$PengaturanAplikasiTable, PengaturanAplikasiData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PengaturanAplikasiTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kunciMeta = const VerificationMeta('kunci');
+  @override
+  late final GeneratedColumn<String> kunci = GeneratedColumn<String>(
+    'kunci',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nilaiMeta = const VerificationMeta('nilai');
+  @override
+  late final GeneratedColumn<String> nilai = GeneratedColumn<String>(
+    'nilai',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kunci, nilai];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pengaturan_aplikasi';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PengaturanAplikasiData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kunci')) {
+      context.handle(
+        _kunciMeta,
+        kunci.isAcceptableOrUnknown(data['kunci']!, _kunciMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kunciMeta);
+    }
+    if (data.containsKey('nilai')) {
+      context.handle(
+        _nilaiMeta,
+        nilai.isAcceptableOrUnknown(data['nilai']!, _nilaiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nilaiMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kunci};
+  @override
+  PengaturanAplikasiData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PengaturanAplikasiData(
+      kunci: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kunci'],
+      )!,
+      nilai: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nilai'],
+      )!,
+    );
+  }
+
+  @override
+  $PengaturanAplikasiTable createAlias(String alias) {
+    return $PengaturanAplikasiTable(attachedDatabase, alias);
+  }
+}
+
+class PengaturanAplikasiData extends DataClass
+    implements Insertable<PengaturanAplikasiData> {
+  final String kunci;
+  final String nilai;
+  const PengaturanAplikasiData({required this.kunci, required this.nilai});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kunci'] = Variable<String>(kunci);
+    map['nilai'] = Variable<String>(nilai);
+    return map;
+  }
+
+  PengaturanAplikasiCompanion toCompanion(bool nullToAbsent) {
+    return PengaturanAplikasiCompanion(
+      kunci: Value(kunci),
+      nilai: Value(nilai),
+    );
+  }
+
+  factory PengaturanAplikasiData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PengaturanAplikasiData(
+      kunci: serializer.fromJson<String>(json['kunci']),
+      nilai: serializer.fromJson<String>(json['nilai']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kunci': serializer.toJson<String>(kunci),
+      'nilai': serializer.toJson<String>(nilai),
+    };
+  }
+
+  PengaturanAplikasiData copyWith({String? kunci, String? nilai}) =>
+      PengaturanAplikasiData(
+        kunci: kunci ?? this.kunci,
+        nilai: nilai ?? this.nilai,
+      );
+  PengaturanAplikasiData copyWithCompanion(PengaturanAplikasiCompanion data) {
+    return PengaturanAplikasiData(
+      kunci: data.kunci.present ? data.kunci.value : this.kunci,
+      nilai: data.nilai.present ? data.nilai.value : this.nilai,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PengaturanAplikasiData(')
+          ..write('kunci: $kunci, ')
+          ..write('nilai: $nilai')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kunci, nilai);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PengaturanAplikasiData &&
+          other.kunci == this.kunci &&
+          other.nilai == this.nilai);
+}
+
+class PengaturanAplikasiCompanion
+    extends UpdateCompanion<PengaturanAplikasiData> {
+  final Value<String> kunci;
+  final Value<String> nilai;
+  final Value<int> rowid;
+  const PengaturanAplikasiCompanion({
+    this.kunci = const Value.absent(),
+    this.nilai = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PengaturanAplikasiCompanion.insert({
+    required String kunci,
+    required String nilai,
+    this.rowid = const Value.absent(),
+  }) : kunci = Value(kunci),
+       nilai = Value(nilai);
+  static Insertable<PengaturanAplikasiData> custom({
+    Expression<String>? kunci,
+    Expression<String>? nilai,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kunci != null) 'kunci': kunci,
+      if (nilai != null) 'nilai': nilai,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PengaturanAplikasiCompanion copyWith({
+    Value<String>? kunci,
+    Value<String>? nilai,
+    Value<int>? rowid,
+  }) {
+    return PengaturanAplikasiCompanion(
+      kunci: kunci ?? this.kunci,
+      nilai: nilai ?? this.nilai,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kunci.present) {
+      map['kunci'] = Variable<String>(kunci.value);
+    }
+    if (nilai.present) {
+      map['nilai'] = Variable<String>(nilai.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PengaturanAplikasiCompanion(')
+          ..write('kunci: $kunci, ')
+          ..write('nilai: $nilai, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4399,6 +4615,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CatatanTabunganTable catatanTabungan = $CatatanTabunganTable(
     this,
   );
+  late final $PengaturanAplikasiTable pengaturanAplikasi =
+      $PengaturanAplikasiTable(this);
   late final BlokLahanDao blokLahanDao = BlokLahanDao(this as AppDatabase);
   late final PerawatanDao perawatanDao = PerawatanDao(this as AppDatabase);
   late final PanenDao panenDao = PanenDao(this as AppDatabase);
@@ -4418,6 +4636,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     panenBlok,
     catatanBebas,
     catatanTabungan,
+    pengaturanAplikasi,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -8623,6 +8842,173 @@ typedef $$CatatanTabunganTableProcessedTableManager =
       CatatanTabunganData,
       PrefetchHooks Function()
     >;
+typedef $$PengaturanAplikasiTableCreateCompanionBuilder =
+    PengaturanAplikasiCompanion Function({
+      required String kunci,
+      required String nilai,
+      Value<int> rowid,
+    });
+typedef $$PengaturanAplikasiTableUpdateCompanionBuilder =
+    PengaturanAplikasiCompanion Function({
+      Value<String> kunci,
+      Value<String> nilai,
+      Value<int> rowid,
+    });
+
+class $$PengaturanAplikasiTableFilterComposer
+    extends Composer<_$AppDatabase, $PengaturanAplikasiTable> {
+  $$PengaturanAplikasiTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kunci => $composableBuilder(
+    column: $table.kunci,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nilai => $composableBuilder(
+    column: $table.nilai,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PengaturanAplikasiTableOrderingComposer
+    extends Composer<_$AppDatabase, $PengaturanAplikasiTable> {
+  $$PengaturanAplikasiTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kunci => $composableBuilder(
+    column: $table.kunci,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nilai => $composableBuilder(
+    column: $table.nilai,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PengaturanAplikasiTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PengaturanAplikasiTable> {
+  $$PengaturanAplikasiTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kunci =>
+      $composableBuilder(column: $table.kunci, builder: (column) => column);
+
+  GeneratedColumn<String> get nilai =>
+      $composableBuilder(column: $table.nilai, builder: (column) => column);
+}
+
+class $$PengaturanAplikasiTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PengaturanAplikasiTable,
+          PengaturanAplikasiData,
+          $$PengaturanAplikasiTableFilterComposer,
+          $$PengaturanAplikasiTableOrderingComposer,
+          $$PengaturanAplikasiTableAnnotationComposer,
+          $$PengaturanAplikasiTableCreateCompanionBuilder,
+          $$PengaturanAplikasiTableUpdateCompanionBuilder,
+          (
+            PengaturanAplikasiData,
+            BaseReferences<
+              _$AppDatabase,
+              $PengaturanAplikasiTable,
+              PengaturanAplikasiData
+            >,
+          ),
+          PengaturanAplikasiData,
+          PrefetchHooks Function()
+        > {
+  $$PengaturanAplikasiTableTableManager(
+    _$AppDatabase db,
+    $PengaturanAplikasiTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PengaturanAplikasiTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PengaturanAplikasiTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PengaturanAplikasiTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> kunci = const Value.absent(),
+                Value<String> nilai = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PengaturanAplikasiCompanion(
+                kunci: kunci,
+                nilai: nilai,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String kunci,
+                required String nilai,
+                Value<int> rowid = const Value.absent(),
+              }) => PengaturanAplikasiCompanion.insert(
+                kunci: kunci,
+                nilai: nilai,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PengaturanAplikasiTable, PengaturanAplikasiData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PengaturanAplikasiTable,
+                    PengaturanAplikasiData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PengaturanAplikasiTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PengaturanAplikasiTable,
+      PengaturanAplikasiData,
+      $$PengaturanAplikasiTableFilterComposer,
+      $$PengaturanAplikasiTableOrderingComposer,
+      $$PengaturanAplikasiTableAnnotationComposer,
+      $$PengaturanAplikasiTableCreateCompanionBuilder,
+      $$PengaturanAplikasiTableUpdateCompanionBuilder,
+      (
+        PengaturanAplikasiData,
+        BaseReferences<
+          _$AppDatabase,
+          $PengaturanAplikasiTable,
+          PengaturanAplikasiData
+        >,
+      ),
+      PengaturanAplikasiData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8647,4 +9033,6 @@ class $AppDatabaseManager {
       $$CatatanBebasTableTableManager(_db, _db.catatanBebas);
   $$CatatanTabunganTableTableManager get catatanTabungan =>
       $$CatatanTabunganTableTableManager(_db, _db.catatanTabungan);
+  $$PengaturanAplikasiTableTableManager get pengaturanAplikasi =>
+      $$PengaturanAplikasiTableTableManager(_db, _db.pengaturanAplikasi);
 }

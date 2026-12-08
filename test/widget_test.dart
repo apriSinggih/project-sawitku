@@ -720,4 +720,68 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
+
+  testWidgets('sembunyikan dan tampilkan nominal penghasilan lintas tab', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final blokId = await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok Privasi',
+        luasHektar: 2,
+        jumlahPokok: 200,
+        tahunTanam: 2020,
+      ),
+    );
+    await database.panenDao.simpanPanen(
+      LogPanenCompanion.insert(
+        blokId: blokId,
+        tanggal: DateTime(now.year, now.month, 1),
+        jumlahJanjang: 50,
+        beratKg: 1000,
+        hargaPerKg: 3000,
+        biayaPanen: 0,
+      ),
+      const [],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const SawitkuApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Nominal tampil di awal
+    expect(find.text('Rp 3.000.000'), findsWidgets);
+
+    // Tekan tombol sembunyikan nominal di Dashboard
+    await tester.tap(find.byTooltip('Sembunyikan nominal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp 3.000.000'), findsNothing);
+    expect(find.text('Rp ••••••'), findsWidgets);
+    expect(
+      await database.getPengaturan('sembunyikan_nominal'),
+      'true',
+    );
+
+    // Berpindah ke tab Panen -> status tersembunyi tetap aktif
+    await tester.tap(find.text('Panen').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Rp 3.000.000'), findsNothing);
+    expect(find.text('Rp ••••••'), findsWidgets);
+
+    // Tampilkan kembali nominal dari tab Panen
+    await tester.tap(find.byTooltip('Tampilkan nominal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp 3.000.000'), findsWidgets);
+    expect(
+      await database.getPengaturan('sembunyikan_nominal'),
+      'false',
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
 }
