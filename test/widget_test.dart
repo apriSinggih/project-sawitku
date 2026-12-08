@@ -79,4 +79,203 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
+
+  testWidgets('CRUD histori perawatan dan jadwal perawatan di tab Perawatan', (
+    tester,
+  ) async {
+    final blokId = await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok Uji',
+        luasHektar: 2,
+        jumlahPokok: 200,
+        tahunTanam: 2020,
+      ),
+    );
+    await database.perawatanDao.simpanAktivitas(
+      aktivitas: AktivitasPerawatanCompanion.insert(
+        blokId: blokId,
+        kategori: 'PEMUPUKAN',
+        tanggal: DateTime(2026, 11, 20),
+        biayaTenagaKerja: 100000,
+        totalBiayaMaterial: 0,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const SawitkuApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Perawatan').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Riwayat'), findsOneWidget);
+    expect(find.text('Jadwal'), findsOneWidget);
+
+    // Edit histori perawatan dari sheet detail
+    await tester.tap(find.text('Pemupukan').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Aktivitas'), findsOneWidget);
+
+    await tester.tap(find.text('Edit Aktivitas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Perawatan'), findsOneWidget);
+    expect(find.text('Simpan Perubahan'), findsOneWidget);
+
+    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Perubahan perawatan berhasil disimpan'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Perawatan'), findsWidgets);
+
+    // Beralih ke sub-tab Jadwal & uji CRUD jadwal (tambah, edit, hapus)
+    await tester.tap(find.text('Jadwal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada jadwal perawatan'), findsOneWidget);
+
+    await tester.tap(find.text('Tambah Jadwal').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Simpan Jadwal'), findsOneWidget);
+
+    // Pilih blok melalui frosted picker sheet
+    await tester.tap(find.text('Pilih blok'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blok Uji').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Simpan Jadwal'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 jadwal aktif'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Buka sheet detail jadwal lalu edit
+    await tester.tap(find.text('Blok Uji • Tiap 120 hari'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Jadwal'), findsOneWidget);
+
+    await tester.tap(find.text('Edit Jadwal'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('90 hari'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('90 hari'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Blok Uji • Tiap 90 hari'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Buka sheet detail jadwal lalu hapus
+    await tester.tap(find.text('Blok Uji • Tiap 90 hari'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada jadwal perawatan'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('CRUD riwayat panen di tab Panen', (tester) async {
+    await database.blokLahanDao.insertBlok(
+      BlokLahanCompanion.insert(
+        namaBlok: 'Blok Sawit A',
+        luasHektar: 3,
+        jumlahPokok: 300,
+        tahunTanam: 2019,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const SawitkuApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Panen').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada catatan panen'), findsOneWidget);
+
+    // Tambah catatan panen
+    await tester.tap(find.text('Catat Panen').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Simpan Panen'), findsOneWidget);
+
+    await tester.tap(find.text('Pilih blok'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blok Sawit A').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Jumlah janjang'),
+      '40',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Berat timbangan'),
+      '800',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Harga TBS'),
+      '2500',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Biaya panen'),
+      '200000',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Simpan Panen'));
+    await tester.pumpAndSettle();
+    expect(find.text('800 kg • 40 janjang • BJR 20 kg'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Edit catatan panen dari sheet detail
+    await tester.tap(find.text('800 kg • 40 janjang • BJR 20 kg'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Catatan Panen'), findsOneWidget);
+
+    await tester.tap(find.text('Edit Catatan Panen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Panen'), findsOneWidget);
+    expect(find.text('Simpan Perubahan'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Berat timbangan'),
+      '1000',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Harga TBS'),
+      '3000',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Perubahan panen berhasil disimpan'), findsOneWidget);
+    expect(find.text('1.000 kg • 40 janjang • BJR 25 kg'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Hapus catatan panen dari sheet detail
+    await tester.tap(find.text('1.000 kg • 40 janjang • BJR 25 kg'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus Catatan Panen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada catatan panen'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
 }

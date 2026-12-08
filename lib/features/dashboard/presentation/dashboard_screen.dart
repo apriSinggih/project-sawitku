@@ -8,7 +8,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/glass_dropdown.dart';
 import '../../../core/widgets/glass_widgets.dart';
-import '../../blok_lahan/presentation/blok_detail_screen.dart';
 import '../../blok_lahan/presentation/blok_form_screen.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
 import '../../panen/presentation/panen_form_screen.dart';
@@ -490,15 +489,7 @@ class _IsiDashboard extends StatelessWidget {
                 for (final jadwal in data.alerts.take(3))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: JadwalTile(
-                      jadwal: jadwal,
-                      onTap: () => Navigator.of(context).push(
-                        SawitkuPageRoute<void>(
-                          builder: (_) =>
-                              BlokDetailScreen(blokId: jadwal.blok.id),
-                        ),
-                      ),
-                    ),
+                    child: JadwalTile(jadwal: jadwal),
                   ),
                 if (data.alerts.length > 3)
                   Padding(

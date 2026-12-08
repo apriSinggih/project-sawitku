@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/models/domain_models.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/glass_widgets.dart';
+import '../presentation/panen_form_screen.dart';
 
 class PanenTile extends StatelessWidget {
   const PanenTile({super.key, required this.panen, this.tampilkanBlok = true});
@@ -292,6 +294,20 @@ class _PanenSheet extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  FilledButton.icon(
+                    onPressed: () {
+                      final navigator = Navigator.of(context);
+                      navigator.pop();
+                      navigator.push(
+                        SawitkuPageRoute<void>(
+                          builder: (_) => PanenFormScreen(panen: panen),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.edit_rounded, size: 18),
+                    label: const Text('Edit Catatan Panen'),
+                  ),
+                  const SizedBox(height: 10),
                   OutlinedButton.icon(
                     onPressed: () async {
                       final yakin = await showConfirmDialog(

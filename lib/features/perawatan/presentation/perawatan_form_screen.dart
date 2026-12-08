@@ -17,9 +17,18 @@ import '../../blok_lahan/presentation/blok_form_screen.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
 
 class PerawatanFormScreen extends ConsumerStatefulWidget {
-  const PerawatanFormScreen({super.key, this.blokAwal});
+  const PerawatanFormScreen({
+    super.key,
+    this.blokAwal,
+    this.aktivitas,
+    this.materialAwal,
+    this.kategoriAwal,
+  });
 
   final BlokKebun? blokAwal;
+  final Aktivitas? aktivitas;
+  final List<MaterialBahan>? materialAwal;
+  final KategoriPerawatan? kategoriAwal;
 
   @override
   ConsumerState<PerawatanFormScreen> createState() =>
@@ -38,15 +47,74 @@ class _PerawatanFormScreenState extends ConsumerState<PerawatanFormScreen> {
   int? _blokId;
   KategoriPerawatan _kategori = KategoriPerawatan.pemupukan;
   bool _perbaruiJadwal = true;
+  bool _memuatMaterial = false;
   bool _menyimpan = false;
+
+  bool get _modeEdit => widget.aktivitas != null;
 
   @override
   void initState() {
     super.initState();
-    _tanggal = dateOnly(DateTime.now());
-    _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
-    _blokId = widget.blokAwal?.id;
-    _materials.add(_MaterialDraft());
+    final aktivitas = widget.aktivitas;
+    if (aktivitas != null) {
+      _blokId = aktivitas.blokId;
+      _kategori = KategoriPerawatan.fromKode(aktivitas.kategori);
+      _tanggal = dateOnly(aktivitas.tanggal);
+      _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
+      if (aktivitas.biayaTenagaKerja > 0) {
+        _tenagaKerja.text = formatAngkaInput(aktivitas.biayaTenagaKerja);
+      }
+      _catatan.text = aktivitas.catatan ?? '';
+      _perbaruiJadwal = false;
+      _interval.text =
+          '${_kategori.intervalDefault > 0 ? _kategori.intervalDefault : 120}';
+      if (widget.materialAwal != null) {
+        _isiDraftMaterial(widget.materialAwal!);
+      } else {
+        _memuatMaterial = true;
+        _muatMaterialDariDb(aktivitas.id);
+      }
+    } else {
+      _tanggal = dateOnly(DateTime.now());
+      _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
+      _blokId = widget.blokAwal?.id;
+      if (widget.kategoriAwal != null) {
+        _kategori = widget.kategoriAwal!;
+        _perbaruiJadwal = _kategori != KategoriPerawatan.lainnya;
+        if (_kategori.intervalDefault > 0) {
+          _interval.text = '${_kategori.intervalDefault}';
+        }
+      }
+      _materials.add(_MaterialDraft());
+    }
+  }
+
+  void _isiDraftMaterial(List<MaterialBahan> items) {
+    for (final item in items) {
+      final draft = _MaterialDraft()
+        ..nama.text = item.namaBahan
+        ..dosis.text = item.dosisPerPokok == null
+            ? ''
+            : formatAngkaInput(item.dosisPerPokok!)
+        ..jumlah.text = formatAngkaInput(item.jumlahTotal)
+        ..harga.text = item.hargaSatuan > 0
+            ? formatAngkaInput(item.hargaSatuan)
+            : ''
+        ..satuan = item.satuan;
+      _materials.add(draft);
+    }
+  }
+
+  Future<void> _muatMaterialDariDb(int aktivitasId) async {
+    final rows = await ref
+        .read(appDatabaseProvider)
+        .perawatanDao
+        .getMaterialUntukAktivitas(aktivitasId);
+    if (!mounted) return;
+    setState(() {
+      _isiDraftMaterial(rows.map(MaterialBahan.fromRow).toList());
+      _memuatMaterial = false;
+    });
   }
 
   @override
@@ -192,62 +260,78 @@ class _PerawatanFormScreenState extends ConsumerState<PerawatanFormScreen> {
     final interval = parseBulat(_interval.text) ?? 0;
 
     try {
-      await ref
-          .read(appDatabaseProvider)
-          .perawatanDao
-          .simpanAktivitas(
-            aktivitas: AktivitasPerawatanCompanion.insert(
+      final dao = ref.read(appDatabaseProvider).perawatanDao;
+      final biayaTenaga =
+          parseAngka(_tenagaKerja.text, anggapTitikRibuan: true) ?? 0;
+      final catatanTeks = _catatan.text.trim().isEmpty
+          ? null
+          : _catatan.text.trim();
+      final materialCompanions = [
+        for (final material in materialTerisi)
+          DetailMaterialCompanion.insert(
+            aktivitasId: 0,
+            namaBahan: material.nama.text.trim(),
+            dosisPerPokok: Value(
+              _kategori == KategoriPerawatan.pemupukan
+                  ? parseAngka(material.dosis.text)
+                  : null,
+            ),
+            jumlahTotal:
+                parseAngka(material.jumlah.text, anggapTitikRibuan: true) ?? 0,
+            satuan: material.satuan,
+            hargaSatuan:
+                parseAngka(material.harga.text, anggapTitikRibuan: true) ?? 0,
+          ),
+      ];
+      final jadwalCompanion =
+          _perbaruiJadwal &&
+              _kategori != KategoriPerawatan.lainnya &&
+              interval > 0
+          ? JadwalRotasiCompanion.insert(
               blokId: blokId,
               kategori: _kategori.kode,
-              tanggal: _tanggal,
-              biayaTenagaKerja:
-                  parseAngka(_tenagaKerja.text, anggapTitikRibuan: true) ?? 0,
-              totalBiayaMaterial: _totalMaterial,
-              catatan: Value(
-                _catatan.text.trim().isEmpty ? null : _catatan.text.trim(),
-              ),
-            ),
-            materials: [
-              for (final material in materialTerisi)
-                DetailMaterialCompanion.insert(
-                  aktivitasId: 0,
-                  namaBahan: material.nama.text.trim(),
-                  dosisPerPokok: Value(
-                    _kategori == KategoriPerawatan.pemupukan
-                        ? parseAngka(material.dosis.text)
-                        : null,
-                  ),
-                  jumlahTotal:
-                      parseAngka(
-                        material.jumlah.text,
-                        anggapTitikRibuan: true,
-                      ) ??
-                      0,
-                  satuan: material.satuan,
-                  hargaSatuan:
-                      parseAngka(
-                        material.harga.text,
-                        anggapTitikRibuan: true,
-                      ) ??
-                      0,
-                ),
-            ],
-            jadwal:
-                _perbaruiJadwal &&
-                    _kategori != KategoriPerawatan.lainnya &&
-                    interval > 0
-                ? JadwalRotasiCompanion.insert(
-                    blokId: blokId,
-                    kategori: _kategori.kode,
-                    intervalHari: interval,
-                    tanggalTerakhir: _tanggal,
-                    tanggalBerikutnya: _tanggal.add(Duration(days: interval)),
-                  )
-                : null,
-          );
+              intervalHari: interval,
+              tanggalTerakhir: _tanggal,
+              tanggalBerikutnya: _tanggal.add(Duration(days: interval)),
+            )
+          : null;
+
+      if (_modeEdit) {
+        await dao.perbaruiAktivitas(
+          aktivitas: AktivitasPerawatanData(
+            id: widget.aktivitas!.id,
+            blokId: blokId,
+            kategori: _kategori.kode,
+            tanggal: _tanggal,
+            biayaTenagaKerja: biayaTenaga,
+            totalBiayaMaterial: _totalMaterial,
+            catatan: catatanTeks,
+          ),
+          materials: materialCompanions,
+          jadwal: jadwalCompanion,
+        );
+      } else {
+        await dao.simpanAktivitas(
+          aktivitas: AktivitasPerawatanCompanion.insert(
+            blokId: blokId,
+            kategori: _kategori.kode,
+            tanggal: _tanggal,
+            biayaTenagaKerja: biayaTenaga,
+            totalBiayaMaterial: _totalMaterial,
+            catatan: Value(catatanTeks),
+          ),
+          materials: materialCompanions,
+          jadwal: jadwalCompanion,
+        );
+      }
 
       if (!mounted) return;
-      showAppSnackBar(context, 'Aktivitas perawatan berhasil disimpan');
+      showAppSnackBar(
+        context,
+        _modeEdit
+            ? 'Perubahan perawatan berhasil disimpan'
+            : 'Aktivitas perawatan berhasil disimpan',
+      );
       Navigator.of(context).pop(true);
     } catch (error) {
       if (!mounted) return;
@@ -274,13 +358,15 @@ class _PerawatanFormScreenState extends ConsumerState<PerawatanFormScreen> {
     return EucalyptusBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: const GlassAppBar(
-          title: 'Catat Perawatan',
+        appBar: GlassAppBar(
+          title: _modeEdit ? 'Edit Perawatan' : 'Catat Perawatan',
           subtitle: 'Input bahan, upah, dan jadwal rotasi',
         ),
         bottomNavigationBar: GlassBottomBarContainer(
           child: FilledButton.icon(
-            onPressed: _menyimpan ? null : () => _simpan(blok),
+            onPressed: (_menyimpan || _memuatMaterial)
+                ? null
+                : () => _simpan(blok),
             icon: _menyimpan
                 ? const SizedBox(
                     width: 18,
@@ -291,7 +377,11 @@ class _PerawatanFormScreenState extends ConsumerState<PerawatanFormScreen> {
                     ),
                   )
                 : const Icon(Icons.save_rounded, size: 18),
-            label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Perawatan'),
+            label: Text(
+              _menyimpan
+                  ? 'Menyimpan...'
+                  : (_modeEdit ? 'Simpan Perubahan' : 'Simpan Perawatan'),
+            ),
           ),
         ),
         body: Form(
@@ -420,7 +510,12 @@ class _PerawatanFormScreenState extends ConsumerState<PerawatanFormScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    if (_materials.isEmpty)
+                    if (_memuatMaterial)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (_materials.isEmpty)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 8),
                         child: Text(

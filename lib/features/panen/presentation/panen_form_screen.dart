@@ -15,9 +15,10 @@ import '../../blok_lahan/presentation/blok_form_screen.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
 
 class PanenFormScreen extends ConsumerStatefulWidget {
-  const PanenFormScreen({super.key, this.blokAwal});
+  const PanenFormScreen({super.key, this.blokAwal, this.panen});
 
   final BlokKebun? blokAwal;
+  final CatatanPanen? panen;
 
   @override
   ConsumerState<PanenFormScreen> createState() => _PanenFormScreenState();
@@ -34,12 +35,27 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
   int? _blokId;
   bool _menyimpan = false;
 
+  bool get _modeEdit => widget.panen != null;
+
   @override
   void initState() {
     super.initState();
-    _tanggal = dateOnly(DateTime.now());
-    _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
-    _blokId = widget.blokAwal?.id;
+    final panen = widget.panen;
+    if (panen != null) {
+      _blokId = panen.blokId;
+      _tanggal = dateOnly(panen.tanggal);
+      _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
+      _janjang.text = '${panen.jumlahJanjang}';
+      _berat.text = formatAngkaInput(panen.beratKg);
+      _harga.text = formatAngkaInput(panen.hargaPerKg);
+      if (panen.biayaPanen > 0) {
+        _biaya.text = formatAngkaInput(panen.biayaPanen);
+      }
+    } else {
+      _tanggal = dateOnly(DateTime.now());
+      _tanggalTeks = TextEditingController(text: formatTanggal(_tanggal));
+      _blokId = widget.blokAwal?.id;
+    }
   }
 
   @override
@@ -92,21 +108,38 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
 
     setState(() => _menyimpan = true);
     try {
-      await ref
-          .read(appDatabaseProvider)
-          .panenDao
-          .insertPanen(
-            LogPanenCompanion.insert(
-              blokId: blokId,
-              tanggal: _tanggal,
-              jumlahJanjang: _jumlahJanjang,
-              beratKg: _beratKg,
-              hargaPerKg: _hargaKg,
-              biayaPanen: _biayaPanen,
-            ),
-          );
+      final dao = ref.read(appDatabaseProvider).panenDao;
+      if (_modeEdit) {
+        await dao.updatePanen(
+          LogPanenData(
+            id: widget.panen!.id,
+            blokId: blokId,
+            tanggal: _tanggal,
+            jumlahJanjang: _jumlahJanjang,
+            beratKg: _beratKg,
+            hargaPerKg: _hargaKg,
+            biayaPanen: _biayaPanen,
+          ),
+        );
+      } else {
+        await dao.insertPanen(
+          LogPanenCompanion.insert(
+            blokId: blokId,
+            tanggal: _tanggal,
+            jumlahJanjang: _jumlahJanjang,
+            beratKg: _beratKg,
+            hargaPerKg: _hargaKg,
+            biayaPanen: _biayaPanen,
+          ),
+        );
+      }
       if (!mounted) return;
-      showAppSnackBar(context, 'Catatan panen berhasil disimpan');
+      showAppSnackBar(
+        context,
+        _modeEdit
+            ? 'Perubahan panen berhasil disimpan'
+            : 'Catatan panen berhasil disimpan',
+      );
       Navigator.of(context).pop(true);
     } catch (error) {
       if (!mounted) return;
@@ -126,8 +159,8 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
     return EucalyptusBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: const GlassAppBar(
-          title: 'Catat Panen',
+        appBar: GlassAppBar(
+          title: _modeEdit ? 'Edit Panen' : 'Catat Panen',
           subtitle: 'Input janjang, berat timbangan, dan harga TBS',
         ),
         bottomNavigationBar: GlassBottomBarContainer(
@@ -143,7 +176,11 @@ class _PanenFormScreenState extends ConsumerState<PanenFormScreen> {
                     ),
                   )
                 : const Icon(Icons.save_rounded, size: 18),
-            label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan Panen'),
+            label: Text(
+              _menyimpan
+                  ? 'Menyimpan...'
+                  : (_modeEdit ? 'Simpan Perubahan' : 'Simpan Panen'),
+            ),
           ),
         ),
         body: Form(

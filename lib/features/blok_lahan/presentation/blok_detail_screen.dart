@@ -11,6 +11,7 @@ import '../../../core/widgets/glass_widgets.dart';
 import '../../panen/presentation/panen_form_screen.dart';
 import '../../panen/providers/panen_providers.dart';
 import '../../panen/widgets/panen_tile.dart';
+import '../../perawatan/presentation/jadwal_form_screen.dart';
 import '../../perawatan/presentation/perawatan_form_screen.dart';
 import '../../perawatan/providers/perawatan_providers.dart';
 import '../../perawatan/widgets/aktivitas_tile.dart';
@@ -115,9 +116,18 @@ class BlokDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-                const SectionHeader(
+                SectionHeader(
                   title: 'Jadwal Rotasi',
                   subtitle: 'Perawatan berikutnya untuk blok ini',
+                  action: TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      SawitkuPageRoute<void>(
+                        builder: (_) => JadwalFormScreen(blokAwal: blok),
+                      ),
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('Tambah'),
+                  ),
                 ),
                 ref
                     .watch(jadwalUntukBlokProvider(blokId))

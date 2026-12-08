@@ -131,7 +131,7 @@ class _PanenScreenState extends ConsumerState<PanenScreen> {
                     const SizedBox(height: 22),
                     const SectionHeader(
                       title: 'Riwayat Panen',
-                      subtitle: 'Ketuk untuk melihat rincian timbangan',
+                      subtitle: 'Ketuk untuk melihat, edit, atau hapus catatan',
                     ),
                     for (var i = 0; i < panen.length; i++)
                       Padding(

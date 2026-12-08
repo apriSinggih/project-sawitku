@@ -175,6 +175,35 @@ class PerawatanDao extends DatabaseAccessor<AppDatabase>
   Future<bool> updateAktivitas(AktivitasPerawatanData aktivitas) =>
       update(aktivitasPerawatan).replace(aktivitas);
 
+  /// Memperbarui header aktivitas, mengganti daftar materialnya, dan
+  /// opsional memperbarui jadwal rotasi dalam satu transaksi.
+  Future<void> perbaruiAktivitas({
+    required AktivitasPerawatanData aktivitas,
+    List<DetailMaterialCompanion> materials = const [],
+    JadwalRotasiCompanion? jadwal,
+  }) {
+    return db.transaction(() async {
+      await update(aktivitasPerawatan).replace(aktivitas);
+      await (delete(
+        detailMaterial,
+      )..where((row) => row.aktivitasId.equals(aktivitas.id))).go();
+      for (final material in materials) {
+        await into(detailMaterial)
+            .insert(material.copyWith(aktivitasId: Value(aktivitas.id)));
+      }
+      if (jadwal != null) {
+        final kategori = jadwal.kategori.present ? jadwal.kategori.value : '';
+        final blokId = jadwal.blokId.present ? jadwal.blokId.value : 0;
+        await upsertJadwal(
+          blokId: blokId,
+          kategori: kategori,
+          intervalHari: jadwal.intervalHari.value,
+          tanggalTerakhir: jadwal.tanggalTerakhir.value,
+        );
+      }
+    });
+  }
+
   Future<int> deleteAktivitas(int id) =>
       (delete(aktivitasPerawatan)..where((row) => row.id.equals(id))).go();
 
@@ -287,6 +316,68 @@ class PerawatanDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> deleteJadwal(int id) =>
       (delete(jadwalRotasi)..where((row) => row.id.equals(id))).go();
+
+  /// Membuat atau memperbarui jadwal rotasi dengan menjaga invarian
+  /// satu jadwal aktif per kombinasi (blokId, kategori).
+  Future<int> simpanAtauPerbaruiJadwal({
+    int? id,
+    required int blokId,
+    required String kategori,
+    required int intervalHari,
+    required DateTime tanggalTerakhir,
+  }) {
+    return db.transaction(() async {
+      final berikutnya = tanggalTerakhir.add(Duration(days: intervalHari));
+      if (id == null) {
+        final existing =
+            await (select(jadwalRotasi)..where(
+                  (row) =>
+                      row.blokId.equals(blokId) & row.kategori.equals(kategori),
+                ))
+                .getSingleOrNull();
+        if (existing == null) {
+          return into(jadwalRotasi).insert(
+            JadwalRotasiCompanion.insert(
+              blokId: blokId,
+              kategori: kategori,
+              intervalHari: intervalHari,
+              tanggalTerakhir: tanggalTerakhir,
+              tanggalBerikutnya: berikutnya,
+            ),
+          );
+        }
+        await (update(
+          jadwalRotasi,
+        )..where((row) => row.id.equals(existing.id))).write(
+          JadwalRotasiCompanion(
+            intervalHari: Value(intervalHari),
+            tanggalTerakhir: Value(tanggalTerakhir),
+            tanggalBerikutnya: Value(berikutnya),
+          ),
+        );
+        return existing.id;
+      }
+
+      await (delete(jadwalRotasi)..where(
+            (row) =>
+                row.id.isNotValue(id) &
+                row.blokId.equals(blokId) &
+                row.kategori.equals(kategori),
+          ))
+          .go();
+
+      await (update(jadwalRotasi)..where((row) => row.id.equals(id))).write(
+        JadwalRotasiCompanion(
+          blokId: Value(blokId),
+          kategori: Value(kategori),
+          intervalHari: Value(intervalHari),
+          tanggalTerakhir: Value(tanggalTerakhir),
+          tanggalBerikutnya: Value(berikutnya),
+        ),
+      );
+      return id;
+    });
+  }
 }
 
 @DriftAccessor(tables: [LogPanen])
