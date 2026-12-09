@@ -1,7 +1,52 @@
+import java.io.FileInputStream
+import java.util.Properties
+import org.gradle.api.GradleException
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+
+val configuredStoreFile = keystoreProperties.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { path ->
+        val direct = file(path)
+        if (direct.isAbsolute || direct.exists()) direct else rootProject.file(path)
+    }
+
+val hasReleaseKeystore = if (keystorePropertiesFile.exists()) {
+    val missingFields = buildList {
+        if (keystoreProperties.getProperty("storeFile").isNullOrBlank()) add("storeFile")
+        if (keystoreProperties.getProperty("storePassword").isNullOrBlank()) add("storePassword")
+        if (keystoreProperties.getProperty("keyAlias").isNullOrBlank()) add("keyAlias")
+        if (keystoreProperties.getProperty("keyPassword").isNullOrBlank()) add("keyPassword")
+    }
+    if (missingFields.isNotEmpty()) {
+        throw GradleException(
+            "android/key.properties belum lengkap, field kosong: ${missingFields.joinToString(", ")}"
+        )
+    }
+    if (configuredStoreFile == null || !configuredStoreFile.exists()) {
+        throw GradleException(
+            "File keystore tidak ditemukan di: ${configuredStoreFile?.absolutePath ?: keystoreProperties.getProperty("storeFile")}"
+        )
+    }
+    true
+} else {
+    false
+}
+
+if (System.getenv("REQUIRE_RELEASE_SIGNING") == "true" && !hasReleaseKeystore) {
+    throw GradleException(
+        "Release signing wajib dikonfigurasi melalui android/key.properties saat REQUIRE_RELEASE_SIGNING=true."
+    )
 }
 
 android {
@@ -29,11 +74,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = configuredStoreFile
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                // Fallback ke debug key hanya untuk build lokal saat android/key.properties belum disiapkan.
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

@@ -56,6 +56,42 @@ jobs:
           fi
           echo "Verified release version: ${VERSION} (pubspec.yaml: ${PUBSPEC_VER})"
 
+      - name: Configure Android release signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=()
+          [[ -z "$KEYSTORE_BASE64" ]] && missing+=("KEYSTORE_BASE64")
+          [[ -z "$KEYSTORE_PASSWORD" ]] && missing+=("KEYSTORE_PASSWORD")
+          [[ -z "$KEY_ALIAS" ]] && missing+=("KEY_ALIAS")
+          [[ -z "$KEY_PASSWORD" ]] && missing+=("KEY_PASSWORD")
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::GitHub Secrets untuk signing release belum lengkap: ${missing[*]}"
+            exit 1
+          fi
+
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/release-keystore.jks
+          if [[ ! -s android/app/release-keystore.jks ]]; then
+            echo "::error::Gagal mendekode KEYSTORE_BASE64 menjadi file keystore yang valid."
+            exit 1
+          fi
+
+          keytool -list \
+            -keystore android/app/release-keystore.jks \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -alias "$KEY_ALIAS" > /dev/null
+
+          {
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'storeFile=release-keystore.jks\n'
+          } > android/key.properties
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -66,9 +102,13 @@ jobs:
         run: flutter test
 
       - name: Build universal release APK
+        env:
+          REQUIRE_RELEASE_SIGNING: 'true'
         run: flutter build apk --release
 
       - name: Build split-per-abi release APKs
+        env:
+          REQUIRE_RELEASE_SIGNING: 'true'
         run: flutter build apk --release --split-per-abi
 
       - name: Package release assets
@@ -114,3 +154,8 @@ jobs:
           generate_release_notes: true
           body_path: release-body.md
           files: release-assets/*
+
+      - name: Cleanup signing credentials
+        if: always()
+        shell: bash
+        run: rm -f android/key.properties android/app/release-keystore.jks
