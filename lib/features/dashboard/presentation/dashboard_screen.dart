@@ -12,6 +12,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/glass_dropdown.dart';
 import '../../../core/widgets/glass_widgets.dart';
+import '../../backup/presentation/local_backup_screen.dart';
 import '../../blok_lahan/presentation/blok_form_screen.dart';
 import '../../blok_lahan/providers/blok_providers.dart';
 import '../../catatan/presentation/catatan_form_screen.dart';
@@ -324,16 +325,62 @@ class _HeaderDashboard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            sapaan,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 25,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-                height: 1.15,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  sapaan,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 25,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    height: 1.15,
+                  ),
+                ),
               ),
-            ),
+              Tooltip(
+                message: 'Cadangan & pulihkan data lokal',
+                child: GlassSurface(
+                  tone: GlassTone.strong,
+                  blur: true,
+                  borderRadius: AppRadius.pill,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 7,
+                  ),
+                  showShadow: false,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      SawitkuPageRoute<void>(
+                        builder: (_) => const LocalBackupScreen(),
+                      ),
+                    );
+                  },
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.save_alt_rounded,
+                        color: AppColors.primary,
+                        size: 15,
+                      ),
+                      SizedBox(width: 5),
+                      Text(
+                        'Cadangan',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
             const SizedBox(height: 4),
             Text(
               blokTerpilih == null
