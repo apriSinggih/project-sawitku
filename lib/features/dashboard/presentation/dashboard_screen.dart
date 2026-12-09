@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/extensions/sawitku_extensions.dart';
 import '../../../core/models/domain_models.dart';
 import '../../../core/providers/privacy_provider.dart';
 import '../../../core/theme/app_motion.dart';
@@ -122,7 +123,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 }
 
-class _FloatingDashboardBar extends StatelessWidget {
+class _FloatingDashboardBar extends ConsumerWidget {
   const _FloatingDashboardBar({
     required this.tergulir,
     this.blokTerpilih,
@@ -132,10 +133,12 @@ class _FloatingDashboardBar extends StatelessWidget {
   final BlokKebun? blokTerpilih;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final now = DateTime.now();
     final reduceMotion = AppMotion.reduceMotion(context);
     final duration = reduceMotion ? Duration.zero : AppMotion.fast;
+    final appConfig = ref.watch(sawitkuAppConfigProvider);
+    final extraActions = ref.watch(dashboardHeaderActionsProvider);
 
     final row = Row(
       children: [
@@ -152,29 +155,39 @@ class _FloatingDashboardBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Sawitku',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                appConfig.appTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
               ),
-            ),
-            Text(
-              'Manajemen kebun sawit',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
+              Text(
+                appConfig.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const Spacer(),
+        const SizedBox(width: 8),
+        for (final builder in extraActions) ...[
+          builder(context),
+          const SizedBox(width: 8),
+        ],
         const NominalPrivacyButton(asGlassPill: true),
         const SizedBox(width: 8),
         Tooltip(

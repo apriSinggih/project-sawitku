@@ -10,6 +10,7 @@ class SembunyikanNominal extends _$SembunyikanNominal {
 
   @override
   bool build() {
+    ref.watch(appDatabaseProvider);
     _muatDariDb();
     return false;
   }

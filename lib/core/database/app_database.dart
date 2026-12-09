@@ -781,8 +781,10 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting([QueryExecutor? executor])
     : super(executor ?? NativeDatabase.memory());
 
+  static const int currentSchemaVersion = 9;
+
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => currentSchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -832,12 +834,29 @@ class AppDatabase extends _$AppDatabase {
       into(pengaturanAplikasi).insertOnConflictUpdate(
         PengaturanAplikasiCompanion.insert(kunci: kunci, nilai: nilai),
       );
+
+  /// Membuat snapshot tunggal yang konsisten tanpa menutup koneksi aktif.
+  Future<File> exportSnapshotTo(File targetFile) async {
+    if (await targetFile.exists()) {
+      await targetFile.delete();
+    }
+    await targetFile.parent.create(recursive: true);
+    final escapedPath = targetFile.path.replaceAll("'", "''");
+    await customStatement("VACUUM INTO '$escapedPath'");
+    return targetFile;
+  }
+}
+
+const String kDatabaseFileName = 'sawitku.sqlite';
+
+Future<File> resolveDatabaseFile() async {
+  final directory = await getApplicationDocumentsDirectory();
+  return File(p.join(directory.path, kDatabaseFileName));
 }
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
-    final directory = await getApplicationDocumentsDirectory();
-    final file = File(p.join(directory.path, 'sawitku.sqlite'));
+    final file = await resolveDatabaseFile();
 
     return NativeDatabase.createInBackground(
       file,
