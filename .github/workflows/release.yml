@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag versi rilis (contoh: v1.1.0)'
+        description: 'Tag versi rilis (contoh: v1.2.0)'
         required: true
         type: string
 
@@ -45,6 +45,17 @@ jobs:
             echo "VERSION=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
           fi
 
+      - name: Verify tag matches pubspec.yaml
+        shell: bash
+        run: |
+          PUBSPEC_VER=$(grep -E '^version:' pubspec.yaml | sed -E 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/')
+          EXPECTED_TAG="v${PUBSPEC_VER}"
+          if [[ "${VERSION}" != "${EXPECTED_TAG}" ]]; then
+            echo "::error::Tag rilis (${VERSION}) tidak cocok dengan version di pubspec.yaml (${EXPECTED_TAG})."
+            exit 1
+          fi
+          echo "Verified release version: ${VERSION} (pubspec.yaml: ${PUBSPEC_VER})"
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -71,16 +82,35 @@ jobs:
           (cd release-assets && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh release-assets
 
+      - name: Prepare release notes
+        shell: bash
+        run: |
+          VER_NUM="${VERSION#v}"
+          awk -v ver="$VER_NUM" '
+            index($0, "## [" ver "]") == 1 { in_section = 1; print; next }
+            in_section && /^## \[/ { exit }
+            in_section { print }
+          ' CHANGELOG.md > release-notes-section.md
+
+          {
+            if [[ -s release-notes-section.md ]]; then
+              cat release-notes-section.md
+              echo ""
+            fi
+            cat <<'EOF'
+          ### Panduan Unduh APK
+          - **`sawitku-universal.apk`** — Cocok untuk semua perangkat Android *(direkomendasikan jika ragu)*.
+          - **`sawitku-arm64-v8a.apk`** — Ukuran lebih ringan untuk ponsel Android 64-bit modern.
+          - **`sawitku-armeabi-v7a.apk`** — Untuk perangkat Android 32-bit lama.
+          - **`SHA256SUMS.txt`** — Checksum verifikasi integritas berkas APK.
+          EOF
+          } > release-body.md
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.VERSION }}
           name: Sawitku ${{ env.VERSION }}
           generate_release_notes: true
-          body: |
-            ### Panduan Unduh APK
-            - **`sawitku-universal.apk`** — Cocok untuk semua perangkat Android *(direkomendasikan jika ragu)*.
-            - **`sawitku-arm64-v8a.apk`** — Ukuran lebih ringan untuk ponsel Android 64-bit modern.
-            - **`sawitku-armeabi-v7a.apk`** — Untuk perangkat Android 32-bit lama.
-            - **`SHA256SUMS.txt`** — Checksum verifikasi integritas berkas APK.
+          body_path: release-body.md
           files: release-assets/*

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.0] - 2026-12-09
+
+### Fitur Baru
+- **Cadangan & Pulihkan Data Lokal (`.sqlite`)**: ekspor snapshot utuh database lokal secara aman (`VACUUM INTO`) ke folder pilihan perangkat (*Download*, *Dokumen*, kartu SD, atau penyimpanan lokal) melalui pemilih berkas sistem (*Storage Access Framework*) tanpa koneksi internet maupun akun Google, serta pulihkan kembali langsung dari file cadangan.
+- **Validasi Integritas & Rollback Otomatis**: setiap file cadangan diperiksa header SQLite, versi skema (`user_version`), `PRAGMA integrity_check`, dan kelengkapan tabel Sawitku sebelum dialog konfirmasi pemulihan; proses pemulihan menggunakan *staging* dan *rollback* otomatis jika terjadi kegagalan.
+- **Pintasan Cadangan di Dashboard & Riwayat Waktu Backup**: tombol **Cadangan** di header Dashboard menuju layar *Cadangan Lokal* lengkap dengan informasi waktu cadangan terakhir yang tersimpan lokal.
+
+### Peningkatan Arsitektur & Pengujian
+- Ekstraksi shell aplikasi (`SawitkuApp` / `SawitkuShell`), titik ekstensi identitas & aksi header Dashboard (`sawitkuAppConfigProvider`, `dashboardHeaderActionsProvider`), serta kontrak `CloudBackupService` untuk kemudahan pengembangan aplikasi turunan.
+- Penambahan unit test dan widget test untuk validasi/restore database SQLite, titik ekstensi, dan alur ekspor/pulihkan cadangan lokal.
+
 ## [1.1.0] - 2026-12-08
 
 ### Fitur Baru

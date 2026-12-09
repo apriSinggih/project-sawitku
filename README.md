@@ -5,7 +5,7 @@
 <h1 align="center">Sawitku</h1>
 
 <p align="center">
-  Aplikasi Flutter Android <strong>offline-first</strong> untuk pencatatan manajemen kebun kelapa sawit — mulai dari pengelolaan blok lahan, pemupukan &amp; perawatan, jadwal rotasi, hingga hasil panen TBS.
+  Aplikasi Flutter Android <strong>offline-first</strong> untuk pencatatan manajemen kebun kelapa sawit — mulai dari pengelolaan blok lahan, pemupukan &amp; perawatan, jadwal rotasi, hingga hasil panen TBS, catatan lapangan, tabungan mandiri, dan cadangan data lokal.
 </p>
 
 <p align="center">
@@ -29,11 +29,12 @@
 
 ## Fitur Utama
 
-- **Dashboard Analitik** — filter periode (*Bulan Ini*, *3 Bulan*, *Tahun Ini*, *Semua*) dan filter per blok; top bar kaca mengambang saat *scroll* dengan tombol **Sembunyikan Nominal Penghasilan** dan pintasan **Catatan Cepat**; kartu **Estimasi Profit Bersih** lengkap dengan rasio arus kas, pendapatan panen, biaya perawatan, biaya transport rotasi, tonase TBS, pengingat jadwal 7 hari ke depan, serta grafik tren 6 bulan (*pengeluaran vs pemasukan*).
+- **Dashboard Analitik** — filter periode (*Bulan Ini*, *3 Bulan*, *Tahun Ini*, *Semua*) dan filter per blok; top bar kaca mengambang saat *scroll* dengan tombol **Sembunyikan Nominal Penghasilan**, pintasan **Catatan Cepat**, dan tombol **Cadangan** di header; kartu **Estimasi Profit Bersih** lengkap dengan rasio arus kas, pendapatan panen, biaya perawatan, biaya transport rotasi, tonase TBS, pengingat jadwal 7 hari ke depan, serta grafik tren 6 bulan (*pengeluaran vs pemasukan*).
 - **Manajemen Blok Lahan** — tambah, edit, dan hapus blok kebun (luas ha, jumlah pokok, tahun tanam, estimasi kerapatan pokok/ha), serta halaman detail blok berisi jadwal rotasi dan riwayat perawatan/panen.
 - **Perawatan & Jadwal Rotasi** — CRUD penuh untuk histori perawatan dan jadwal rotasi (pemupukan, semprot gulma, pruning, dan aktivitas lainnya); input multi-material dengan *preset* bahan umum; kalkulator dosis otomatis (`dosis/pokok × jumlah pokok`) dan estimasi sak 50 kg; serta pembaruan otomatis jadwal rotasi dalam satu transaksi database.
 - **Pencatatan Panen TBS Lengkap** — CRUD penuh riwayat panen dengan **Berat Nett 1**, **Grading (%)**, dan **Nett 2 (Dibayar)**; **Potongan Lain** dinamis setelah grading (`kg` / `%`) maupun setelah Nett 2 (`Rp`); mode **Panen Gabungan** lintas dua blok atau lebih saat ditimbang bersamaan; perhitungan **Biaya Panen per kg (Nett 1)** (dengan opsi switch ke Total Rp); serta **Rotasi Panen** untuk mencatat biaya transport total lintas blok dan tanggal panen.
 - **Catatan Bebas & Tabungan Mandiri** — tab **Catatan** untuk mencatat cepat temuan lapangan/pengingat (lengkap dengan pencarian, pin/sematkan, dan tautan blok opsional) serta sub-tab **Tabungan** (`Setor (+)` / `Tarik (-)`) yang bersifat catatan pribadi terpisah dan tidak memengaruhi data penghasilan kebun.
+- **Cadangan & Pulihkan Data Lokal (`.sqlite`)** — ekspor snapshot database SQLite secara aman (`VACUUM INTO`) ke folder pilihan perangkat (*Download*, *Dokumen*, kartu SD, atau penyimpanan lokal) melalui pemilih berkas sistem (*Storage Access Framework*) tanpa koneksi internet maupun akun Google, dilengkapi validasi header/skema/integritas SQLite (`PRAGMA integrity_check`), dialog konfirmasi pemulihan, dan *rollback* otomatis jika terjadi kegagalan.
 - **Desain Eucalyptus & Translucent Glassmorphism** — antarmuka kontras tinggi yang nyaman di lapangan, *floating frosted glass dock*, tombol aksi mengambang dengan ruang aman di atas navbar, *frosted glass picker sheet*, toggle privasi nominal tersimpan lokal, serta animasi halus yang menghormati pengaturan *reduce motion*.
 
 ## Tech Stack
@@ -45,6 +46,7 @@
 | Local Database | `drift` (SQLite) + `sqlite3_flutter_libs` (*offline-first*) |
 | Grafik & Visualisasi | `fl_chart` |
 | Lokalisasi & Format | `flutter_localizations`, `intl` (IDR & tanggal `id_ID`) |
+| Cadangan & Pemilih Berkas | `file_picker`, `path_provider` (ekspor & impor snapshot `.sqlite` lokal via SAF) |
 
 ## Arsitektur & Struktur Folder
 
@@ -54,20 +56,26 @@
 │   └── release.yml            # Otomasi build APK & GitHub Release pada tag v*
 ├── assets/icon/               # Master ikon aplikasi (SVG & PNG 1024px)
 ├── lib/
+│   ├── app/               # SawitkuApp & SawitkuShell dengan floating frosted glass dock
 │   ├── core/
-│   │   ├── database/          # Skema Drift (v9), DAO, dan Riverpod provider database
+│   │   ├── cloud_backup/      # Kontrak abstrak layanan cadangan cloud
+│   │   ├── database/          # Skema Drift (v9), DAO, snapshot VACUUM INTO, dan helper validasi/restore SQLite
+│   │   ├── extensions/        # Titik ekstensi konfigurasi aplikasi & aksi header Dashboard
+│   │   ├── local_backup/      # Abstraksi & integrasi file_picker untuk Android SAF
 │   │   ├── models/            # Model domain untuk lapisan UI
 │   │   ├── providers/         # Provider global (privasi nominal tersimpan lokal)
 │   │   ├── theme/             # Token warna Eucalyptus, radius, dan motion primitives
 │   │   ├── utils/             # Formatter rupiah/privasi/tanggal/angka & kategori perawatan
 │   │   └── widgets/           # GlassSurface, GlassAppBar, NominalPrivacyButton, dll.
 │   ├── features/
+│   │   ├── backup/            # Layar & controller Cadangan Lokal (ekspor & pulihkan .sqlite)
 │   │   ├── dashboard/         # Analitik KPI, floating header bar, pengingat jadwal, grafik tren
 │   │   ├── blok_lahan/        # CRUD blok lahan dan detail riwayat per blok
 │   │   ├── perawatan/         # CRUD perawatan, multi-material, dan jadwal rotasi
 │   │   ├── panen/             # CRUD panen (Nett 1/2, grading, potongan, gabungan, rotasi transport)
 │   │   └── catatan/           # Catatan bebas (memo) dan catatan tabungan mandiri
-│   └── main.dart              # Shell navigasi & floating frosted glass dock
+│   ├── main.dart              # Entry point aplikasi
+│   └── sawitku.dart           # Barrel export modul inti & fitur
 └── test/                      # Unit test DAO, logika dashboard, dan widget test UI
 ```
 
@@ -103,8 +111,6 @@ flutter build apk --release
 flutter analyze --no-fatal-infos
 flutter test
 ```
-
-Suite pengujian mencakup integritas *cascade delete* & migrasi database Drift, perhitungan KPI/filter/potongan/panen gabungan/rotasi transport dashboard, privasi nominal, navigasi lima tab utama, serta validasi & CRUD seluruh form.
 
 ## Unduh & Instalasi APK
 
