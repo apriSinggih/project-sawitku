@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1] - 2026-12-09
+
+### Perbaikan & Rilis
+- **Konfigurasi Signing Release Permanen (Android)**: build APK rilis di GitHub Actions kini ditandatangani menggunakan keystore permanen yang tervalidasi (dengan fallback `debug` khusus build lokal) agar pembaruan APK pada rilis-rilis berikutnya dapat langsung menimpa versi sebelumnya tanpa konflik paket.
+
 ## [1.2.0] - 2026-12-09
 
 ### Fitur Baru
